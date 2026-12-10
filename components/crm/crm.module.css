@@ -580,3 +580,77 @@
 .documentNameLink:hover { color: var(--ink); }
 .documentDownload { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: #edf4f9; color: var(--action-blue); }
 .documentDownload:hover { background: #e0edf6; color: var(--ink); }
+
+.headingActions:has(.glassAction) {
+  align-items: center;
+  gap: 14px;
+}
+
+.headingActions .glassAction, .headingActions .glassPrimary {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 25px;
+  border: 1px solid #293b4b29;
+  border-radius: 999px;
+  background: #ffffffb8;
+  color: #161e25;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.headingActions .glassPrimary { background: var(--orange); color: white; }
+.glassAction svg, .glassPrimary svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .headingActions:has(.glassAction) { gap: 8px; padding: 0; }
+  .headingActions .glassAction, .headingActions .glassPrimary {
+    width: 100%; height: 48px; min-width: 0; padding-inline: 8px; font-size: 14px;
+  }
+}
+
+
+.workspace .panelHeader:has(.statusScroller) {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding-block: 8px;
+}
+.statusScroller { min-width: 0; overflow-x: auto; padding: 3px; }
+.statusCount {
+  margin-inline-start: 6px;
+  color: #395b75;
+  background: #edf3f7;
+  border-radius: 999px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.listFields {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(168px, 220px) minmax(158px, 190px);
+  gap: 14px;
+  align-items: end;
+  padding: 16px 23px 20px;
+}
+.queryField { display: grid; min-width: 0; gap: 8px; }
+.queryField > label { font-size: 14px; font-weight: 500; }
+.listFields .listSelect, .queryField > [data-glass-host] { width: 100%; min-width: 0; }
+.queryField input { border: 0; }
+@media (max-width: 1000px) {
+  .listFields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 14px; }
+  .queryField { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .statusScroller { flex: 1; }
+  .statusScroller > [role=radiogroup] { display: flex; flex-wrap: nowrap; width: max-content; }
+  .panelHeader:has(.statusScroller) .exportButton { flex: none; min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 450px) {
+  .listFields { grid-template-columns: minmax(0, 1fr); }
+}

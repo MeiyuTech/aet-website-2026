@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, ChevronLeft, ChevronRight, Clock3, CreditCard, FlaskConical, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LogOut, Mail, MapPin, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, Truck, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, ChevronLeft, ChevronRight, Clock3, CreditCard, FlaskConical, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -10,7 +10,24 @@ import CompletionProgress from './completion-progress';
 import LiveCaseDrawer from './live-case-drawer';
 import { usePreviewDocumentCounts } from './document-counts';
 import { documentCountLabel } from '@/lib/crm/document-counts';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import './glass-utilities.css';
 import s from './crm.module.css';
+
+const statusFilters = [
+  ['all', 'All applications', 'total'],
+  ['attention', 'Needs attention', 'attention'],
+  ['processing', 'In progress', 'processing'],
+  ['completed', 'Completed', 'completed'],
+] as const;
+const sortOptions = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'name', label: 'Name A–Z' },
+];
 
 const names: Record<WorkspaceView, string> = { applications: 'Applications', formal: 'FCE', equivalency: 'Pre-Evaluation', payments: 'Payment Links', documents: 'Documents' };
 const descriptions: Record<WorkspaceView, string> = { applications: 'Manage applications from submission to delivery.', formal: 'Review applications, confirm quotes and release completed reports.', equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
@@ -115,7 +132,9 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     </aside>
     <div className={s.mainShell} inert={menuOpen}>
       <main id="crm-main" className={s.main}>
-        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1><p>{descriptions[view]}</p></div><div className={s.headingActions}><button className={s.secondaryButton} onClick={() => openModal('import')}><Upload size={16} />Import orders</button>{view === 'payments' ? <button className={s.primaryButton} onClick={() => openModal('payment')}><Plus size={17} />New payment request</button> : <a className={s.primaryButton} href="/application"><Plus size={17} />New application</a>}</div></div>
+        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1><p>{descriptions[view]}</p></div><div className={s.headingActions} data-crm-glass-ui=""><GlassButton size="xl" className={s.glassAction} icon={<Upload />} iconPosition="start" onClick={() => openModal('import')}>Import orders</GlassButton>
+          {view === 'payments' ? <GlassButton material="tinted" size="xl" className={s.glassPrimary} icon={<Plus />} iconPosition="start" onClick={() => openModal('payment')}>New payment request</GlassButton> :
+            <GlassButton asChild material="tinted" size="xl" className={s.glassPrimary} icon={<Plus />} iconPosition="start"><a href="/application">New application</a></GlassButton>}</div></div>
         {showOverviewCards && <section className={s.stats} aria-label="Application overview">
           <button className={s.stat} onClick={() => changeView('applications')}><div className={s.statTop}>Total applications<LayoutDashboard size={17} /></div><div className={s.statValue}>{stats?.total ?? '—'}<span>{office === 'all' ? 'Across your permitted offices' : office === 'unassigned' ? 'Unassigned applications' : office}</span></div><div className={s.statBottom}><span className={s.tinyDot} />Workspace overview</div></button>
           <button className={s.stat + ' ' + s.attentionStat} onClick={() => { changeView('applications'); setFilter('attention'); }}><div className={s.statTop}>Needs attention<Clock3 size={17} /></div><div className={s.statValue}>{stats?.attention ?? '—'}<span>Ready for your next step</span></div><div className={s.statBottom}>View applications<ArrowRight size={14} /></div></button>
@@ -123,8 +142,37 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
           <button className={s.stat} onClick={() => changeView('payments')}><div className={s.statTop}>Awaiting payment<CreditCard size={17} /></div><div className={s.statValue}>{stats ? money(stats.outstanding) : '—'}<span>{stats?.unpaid ?? '—'} unpaid applications{stats?.unquoted ? ` · ${stats.unquoted} without a recorded amount` : ''}</span></div><div className={s.statBottom}>View payments<ArrowRight size={14} /></div></button>
         </section>}
         <section className={s.tablePanel} aria-label={names[view] + ' list'} aria-busy={loading}>
-          <div className={s.panelHeader}>{isList ? <div className={s.tabs} role="group" aria-label="Application status filter">{([['all', 'All applications', 'total'], ['attention', 'Needs attention', 'attention'], ['processing', 'In progress', 'processing'], ['completed', 'Completed', 'completed']] as const).map(([value, title, key]) => <button key={value} aria-pressed={filter === value} className={filter === value ? s.tabActive : ''} onClick={() => { setFilter(value); setPage(1); }}>{title}<span>{counts?.[key] ?? '—'}</span></button>)}</div> : <h2>{view === 'payments' ? 'Application Payments' : 'Client Documents'}<span>{loading ? '—' : total}{view === 'documents' ? ' applications' : ''}</span></h2>}<button className={s.exportButton} disabled={loading || exporting || !total} onClick={exportRows}><ArrowDownToLine size={15} />{exporting ? 'Exporting…' : 'Export'}</button></div>
-          <div className={s.filters}><label className={s.search} data-focus-ring><Search size={18} /><span className={s.srOnly}>Search applications</span><input aria-label="Search applications" value={search} maxLength={100} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Search name, ID, or service…" />{search && <button aria-label="Clear search" onClick={() => { setSearch(''); setPage(1); }}><X size={14} /></button>}</label><div className={s.filterControls}><label className={s.selectWrap} data-focus-ring><MapPin size={15} /><span className={s.srOnly}>Office</span><select value={office} onChange={e => { setOffice(e.target.value); setPage(1); }}><option value="all">All permitted offices</option>{snapshot?.staff.offices.map(name => <option key={name}>{name}</option>)}{snapshot?.staff.includeUnassigned && <option value="unassigned">Unassigned</option>}</select></label><label className={s.selectWrap} data-focus-ring><span className={s.srOnly}>Sort applications</span><select value={sort} onChange={e => { setSort(e.target.value); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></label></div></div>
+          <div className={s.panelHeader}>{isList ? <div className={s.statusScroller} data-crm-glass-ui="">
+            <GlassTabs<WorkspaceFilter>
+              aria-label="Application status filter"
+              size="lg"
+              value={filter}
+              onValueChange={value => { setFilter(value); setPage(1); }}
+              options={statusFilters.map(([value, title, key]) => ({
+                value,
+                label: <>{title}{' '}<span className={s.statusCount}>{counts?.[key] ?? '—'}</span></>,
+              }))}
+            />
+          </div> : <h2>{view === 'payments' ? 'Application Payments' : 'Client Documents'}<span>{loading ? '—' : total}{view === 'documents' ? ' applications' : ''}</span></h2>}<button className={s.exportButton} disabled={loading || exporting || !total} onClick={exportRows}><ArrowDownToLine size={15} />{exporting ? 'Exporting…' : 'Export'}</button></div>
+          <div className={s.listFields} data-crm-glass-ui="">
+            <div className={s.queryField}>
+              <label htmlFor="crm-list-search">Search applications</label>
+              <GlassInput size="lg" start={<Search size={18} aria-hidden="true" />}
+                id="crm-list-search" clearLabel="Clear search"
+                value={search} maxLength={100} placeholder="Search name, ID, or service…"
+                onValueChange={value => { setSearch(value); setPage(1); }} />
+            </div>
+            <GlassSelect label="Office" value={office} className={s.listSelect}
+              options={[
+                { value: 'all', label: 'All permitted offices' },
+                ...(snapshot?.staff.offices ?? []).map(name => ({ value: name, label: name })),
+                ...(snapshot?.staff.includeUnassigned ? [{ value: 'unassigned', label: 'Unassigned' }] : []),
+              ]}
+              onValueChange={value => { setOffice(value ?? 'all'); setPage(1); }} />
+            <GlassSelect label="Sort applications" value={sort} className={s.listSelect}
+              options={sortOptions}
+              onValueChange={value => { setSort(value ?? 'newest'); setPage(1); }} />
+          </div>
           {loading ? <div className={s.empty} role="status">Loading applications…</div> : error ? <div className={s.empty} role="alert"><p>{error}</p><button className={s.secondaryButton} onClick={refresh}>Try again</button></div> : <>
             {isList && <><div className={s.tableWrap}><table className={s.table}><thead><tr><th scope="col"><span aria-hidden="true">#</span><span className={s.srOnly}>Row number</span></th><th scope="col">UPDATED AT</th><th>EVALUEE NAME</th><th>EDUCATION</th><th>SERVICE</th><th>PAYMENT</th><th>STATUS</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.kind + row.id} className={s.clickableRow} tabIndex={0} aria-label={'View '+row.name} aria-haspopup="dialog" onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(row);}}}><td className={s.rowNumber}>{(visiblePage - 1) * pageSize + index + 1}</td><td className={s.updated}><time dateTime={row.updated_at}>{date(row.updated_at)}</time></td><td><button className={s.clientCell} onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small title={row.id}>{row.id}</small></span></button></td><td><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></td><td><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></td><td><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /></td><td><Badge tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}><span className={s.statusDot} />{label(row.status)}</Badge><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</td></tr>)}</tbody></table></div><div className={s.mobileCards}>{rows.map((row, index) => <article className={s.mobileCard} key={row.kind + row.id} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}}><div className={s.mobileRecordMeta}><span aria-label="Row number">#{(visiblePage - 1) * pageSize + index + 1}</span><span>Updated At <time dateTime={row.updated_at}>{date(row.updated_at)}</time></span></div><button className={s.mobileIdentity} aria-label={'View ' + row.name} aria-haspopup="dialog" onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small>{row.office || 'Unassigned'} · {row.kind === 'formal' ? 'Formal evaluation' : row.kind === 'external' ? 'Imported order' : 'Pre-Evaluation'}</small></span></button><dl className={s.mobileDetails}><div><dt>Education</dt><dd><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></dd></div><div><dt>Service</dt><dd><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></dd></div></dl><footer><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /><Badge tone={row.status === 'completed' ? 'green' : 'neutral'}>{label(row.status)}</Badge></footer><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</article>)}</div></>}
             {view === 'payments' && <div className={s.alternateList}>{rows.map(row => <button key={row.kind + row.id} className={s.paymentRow} onClick={() => open(row, 'payment')}><span className={s.fileIcon}><CreditCard size={20} /></span><span className={s.paymentClient}><strong>{row.name}</strong><small>{row.service} · {row.office || 'Unassigned'}</small></span><Badge tone={row.payment_status === 'paid' ? 'green' : 'amber'}>{label(row.payment_status)}</Badge><strong className={s.paymentAmount}>{(snapshot?.liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}</strong></button>)}</div>}
