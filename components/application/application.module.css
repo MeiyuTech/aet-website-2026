@@ -43,7 +43,6 @@ fieldset > .sectionHint { margin-top: 0; }
 .field select, .field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #c6d6e3; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 11px 13px; transition: border-color .15s, box-shadow .15s; }
 .textField { min-width: 0; border-radius: 999px; }
 .textField input { border: 0; padding: 0; background: transparent; font-family: inherit; color: var(--ink); }
-.textField button { border: 0; padding: 0; background: transparent; }
 .textField:has(input[aria-invalid="true"]) { outline: 2px solid #ba3b27; }
 .field select:disabled { background-color: var(--paper); color: var(--muted); cursor: not-allowed; }
 .field textarea { resize: vertical; min-height: 122px; }

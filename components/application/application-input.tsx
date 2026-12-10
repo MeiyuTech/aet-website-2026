@@ -1,15 +1,16 @@
 'use client';
 
-import type { Locale } from '@/i18n/routing';
-import { applicationCopy } from '@/lib/application/copy';
 import { GlassInput, type GlassInputProps } from '@/components/liquid-glass/glass-input';
 import s from './application.module.css';
 
-type Props = GlassInputProps & { locale: Locale; label: string };
+const inputOptics = {
+  shadow: 0.55,
+  shadowSoftness: 0.65,
+  shadowOffset: 0.3,
+};
 
-export function ApplicationInput({ locale, label, ...props }: Props) {
+export function ApplicationInput(props: GlassInputProps) {
   return <div className={s.textField} data-focus-ring="">
-    <GlassInput {...props} className="w-full" size="lg"
-      clearLabel={applicationCopy[locale].clearField.replace('{field}', label)} />
+    <GlassInput {...props} className="w-full" size="lg" clearable={false} optics={inputOptics} />
   </div>;
 }
