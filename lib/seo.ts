@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { routing, type Locale } from '@/i18n/routing';
 import { getOtherServiceContent, serviceSlugs, type ServiceSlug } from '@/lib/other-services';
+import englishPageCopy from '@/content/seo/en-page-metadata.json';
 import chinesePageCopy from '@/content/seo/zh-page-metadata.json';
 
-const chineseMetadata: Partial<Record<string, { title: string; description: string }>> = chinesePageCopy;
+type MetadataByPath = Partial<Record<string, { title: string; description: string }>>;
+const metadataByLocale: Partial<Record<Locale, MetadataByPath>> = { en: englishPageCopy, zh: chinesePageCopy };
 
 /** Production origin confirmed by the owner on September 30, 2026. */
 export const siteOrigin = 'https://www.americantranslationservice.com';
@@ -47,7 +49,7 @@ export function pageMetadata({ path, locale, title: defaultTitle, description: d
   path: string; locale: Locale; title: string; description?: string; openGraphDescription?: string;
   type?: 'website' | 'article';
 }): Metadata {
-  const copy = locale === 'zh' ? chineseMetadata[path] : undefined;
+  const copy = metadataByLocale[locale]?.[path];
   const title = copy?.title ?? defaultTitle;
   const description = copy?.description ?? defaultDescription;
   const translated = indexableLocales(path).includes(locale);
