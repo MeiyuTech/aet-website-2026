@@ -8,6 +8,10 @@ import type { Locale } from '@/i18n/routing';
 import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { FormalWorkflow } from './formal-workflow';
+import '../crm/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
@@ -32,7 +36,7 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluationId,setPreEvaluationId] = useState('');
  const [uploading,setUploading] = useState(false);
- const [busy,setBusy] = useState(false); const [error,setError] = useState(''); const [now,setNow] = useState(0);
+ const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
  async function check(value: string, updateUrl = false) {
   active.current?.abort(); setUploading(false); setPreEvaluationId(''); setRecord(null); setError('');
@@ -73,7 +77,7 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
    <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showFooterActions={showFooterActions}/>
   </main>
  </div>;
- return <main className={s.main} id="main-content">
+ return <main className={record ? s.main : s.main + ' ' + s.lookupPage} id="main-content">
   <header className={s.intro}><p className={s.eyebrow}>{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
   <div className={record ? s.layout : s.lookupOnly}>
    {record && <aside className={s.aside}><h2>{t.next}</h2><ol>{t.steps.map((step,i)=><li key={step}><span>{i+1}</span><div><h3>{step}</h3><p>{t.descriptions[i]}</p></div></li>)}</ol>
@@ -81,9 +85,26 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
     <p className={s.help}>{t.help}</p>
    </aside>}
    <div className={s.content}>
-    {!record&&<form className={s.card} onSubmit={submit} aria-busy={busy}><label htmlFor="applicationId">{t.id}</label><div className={s.lookup}><input id="applicationId" name="applicationId" value={id} onChange={e=>{active.current?.abort();setBusy(false);setId(e.target.value);setRecord(null);setError('');}} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" maxLength={64} aria-invalid={!!error} aria-describedby={error?'status-error':undefined}/><button disabled={busy}><Search size={18}/>{busy?t.loading:t.check}</button></div>{error&&<p id="status-error" role="alert" className={s.error}>{error}</p>}{busy&&<p role="status">{t.loading}</p>}</form>}
+    {!record && !(busy && initialId && id === initialId) && (
+     <form className={s.lookupForm} onSubmit={submit} data-status-glass="">
+      <label htmlFor="applicationId">{t.id}</label>
+      <div className={s.lookupControls}>
+       <GlassInput id="applicationId" name="applicationId" size="lg" value={id}
+        className={s.idField} clearLabel={t.clearId}
+        onValueChange={value => { active.current?.abort(); setBusy(false); setId(value); setError(''); }}
+        autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64}
+        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-invalid={!!error}
+        aria-describedby={error ? 'status-error' : undefined} />
+       <GlassButton type="submit" size="lg" material="tinted" className={s.primaryGlass}
+        disabled={busy} icon={<Search />} iconPosition="start">{busy ? t.loading : t.check}</GlassButton>
+      </div>
+      {error && <p id="status-error" role="alert" className={s.lookupError}>{error}</p>}
+     </form>
+    )}
+    {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
      <section className={s.card} aria-live="polite">{record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><CircleCheck size={25}/><h2>{t.heading}</h2><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      <FormalWorkflow record={record} locale={locale} part="message" />
       <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div><div><dt>{t.paid}</dt><dd>{record.paid?date(record.paid):t.notPaid}</dd></div><div><dt>{t.service}</dt><dd>{record.services}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
      </section>

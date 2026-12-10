@@ -25,13 +25,12 @@ export function StatusSections({record,locale,onBusyChange,onRefreshPayment}:{re
  const pronouns=({mr:'Mr. (he/him)',ms:'Ms. (she/her)',mx:'Mx. (they/them)'} as Record<string,string>)[record.evaluee.pronouns]||record.evaluee.pronouns;
  const birth=record.evaluee.birth;
  return <>
-  <FormalWorkflow record={record} locale={locale} part="message"/>
   <section className={s.card} aria-labelledby="documents-heading">
    <div className={s.sectionHeading}><Upload size={24}/><h2 id="documents-heading">{t.upload}{record.office&&<> · {record.office}</>}</h2></div>
    <p>{t.intro}</p><div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
    <details className={s.licensure}><summary>{t.licensure}</summary><p>{t.licensureNote}</p></details>
    {record.documents?.state==='ready'
-    ? <FileManager embedded key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload} onBusyChange={onBusyChange}/>
+    ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload} onBusyChange={onBusyChange}/>
     : <p className={s.sectionNotice} role="status">{documents('errors.unavailable')}</p>}
 
   </section>

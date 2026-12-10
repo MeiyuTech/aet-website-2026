@@ -3,6 +3,6 @@
 @custom-variant dark (&:where([data-crm-dark], [data-crm-dark] *));
 
 /* Select popups are portalled outside the workspace. Keep utilities local to these controls. */
-@scope ([data-crm-glass-ui], [data-glass-popup]) {
+@scope ([data-crm-glass-ui], [data-status-glass], [data-glass-popup]) {
   @tailwind utilities source(none);
 }

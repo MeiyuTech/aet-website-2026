@@ -60,14 +60,15 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
 }
 
 type UploadPanelProps = {
+  id?: string;
   accept: string; disabled: boolean; rules: ReactNode; onSelect: (files: FileList) => void;
   children: ReactNode; canSubmit: boolean; uploading: boolean; onUpload: () => void; completed: number;
 };
 
-export function UploadPanel({ accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
+export function UploadPanel({ id, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
   const t = useTranslations('documents');
   const titleId = useId();
-  return <section className={styles.panel} aria-labelledby={titleId}>
+  return <section id={id} tabIndex={id ? -1 : undefined} className={styles.panel} aria-labelledby={titleId}>
     <h2 id={titleId}>{t('uploadTitle')}</h2>
     <FileDropzone {...{accept, disabled, rules, onSelect}} />
     <aside className={styles.uploadHelp}>

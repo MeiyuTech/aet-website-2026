@@ -49,3 +49,32 @@
 }
 
 .lookupOnly{max-width:850px}
+
+.lookupPage, .main:has(.officeRequest) { overflow-x: clip; }
+.lookupPage { background: radial-gradient(ellipse at 40% 60%, #e7f2fa 0%, transparent 65%), var(--paper); }
+.lookupPage .intro, .lookupOnly { max-width: 740px; margin-inline: auto; }
+.lookupPage .intro { margin-bottom: 26px; }
+.lookupForm, .lookupSkeleton { padding: clamp(20px, 4vw, 32px); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.lookupForm { background: linear-gradient(115deg, #fff 12%, #f0f7fd 100%); }
+.lookupForm label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+.lookupControls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.lookupControls .idField { width: 100%; min-width: 0; }
+.idField input { border: 0; }
+.idField:focus-within { outline: 2px solid var(--focus-border); outline-offset: 3px; }
+.idField button { border: 0; padding: 0; background: transparent; }
+.lookupControls .primaryGlass, .officeRequest .primaryGlass { border: 0; position: relative; isolation: isolate; background: var(--orange); color: white; }
+.lookupError { margin: 12px 0 0; color: #982c20; font-size: 14px; }
+.lookupSkeleton { display: grid; gap: 12px; }
+.lookupSkeleton i { display: block; width: 72%; height: 12px; background: #e6edf3; border-radius: 6px; }
+.lookupSkeleton i:first-child { width: 34%; height: 20px; }
+.lookupSkeleton i:last-child { width: 54%; }
+.officeRequest { border-left: 3px solid #c7471d; background: #fff7f1; padding: 16px 20px; margin-bottom: 24px; border-radius: 0 12px 12px 0; }
+.officeRequest p { white-space: pre-wrap; color: var(--ink); margin: 6px 0 0; }
+.officeRequest p + a { margin-top: 16px; }
+.badge[data-status="needs_information"] { background: #fff0d9; color: #784911; }
+@media (max-width: 600px) {
+  .lookupControls { grid-template-columns: 1fr; }
+  .officeRequest .primaryGlass { width: 100%; }
+  .main:has(.officeRequest) .intro { margin-bottom: 20px; }
+  .main:has(.officeRequest) .intro > p:last-child { display: none; }
+}

@@ -36,7 +36,7 @@ function delay(ms: number, signal: AbortSignal) {
 }
 
 /** showPreviewLink is for a trusted staff host, not a customer-controlled URL flag. */
-export function FileManager({ token, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false }: { embedded?: boolean; token: string; canUpload?: boolean; showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void }) {
+export function FileManager({ token, canUpload = true, showPreviewLink = false, onBusyChange, embedded = false, uploadPanelId }: { embedded?: boolean; uploadPanelId?: string; token: string; canUpload?: boolean; showPreviewLink?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const t = useTranslations('documents');
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -249,7 +249,7 @@ export function FileManager({ token, canUpload = true, showPreviewLink = false, 
       revision={recoveryRevision} disabled={busy || recoveryBusy} onList={value => { recovery.current = value; setRecoveryPending(value.pending); }} onBusyChange={value => { setRecoveryBusy(value); onBusyChange?.(value); }}
       onAbandon={name => setQueue(previous => previous.filter(row => row.file.name !== name || !['failed', 'cancelled'].includes(row.status)))}
       onChange={() => { setBatchError(null); void refresh(); }} />}
-    {canUpload ? <UploadPanel accept={ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
+    {canUpload ? <UploadPanel id={uploadPanelId} accept={ACCEPTED_FILES} disabled={busy || recoveryBusy} onSelect={select}
       rules={<><span>PDF · JPG · PNG · DOC(X)</span><span>{t('limits')}</span><span>{t('chunks')}</span></>}
       uploading={busy} completed={allSaved ? queue.length : 0} canSubmit={!!batchError || queue.some(row => row.status !== 'success')} onUpload={upload}>
       {batchError && <p className={styles.error} role="alert">{t(`errors.${batchError}`)}</p>}
