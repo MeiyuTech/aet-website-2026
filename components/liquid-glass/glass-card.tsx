@@ -110,7 +110,7 @@ export function GlassCard({ children, material = 'clear', tint, blur = BLUR, liv
       {/* The glass layer must be the host's first child. */}
       <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: `var(--glass-card-shadow, ${SHADOW})` }} />
       {children}
     </div>
   )

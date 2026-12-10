@@ -127,8 +127,8 @@ Status and the pre-evaluation result page. Each flow displays its own accepted
 formats and limits. Ready pre-evaluation files link to the authorized download.
 
 For formal applications with saved service details, show each selected service
-with its turnaround and associated qualifications. Use the summary banner only
-for records that lack those details.
+with its turnaround and associated qualifications. For records that lack those details,
+show the saved service name as plain text aligned with the fields below.
 
 On local and Preview result pages, show Refresh and Check another application
 at the bottom. Pre-evaluation also offers Cancel there when the order is eligible.

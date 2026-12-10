@@ -9,6 +9,8 @@ import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { StatusGuide } from './status-guide';
+import { StatusCard } from './status-card';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { FormalWorkflow } from './formal-workflow';
 import '../crm/glass-utilities.css';
@@ -77,13 +79,10 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
    <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showFooterActions={showFooterActions}/>
   </main>
  </div>;
- return <main className={record ? s.main : s.main + ' ' + s.lookupPage} id="main-content">
+ return <main className={[s.main, record ? s.resultPage : s.lookupPage].join(' ')} id="main-content">
   <header className={s.intro}><p className={s.eyebrow}>{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
   <div className={record ? s.layout : s.lookupOnly}>
-   {record && <aside className={s.aside}><h2>{t.next}</h2><ol>{t.steps.map((step,i)=><li key={step}><span>{i+1}</span><div><h3>{step}</h3><p>{t.descriptions[i]}</p></div></li>)}</ol>
-    {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
-    <p className={s.help}>{t.help}</p>
-   </aside>}
+   {record && <StatusGuide locale={locale} />}
    <div className={s.content}>
     {!record && !(busy && initialId && id === initialId) && (
      <form className={s.lookupForm} onSubmit={submit} data-status-glass="">
@@ -103,11 +102,13 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
     )}
     {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
-     <section className={s.card} aria-live="polite">{record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><CircleCheck size={25}/><h2>{t.heading}</h2><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+     <StatusCard aria-labelledby="status-summary-heading" aria-live="polite">
+      {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><CircleCheck size={25}/><h2 id="status-summary-heading">{t.heading}</h2><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
       <FormalWorkflow record={record} locale={locale} part="message" />
       <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div><div><dt>{t.paid}</dt><dd>{record.paid?date(record.paid):t.notPaid}</dd></div><div><dt>{t.service}</dt><dd>{record.services}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
-     </section>
+     </StatusCard>
      <StatusSections key={record.source+record.id} record={record} locale={locale} onBusyChange={setUploading} onRefreshPayment={refreshPayment}/>
      {showFooterActions && <div className={s.statusActions}>
       <button type="button" disabled={uploading||busy} onClick={()=>void check(record.id)}>{documents('refresh')}</button>

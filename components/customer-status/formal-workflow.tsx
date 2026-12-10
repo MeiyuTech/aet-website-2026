@@ -6,6 +6,7 @@ import type {CustomerStatus} from '@/lib/customer-status/model';
 import { PaymentTotals } from '@/components/application/payment-totals';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { sectionsCopy } from '@/lib/customer-status/sections-copy';
+import { StatusCard } from './status-card';
 import s from './status.module.css';
 
 const copy={
@@ -54,11 +55,11 @@ export function FormalWorkflow({record,locale,part,onRefreshPayment}:WorkflowPro
    </GlassButton>}
   </div>;
  }
- if(part==='report')return <section className={s.card}><div className={s.sectionHeading}><FileDown size={24}/><h2>{t.report}</h2></div>{w.report?<><p>{w.report.name}</p><a className={s.portal} href={`/api/evaluation/applications/${record.id}/files/${w.report.id}`}>{t.download}</a></>:<p>{t.waiting}</p>}</section>;
+ if(part==='report')return <StatusCard><div className={s.sectionHeading}><FileDown size={24}/><h2>{t.report}</h2></div>{w.report?<><p>{w.report.name}</p><a className={s.portal} href={`/api/evaluation/applications/${record.id}/files/${w.report.id}`}>{t.download}</a></>:<p>{t.waiting}</p>}</StatusCard>;
  const paid=record.payment==='paid';
  const canPay=!paid&&w.canPay;
  const canRefresh=record.payment==='pending';
- return <section className={s.card}><div className={s.sectionHeading}><CreditCard size={24}/><h2>{t.payment}</h2></div>
+ return <StatusCard><div className={s.sectionHeading}><CreditCard size={24}/><h2>{t.payment}</h2></div>
   {record.amount!==null&&<PaymentTotals locale={locale} base={record.amount} total={w.checkoutTotal ?? undefined} />}
   {w.confirmedQuote&&<p style={{whiteSpace:'pre-wrap'}}>{w.confirmedQuote.explanation}</p>}
   {paid&&<p className={s.paid}>{t.paid}</p>}
@@ -70,5 +71,5 @@ export function FormalWorkflow({record,locale,part,onRefreshPayment}:WorkflowPro
     {canRefresh&&<button type="button" className={s.refreshPayment} title={t.checking} aria-label={t.checking} aria-busy={busy==='reconcile'} disabled={busy!==null} onClick={()=>void action('reconcile')}><RefreshCw size={18} aria-hidden="true"/></button>}
    </div>}
   {error&&<p role="alert" className={s.error}>{error}</p>}{notice&&<p role="status">{notice}</p>}
- </section>;
+ </StatusCard>;
 }
