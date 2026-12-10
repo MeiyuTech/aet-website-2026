@@ -39,9 +39,15 @@ The retired four-step formal pilot redirects here. See
 3. **Review:** saved selections, qualification associations, fee estimate and full
    delivery details, followed by the enabled submission action.
 
+Keep the first two steps on the page background. Align section headings, fields
+and service choices to one edge. In Step 1, place the two service choices side
+by side when space allows and stack them on phones. Pair each title with a
+service icon. Link the question mark beside the legend to the localized
+service introduction on the official homepage. Reserve glass surfaces for controls and the summary.
+
 | Control | Rule |
 | --- | --- |
-| Offices | Native dropdown, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
+| Offices | GlassSelect, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
 | Name | Required Mr./Ms./Mx. dropdown before required first/last names; optional middle name and date of birth. Chinese labels are Chinese-only, with the optional marker beside middle name. Align desktop name inputs. |
 | Education | All education fields required. School and country share a desktop row; degree name spans the next full row. Stack on phones. Include identity/education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
@@ -50,11 +56,11 @@ The retired four-step formal pilot redirects here. See
 
 ### Evaluation services and delivery
 
-- Place service cards **directly below education**. Document-by-Document and
+- Place two service rows **directly below education**. Group the selected service’s turnaround, qualifications and subtotal below both rows. Document-by-Document and
   Course-by-Course are mutually exclusive radio choices. Hide expert/position
   services and the help-choosing option in this intake.
-- Each card has a separate, always-available sample PDF link: pale blue, navy
-  “View Evaluation Sample”, a document icon and localized accessible
+- Each row has a separate, always-available sample PDF link styled as a Liquid Glass action
+  with a leading document icon, no underline and a localized accessible
   name. Open separately without changing the radio. Beside the service heading,
   use a question-mark link to localized `/evaluation#service` in a new tab.
 - Use shared 2026 tiers. Mark 24-hour and same-day choices with an asterisk and
@@ -75,7 +81,7 @@ The retired four-step formal pilot redirects here. See
   Review shows report format, complete address, shipping and copy count.
 - Under formal evaluation Additional requirements, retain the legacy notes
   example, request guidance and full acceptance notice in restrained amber.
-  Sample PDFs stay beside service cards; other services do not inherit this guidance.
+  Sample PDFs stay beside service options; other services do not inherit this guidance.
 
 ### Drafts and submission feedback
 

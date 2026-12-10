@@ -33,6 +33,8 @@ The customer Status fee breakdown now shows the office adjustment and revised
 total together. The English desktop and Chinese mobile layouts passed local checks.
 See the [Preview CRM](https://aet-main-preview-meiyutechs-projects.vercel.app/admin/CRM?source=preview).
 
+The local [application form design update](archive/application-liquid-glass-2026-12-10.md) covers the first two steps and their shared glass controls.
+
 Local checkout now uses one processing fee for both application types. New
 pre-evaluations cost USD 18.00 plus USD 0.85. Formal checkout uses the latest
 confirmed service subtotal. Existing checkout amounts are retained. Hosted

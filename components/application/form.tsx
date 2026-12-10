@@ -1,8 +1,9 @@
 'use client';
 
+import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardCheck, FileCheck2, GraduationCap, Info, Languages, Mail, MessageCircle, Pencil, Plus, RotateCcw, Save, Upload, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Plus, RotateCcw, Save, Upload } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -13,7 +14,9 @@ import type { ReportDelivery } from '@/lib/application/delivery';
 import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type FormErrors, type ServiceId } from '@/lib/application/model';
 import { countryLabel, countryOptions } from '@/lib/legacy-application/countries';
 import type { Locale } from '@/i18n/routing';
+import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
@@ -78,13 +81,12 @@ export function GeneralApplication({ locale, initialService, production = false 
   const clearConfirm = useRef<HTMLButtonElement>(null);
   const countries = countryOptions(locale);
   const labels = [c.step0, c.step1, c.step2];
-  const titles = [c.heading0, c.heading1, c.heading2];
-  const intros = [c.intro0, c.intro1, c.intro2];
   const services = {
-    'pre-evaluation': { title: c.preeval, description: c.preevalDescription, icon: GraduationCap },
-    evaluation: { title: c.evaluation, description: c.evaluationDescription, icon: FileCheck2 },
-    translation: { title: c.translation, description: c.translationDescription, icon: Languages },
+    'pre-evaluation': { title: c.preeval, description: c.preevalDescription },
+    evaluation: { title: c.evaluation, description: c.evaluationDescription },
+    translation: { title: c.translation, description: c.translationDescription },
   };
+  const serviceHelpLabel = c.serviceIntroduction + ' · ' + c.sampleNewTab;
   const officeNames: Record<string, string> = { miami: c.miami, boston: c.boston, la: c.la, sf: c.sf, nyc: c.nyc };
   const pronounNames: Record<string, string> = { mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx };
   const purposes = [{ value: 'uscis', label: c.purposeUscis }, { value: 'education', label: c.purposeEducation }, { value: 'employment', label: c.purposeEmployment }, { value: 'other', label: c.purposeOther }];
@@ -236,7 +238,7 @@ export function GeneralApplication({ locale, initialService, production = false 
           {data.service === 'pre-evaluation' && <PreevaluationFees locale={locale} />}
   </>;
   return <div className={s.shell} data-application-glass="">
-    <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p>{c.intro}</p></div>
+    <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1></div>
     {((data.service === 'evaluation' && !production) || data.service === 'translation') && <div className={s.preview}><Info size={17} aria-hidden="true" /><p><strong>{data.service==='evaluation'?ic.pilot:c.preview}</strong><span>{data.service==='evaluation'?ic.pilotNote:c.previewNote}</span></p></div>}
     <nav className={s.steps} aria-label={c.progress}><ol>{labels.map((label, index) => <li key={label} className={index === step ? s.currentStep : index < step ? s.completedStep : ''}>
       <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
@@ -244,8 +246,17 @@ export function GeneralApplication({ locale, initialService, production = false 
       </button>
     </li>)}</ol></nav>
     <div className={s.layout}>
-      <form className={s.form} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
-        <div className={s.formHeading}><div><p className={s.stepCaption}>{c.stepOf} {step + 1} {c.of} 3</p><h2 ref={heading} tabIndex={-1}>{titles[step]}</h2><p>{intros[step]}</p></div><span className={s.headingIcon}>{step === 0 ? <UserRound aria-hidden="true" /> : step === 1 ? <Pencil aria-hidden="true" /> : <ClipboardCheck aria-hidden="true" />}</span></div>
+      <form className={step < 2 ? s.entryForm : s.form} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
+        {step === 1 ? (
+          <h2 className={s.stepFocus} ref={heading} tabIndex={-1}>{c.step1}</h2>
+        ) : <div className={s.formHeading}>
+          <div>
+            {step === 2 && <p className={s.stepCaption}>{c.stepOf} {step + 1} {c.of} 3</p>}
+            <h2 ref={heading} tabIndex={-1}>{step === 0 ? c.heading0 : c.heading2}</h2>
+            <p>{step === 0 ? c.intro0 : c.intro2}</p>
+          </div>
+          {step === 2 && <span className={s.headingIcon}><ClipboardCheck aria-hidden="true" /></span>}
+        </div>}
         <fieldset className={s.fields} disabled={!ready || submitting}>
           <legend className={s.srOnly}>{labels[step]}</legend>
           {Object.keys(errors).length > 0 && <div ref={errorBox} tabIndex={-1} className={s.errorBox} role="alert">{c.errorIntro}</div>}
@@ -255,13 +266,34 @@ export function GeneralApplication({ locale, initialService, production = false 
               {input('contactName', c.contactName, { requiredMark: true, placeholder: c.contactPlaceholder, autoComplete: 'organization' })}
               <div className={s.grid}>{input('email', c.email, { requiredMark: true, type: 'email', autoComplete: 'email', placeholder: c.emailPlaceholder, hint: c.emailHint })}{input('phone', c.phone, { requiredMark: true, type: 'tel', autoComplete: 'tel', placeholder: c.phonePlaceholder, hint: c.phoneHint })}</div>
             </section>
-            <fieldset className={s.section}><legend className={s.sectionLegend}>{c.serviceHeading}</legend><p className={s.sectionHint}>{c.serviceHint}</p>
-              <div className={s.services}>{selectableServices.map(id => { const service = services[id]; const Icon = service.icon; return <GlassCard key={id} className={s.choiceCard} data-selected={data.service === id} tint={0.82}>
-                <label className={s.service}>
-                <input type="radio" name="service" value={id} checked={data.service === id} onChange={() => chooseService(id)} aria-describedby={errors.service ? 'service-error' : undefined} />
-                <span className={s.serviceTop}><Icon size={24} strokeWidth={1.6} aria-hidden="true" /><span className={s.radioMark}>{data.service === id && <Check size={13} strokeWidth={3} aria-hidden="true" />}</span></span>
-                <strong>{service.title}</strong><span className={s.serviceDescription}>{service.description}</span>
-              </label></GlassCard>; })}</div>
+            <fieldset className={s.section} aria-labelledby="service-question">
+              <legend className={s.sectionLegend}>
+                <span className={s.serviceQuestion}>
+                  <span id="service-question">{c.serviceHeading}</span>
+                  <a className={s.evaluationHelp} href={siteOrigin + getPathname({ locale, href: '/' }) + '#services'}
+                    target="_blank" rel="noopener noreferrer" aria-label={serviceHelpLabel} title={serviceHelpLabel}>
+                    <CircleHelp size={21} aria-hidden="true" />
+                  </a>
+                </span>
+              </legend>
+              <p className={s.sectionHint}>{c.serviceHint}</p>
+              <div className={s.serviceList}>
+                {selectableServices.map(id => (
+                  <label key={id} className={s.serviceOption}>
+                    <Radio name="service" value={id} checked={data.service === id} required
+                      aria-labelledby={id + '-label'} aria-invalid={Boolean(errors.service)}
+                      aria-describedby={id + '-description' + (errors.service ? ' service-error' : '')}
+                      onChange={() => chooseService(id)} />
+                    <span className={s.serviceOptionText}>
+                      <strong id={id + '-label'} className={s.serviceName}>
+                        {id === 'pre-evaluation' ? <GraduationCap aria-hidden="true" /> : <FileCheck2 aria-hidden="true" />}
+                        {services[id].title}
+                      </strong>
+                      <span id={id + '-description'}>{services[id].description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
               {errors.service && <p className={s.fieldError} id="service-error">{errorText[errors.service]}</p>}
             </fieldset>
             <div className={s.officeSection}>
@@ -287,7 +319,6 @@ export function GeneralApplication({ locale, initialService, production = false 
             </div>
           </>}
           {step === 1 && <>
-            <div className={s.selectedService}><span>{data.service && services[data.service].title}</span><button type="button" onClick={() => navigate(0)}>{c.edit}<Pencil size={13} aria-hidden="true" /></button></div>
             {data.service === 'translation' ? <section className={s.section}>
               <div className={s.grid}>{input('sourceLanguage', c.sourceLanguage, { placeholder: c.sourcePlaceholder })}{input('targetLanguage', c.targetLanguage, { placeholder: c.targetPlaceholder })}</div>
               {select('translationType', c.translationType, c.translationSelect, translations)}
@@ -347,10 +378,10 @@ export function GeneralApplication({ locale, initialService, production = false 
             ]} />
           </>}
           {step === 2 && <>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.contactHeading}</h3><button type="button" onClick={() => navigate(0)} aria-label={c.edit + ' · ' + c.contactHeading}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div><dl className={s.reviewGrid}>
+            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.contactHeading}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(0)} aria-label={c.edit + ' · ' + c.contactHeading}>{c.edit}</GlassButton></div><dl className={s.reviewGrid}>
               {reviewRow(c.contactName, data.contactName)}{reviewRow(c.email, data.email)}{reviewRow(c.phone, data.phone)}{reviewRow(c.officeLabel, officeNames[data.office])}
             </dl></section>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.detailsLabel}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + c.detailsLabel}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
+            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.detailsLabel}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + c.detailsLabel}>{c.edit}</GlassButton></div>
               <dl className={s.reviewGrid}>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : '')}
                 {data.service === 'translation' ? <>{reviewRow(c.translationType, translations.find(item => item.value === data.translationType)?.label || '')}{reviewRow(c.sourceLanguage, data.sourceLanguage)}{reviewRow(c.targetLanguage, data.targetLanguage)}</> : <>
                   {reviewRow(c.pronouns, pronounNames[data.pronouns])}
@@ -365,17 +396,17 @@ export function GeneralApplication({ locale, initialService, production = false 
             </section>
             {data.service === 'evaluation' && <>
               <section className={s.reviewSection}>
-                <div className={s.reviewHeading}><h3>{dc.title}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + dc.title}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
+                <div className={s.reviewHeading}><h3>{dc.title}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + dc.title}>{c.edit}</GlassButton></div>
                 <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />
               </section>
               <section className={s.reviewSection}>
-              <div className={s.reviewHeading}><h3>{ec.reviewTitle}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + ec.reviewTitle}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
+              <div className={s.reviewHeading}><h3>{ec.reviewTitle}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + ec.reviewTitle}>{c.edit}</GlassButton></div>
               <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />
               </section>
             </>}
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
-              <label className={s.termsChoice}><input {...accessibility('preevaluationTerms')} type="checkbox" required checked={data.preevaluationTerms} onChange={event => { setData(current => ({...current, preevaluationTerms:event.target.checked})); setErrors(current => { const next={...current}; delete next.preevaluationTerms; return next; }); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
+              <label className={s.termsChoice}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); setErrors(current => { const next={...current}; delete next.preevaluationTerms; return next; }); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
               {errors.preevaluationTerms && <p className={s.fieldError} id="preevaluationTerms-error">{c.required}</p>}
             </section>}
             <div className={s.afterConfirmation}><h3>{c.laterTitle}</h3>{data.service==='evaluation' && !production?<p><Mail size={19}/>{ic.before}</p>:<><p><Mail size={19} aria-hidden="true" />{c.laterEmail}</p><p><Upload size={19} aria-hidden="true" />{c.laterFiles}</p></>}</div>
@@ -441,7 +472,7 @@ export function GeneralApplication({ locale, initialService, production = false 
           <p className={s.summaryNote}>{c.summaryNote}</p>
           <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} className={index <= step ? s.miniActive : ''}><span>{index < step ? <Check size={13} aria-hidden="true" /> : index + 1}</span>{label}</li>)}</ol>
         </GlassCard>}
-        <section className={s.help}><MessageCircle size={22} strokeWidth={1.6} aria-hidden="true" /><h3>{c.helpTitle}</h3><p>{c.helpBody}</p><a href={getPathname({ locale, href: '/contact' })} target="_blank" rel="noreferrer">{c.contactUs}<ChevronRight size={16} aria-hidden="true" /></a></section>
+        <section className={s.help}><h3>{c.helpTitle}</h3><p>{c.helpBody}</p><a href={getPathname({ locale, href: '/contact' })} target="_blank" rel="noreferrer">{c.contactUs}<ChevronRight size={16} aria-hidden="true" /></a></section>
       </aside>
     </div>
   </div>;
