@@ -42,13 +42,11 @@ fieldset > .sectionHint { margin-top: 0; }
 .field select, .field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #c6d6e3; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 11px 13px; transition: border-color .15s, box-shadow .15s; }
 .textField { min-width: 0; border-radius: 999px; }
 .textField input { border: 0; padding: 0; background: transparent; font-family: inherit; color: var(--ink); }
-.textField:has(input[aria-invalid="true"]) { outline: 2px solid #ba3b27; }
 .field select:disabled { background-color: var(--paper); color: var(--muted); cursor: not-allowed; }
 .field textarea { resize: vertical; min-height: 122px; }
 .field textarea::placeholder { color: #8291a0; font-size: 14px; font-weight: 400; }
 .field select:hover, .field textarea:hover { border-color: #91aabd; }
 .field select:focus, .field textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px #eaf2f8; }
-.field [aria-invalid=true] { border-color: #ba3b27; }
 
 .field .formSelect { width: 100%; min-width: 0; }
 .formSelect button { height: auto; min-height: 48px; border-style: solid; font-family: inherit; text-align: start; padding-block: 8px; }
@@ -66,7 +64,6 @@ fieldset > .sectionHint { margin-top: 0; }
 .monthWheel { align-self: center; }
 .monthWheel input[role="spinbutton"] { border: 0; padding: 0; }
 .monthWheel [data-reel] { min-width: 68px; }
-.monthTrigger[aria-invalid="true"] { outline: 2px solid #a83d2c; }
 .monthActions button { border: 0; font-family: inherit; }
 .dateConfirm { min-height: 40px; padding: 0 20px; border-radius: 999px; font-weight: 600; cursor: pointer; background: #171717; color: white; }
 .monthActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -113,7 +110,6 @@ fieldset > .sectionHint { margin-top: 0; }
   outline-offset: 0;
   box-shadow: 0 0 0 4px var(--focus-halo);
 }
-.officeSelect button[aria-invalid="true"] { outline: 2px solid #a83d2c; }
 .entryForm { position: relative; min-width: 0; }
 .stepFocus { inset-block-start: 0; scroll-margin-top: 115px; }
 .entryForm .stepFocus + .fields { padding-block-start: 0; }
@@ -233,6 +229,25 @@ fieldset > .sectionHint { margin-top: 0; }
 .clearPanel p { margin-bottom: 12px; }
 .clearPanel > button { margin-right: 15px; }
 .restored { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; padding: 10px 12px; background: var(--blue); border-radius: 6px; color: var(--action-blue); font-size: 12px; }
+.shell [data-field-error] {
+  --error-ink: #963529;
+  --error-surface: #fff1ee;
+  background: var(--error-surface);
+  border-radius: 8px;
+  box-shadow: 0 0 0 6px var(--error-surface);
+  align-self: start;
+}
+.shell [data-field-error] > :is(label, legend),
+.shell [data-field-error] .officeSelect > :first-child,
+.shell [data-field-error].termsChoice { color: var(--error-ink); }
+.shell [data-field-error] :is(.textField, button[role="combobox"], .monthTrigger) {
+  outline: 1px solid var(--error-ink);
+  outline-offset: 0;
+}
+.shell [data-field-error] :is(.textField:focus-within, button:focus-visible) {
+  outline: 2px solid var(--error-ink);
+  outline-offset: 2px;
+}
 .fieldError { color: #a83d2c; font-size: 13px; margin: 7px 0 0; }
 .errorBox { color: #9a3023; background: #fff4f0; border: 1px solid #efc9bf; border-radius: 8px; padding: 13px 16px; margin-bottom: 25px; font-size: 14px; }
 .errorBox:focus { outline: 2px solid #ba3b27; outline-offset: 3px; scroll-margin-top: 115px; }

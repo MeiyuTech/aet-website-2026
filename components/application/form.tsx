@@ -11,7 +11,7 @@ import { EvaluationServices, EvaluationFees } from './evaluation-services';
 import { ReportDeliveryFields, DeliveryReview } from './report-delivery';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import type { ReportDelivery } from '@/lib/application/delivery';
-import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type FormErrors, type ServiceId } from '@/lib/application/model';
+import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type ServiceId } from '@/lib/application/model';
 import { countryLabel, countryOptions } from '@/lib/legacy-application/countries';
 import type { Locale } from '@/i18n/routing';
 import { siteOrigin } from '@/lib/seo';
@@ -41,7 +41,7 @@ function PreevaluationFees({ locale }: { locale: Locale }) {
 }
 
 function Field({ id, label, requiredMark, fullWidth, optional, hint, error, children }: { id: string; label: string; requiredMark?: boolean; fullWidth?: boolean; optional?: string; hint?: string; error?: string; children: ReactNode }) {
-  return <div className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
+  return <div data-field-error={error ? true : undefined} className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
     <label htmlFor={id}>{label}{requiredMark && <span className={s.requiredMark} aria-hidden="true">*</span>}{optional && <span>{optional}</span>}</label>
     {children}
     {hint && <p className={s.hint} id={id + '-hint'}>{hint}</p>}
@@ -72,7 +72,8 @@ export function GeneralApplication({ locale, initialService, production = false 
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   const [restored, setRestored] = useState(false);
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [showErrors, setShowErrors] = useState(false);
+  const errors = showErrors ? validateStep(data, step) : {};
   const [officeChanged, setOfficeChanged] = useState(false);
   const [clearing, setClearing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -127,25 +128,21 @@ export function GeneralApplication({ locale, initialService, production = false 
 
   function update(key: keyof ApplicationDraft, value: string) {
     setData(current => ({ ...current, [key]: value }));
-    setErrors(current => { const next = { ...current }; delete next[key]; return next; });
   }
   function updateEducation(index: number, key: keyof EducationDraft, value: string) {
     setData(current => ({ ...current, educations: current.educations.map((education, i) => i === index ? { ...education, [key]: value } : education) }));
-    setErrors(current => { const next = { ...current }; delete next['education.' + index + '.' + key]; return next; });
   }
   function chooseService(service: ServiceId) {
     const next = selectService(data, service);
-    setOfficeChanged(Boolean(data.office && !next.office)); setData(next); setErrors({});
+    setOfficeChanged(Boolean(data.office && !next.office)); setData(next);
     const url = new URL(window.location.href); url.searchParams.set('service', service);
     window.history.replaceState(window.history.state, '', url);
   }
   function updateEvaluation(value: EvaluationRequest) {
     setData(current => ({ ...current, evaluationRequest: value }));
-    setErrors(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith('evaluationRequest'))));
   }
   function updateDelivery(value: ReportDelivery) {
     setData(current => ({ ...current, evaluationDelivery: value }));
-    setErrors(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith('evaluationDelivery'))));
   }
   function navigate(target: number) {
     if (target < 0 || target > 2) return;
@@ -153,18 +150,18 @@ export function GeneralApplication({ locale, initialService, production = false 
       for (let index = 0; index < target; index++) {
         const found = validateStep(data, index);
         if (Object.keys(found).length) {
-          setErrors(found); setStep(index);
+          setShowErrors(true); setStep(index);
           requestAnimationFrame(() => errorBox.current?.focus()); return;
         }
       }
     }
-    setErrors({}); setStep(target); setRestored(false);
+    setShowErrors(false); setStep(target); setRestored(false);
     requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   }
   async function submitApplication(){
     if(submitLock.current||submitted||(data.service!=='evaluation' && data.service!=='pre-evaluation'))return;
     const validation={...validateStep(data,0),...validateStep(data,1),...validateStep(data,2)};
-    if(Object.keys(validation).length){setErrors(validation);setStep(Object.keys(validateStep(data,0)).length?0:Object.keys(validateStep(data,1)).length?1:2);requestAnimationFrame(() => errorBox.current?.focus());return;}
+    if(Object.keys(validation).length){setShowErrors(true);setStep(Object.keys(validateStep(data,0)).length?0:Object.keys(validateStep(data,1)).length?1:2);requestAnimationFrame(() => errorBox.current?.focus());return;}
     submitLock.current=true;setSubmitting(true);setSubmitError('');
     try{
       const service = data.service;
@@ -193,7 +190,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       sessionStorage.removeItem(DRAFT_KEY + '-submission');
       for (const service of ['evaluation', 'pre-evaluation'] as const) sessionStorage.removeItem(submissionKey(service));
     }catch{}
-    setData(initialDraft()); setStep(0); setErrors({}); setClearing(false); setRestored(false); setOfficeChanged(false);
+    setData(initialDraft()); setStep(0); setShowErrors(false); setClearing(false); setRestored(false); setOfficeChanged(false);
     const url = new URL(window.location.href); url.searchParams.delete('service');
     window.history.replaceState(window.history.state, '', url);
     requestAnimationFrame(() => heading.current?.focus());
@@ -266,7 +263,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               {input('contactName', c.contactName, { requiredMark: true, placeholder: c.contactPlaceholder, autoComplete: 'organization' })}
               <div className={s.grid}>{input('email', c.email, { requiredMark: true, type: 'email', autoComplete: 'email', placeholder: c.emailPlaceholder, hint: c.emailHint })}{input('phone', c.phone, { requiredMark: true, type: 'tel', autoComplete: 'tel', placeholder: c.phonePlaceholder, hint: c.phoneHint })}</div>
             </section>
-            <fieldset className={s.section} aria-labelledby="service-question">
+            <fieldset className={s.section} data-field-error={errors.service ? true : undefined} aria-labelledby="service-question">
               <legend className={s.sectionLegend}>
                 <span className={s.serviceQuestion}>
                   <span id="service-question">{c.serviceHeading}</span>
@@ -296,7 +293,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               </div>
               {errors.service && <p className={s.fieldError} id="service-error">{errorText[errors.service]}</p>}
             </fieldset>
-            <div className={s.officeSection}>
+            <div className={s.officeSection} data-field-error={errors.office ? true : undefined}>
               <GlassSelect
                 className={s.officeSelect}
                 name="office"
@@ -355,7 +352,7 @@ export function GeneralApplication({ locale, initialService, production = false 
                         invalid={Boolean(errors[id])} value={education[key]} onChange={next => updateEducation(index, key, next)} /> : <ApplicationInput {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onValueChange={next => updateEducation(index, key, next)} />}
                     </Field>;
                   })}</div>
-                  {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); setErrors({}); }}>{c.remove} {c.educationRecord} {index + 1}</button>}
+                  {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); }}>{c.remove} {c.educationRecord} {index + 1}</button>}
                 </fieldset>)}
                 {data.service === 'evaluation' && <button className={s.secondary} type="button" disabled={data.educations.length >= 10} onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}><Plus size={17} aria-hidden="true" />{c.addEducation}</button>}
               </section>
@@ -406,7 +403,7 @@ export function GeneralApplication({ locale, initialService, production = false 
             </>}
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
-              <label className={s.termsChoice}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); setErrors(current => { const next={...current}; delete next.preevaluationTerms; return next; }); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
+              <label className={s.termsChoice} data-field-error={errors.preevaluationTerms ? true : undefined}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
               {errors.preevaluationTerms && <p className={s.fieldError} id="preevaluationTerms-error">{c.required}</p>}
             </section>}
             <div className={s.afterConfirmation}><h3>{c.laterTitle}</h3>{data.service==='evaluation' && !production?<p><Mail size={19}/>{ic.before}</p>:<><p><Mail size={19} aria-hidden="true" />{c.laterEmail}</p><p><Upload size={19} aria-hidden="true" />{c.laterFiles}</p></>}</div>

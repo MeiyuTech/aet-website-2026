@@ -31,7 +31,7 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
     'aria-invalid': Boolean(errors[deliveryPath(path)]),
     'aria-describedby': [errors[deliveryPath(path)] ? deliveryPath(path) + '-error' : '', hint ? deliveryPath(path) + '-hint' : ''].filter(Boolean).join(' ') || undefined,
   });
-  const field = (path: string, label: string, child: ReactNode, required = true, fullWidth = false, hint?: string) => <div className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
+  const field = (path: string, label: string, child: ReactNode, required = true, fullWidth = false, hint?: string) => <div data-field-error={errors[deliveryPath(path)] ? true : undefined} className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
     <label htmlFor={deliveryPath(path)}>{label}{required ? <span className={s.requiredMark} aria-hidden="true">*</span> : <span>{common.optional}</span>}</label>
     {child}
     {hint && <p className={s.hint} id={deliveryPath(path) + '-hint'}>{hint}</p>}

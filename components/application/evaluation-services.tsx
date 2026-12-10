@@ -34,7 +34,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
     </div>
     <p className={s.sectionHint} id="evaluation-services-hint">{c.hint}</p>
     {errors.evaluationRequest && <p className={s.fieldError} id="evaluation-services-error">{c.selectionError}</p>}
-    <div className={s.evaluationOptions} role="radiogroup" aria-required="true" aria-labelledby="evaluation-services-title" aria-describedby={errors.evaluationRequest ? 'evaluation-services-error' : 'evaluation-services-hint'}>
+    <div className={s.evaluationOptions} data-field-error={errors.evaluationRequest ? true : undefined} aria-invalid={Boolean(errors.evaluationRequest)} role="radiogroup" aria-required="true" aria-labelledby="evaluation-services-title" aria-describedby={errors.evaluationRequest ? 'evaluation-services-error' : 'evaluation-services-hint'}>
       {evaluationServiceGroups.map(group => {
         const choice = value.services[group.id];
         const path = evaluationPath(group.id);
@@ -61,14 +61,14 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
       const tierError = errors[path + '.tier'];
       const educationError = errors[path + '.educationIndexes'];
       return <div key={group.id} id={path + '-details'} className={s.evaluationDetails}>
-        <div className={s.field}>
+        <div className={s.field} data-field-error={tierError ? true : undefined}>
           <label htmlFor={path + '.tier'}>{c.turnaround}<span className={s.requiredMark} aria-hidden="true">*</span></label>
           <ApplicationSelect id={path + '.tier'} name={path + '.tier'} value={choice.tier} required aria-label={title + ' · ' + c.turnaround} aria-invalid={Boolean(tierError)} aria-describedby={[path + '-cutoff', tierError ? path + '-tier-error' : ''].filter(Boolean).join(' ')} onChange={next => onChange({ ...value, services: { ...value.services, [group.id]: { ...choice, tier: next } } })}
             placeholder={c.selectTier} options={group.rates.map(rate => ({ value: rate.id, label: `${formatTurnaround(rate.turnaround!, p)}${hasEvaluationCutoff(rate) ? '*' : ''} · ${formatPrice(rate.price, locale, p)}` }))} />
           {tierError && <p className={s.fieldError} id={path + '-tier-error'}>{c.tierError}</p>}
           <p className={s.cutoffNote} id={path + '-cutoff'}>{p('notes.cutoff', { time: pricingPolicy.sameDayCutoff })}</p>
         </div>
-        {usesEducation(group.id) && <fieldset className={s.qualificationChoices} aria-describedby={educationError ? path + '-education-error' : path + '-education-hint'}>
+        {usesEducation(group.id) && <fieldset className={s.qualificationChoices} data-field-error={educationError ? true : undefined} aria-describedby={educationError ? path + '-education-error' : path + '-education-hint'}>
           <legend>{c.qualifications} <span className={s.requiredMark} aria-hidden="true">*</span></legend>
           <p id={path + '-education-hint'}>{c.qualificationHint}</p>
           {educations.map((education, index) => <label key={index}>
