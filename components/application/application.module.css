@@ -19,13 +19,9 @@
 .currentStep .stepNumber { color: white; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px rgba(40,79,117,.07); }
 .completedStep .stepNumber { background: var(--blue); border-color: #c5dce9; color: var(--action-blue); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
-.form { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 30px rgba(24,51,78,.035); min-width: 0; overflow: hidden; }
-.formHeading { display: flex; gap: 20px; justify-content: space-between; padding: 30px 34px 26px; border-bottom: 1px solid var(--line); }
-.stepCaption { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
 .formHeading h2 { font-size: 25px; line-height: 1.4; font-weight: 600; letter-spacing: -.02em; scroll-margin-top: 115px; }
 .formHeading h2:focus { outline: none; }
 .formHeading p:last-child { margin-top: 8px; color: var(--muted); font-size: 14px; }
-.headingIcon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: var(--blue); color: var(--action-blue); display: grid; place-items: center; }
 .fields { padding: 30px 34px 28px; border: 0; min-width: 0; margin: 0; }
 .srOnly, .stepFocus { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .section { border: 0; margin: 0 0 30px; padding: 0; min-width: 0; }
@@ -113,7 +109,6 @@ fieldset > .sectionHint { margin-top: 0; }
 .entryForm { position: relative; min-width: 0; }
 .stepFocus { inset-block-start: 0; scroll-margin-top: 115px; }
 .entryForm .stepFocus + .fields { padding-block-start: 0; }
-.entryForm .formHeading { padding: 0; border: 0; }
 .entryForm .restored { padding: 0; background: transparent; }
 .entryForm .fields { padding: 24px 0; }
 .entryForm .actions, .entryForm .draftBar, .entryForm .clearPanel { padding-inline: 0; }
@@ -157,12 +152,11 @@ fieldset > .sectionHint { margin-top: 0; }
 .reviewAddress { white-space: pre-line; overflow-wrap: anywhere; }
 .evaluationFees { min-width: 0; }
 .feeLines, .pendingFees { list-style: none; margin: 0; padding: 0; }
-.feeLines > li { padding: 18px 0; border-bottom: 1px solid var(--line); }
-.feeLines > li:first-child { padding-top: 0; }
+.feeLines { display: grid; gap: 16px; }
 .feeLineHeading { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; font-size: 16px; }
 .feeLineHeading strong { font-weight: 600; }
 .feeLineHeading > span { font-weight: 600; white-space: nowrap; }
-.feeLines > li > p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.feeLines > li > p { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .linkedEducation { background: var(--paper); padding: 12px 14px; margin-top: 14px; border-radius: 8px; font-size: 13px; }
 .linkedEducation > span { color: var(--muted); font-size: 12px; }
 .linkedEducation ul { margin: 8px 0 0; padding-left: 18px; }
@@ -178,15 +172,13 @@ fieldset > .sectionHint { margin-top: 0; }
 .quoteTotal > span { font-size: 13px; color: var(--muted); }
 .quoteTotal strong { color: var(--ink); font-size: 24px; font-weight: 600; white-space: nowrap; }
 .feeNote { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 12px; }
-.compactFees { border-top: 1px solid #d3e2ed; padding-top: 20px; margin-top: 4px; }
+.compactFees { margin-block-start: 24px; }
 .compactFees h3 { font-size: 14px; font-weight: 600; margin-bottom: 15px; }
 .compactFees .feeLineHeading { flex-wrap: wrap; gap: 5px 10px; font-size: 13px; }
 .compactFees .feeLineHeading > span { margin-left: auto; }
 .compactFees .feeLines > li > p { font-size: 12px; }
-.compactFees .feeLines > li { padding: 12px 0; }
-.compactFees .feeLines > li:first-child { padding-top: 0; }
-.compactFees .quoteTotal { display: block; }
-.compactFees .quoteTotal strong { display: block; margin-top: 6px; }
+.compactFees .quoteTotal { flex-wrap: wrap; gap: 4px 12px; }
+.compactFees .quoteTotal strong { margin-inline-start: auto; }
 .compactFees .pendingFees li { flex-wrap: wrap; gap: 4px 10px; }
 .compactFees .pendingFees strong { margin-left: auto; }
 .compactFees + .summaryNote { display: none; }
@@ -272,6 +264,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .help p { font-size: 13px; }
 .help a { display: inline-flex; align-items: center; gap: 5px; color: var(--action-blue); font-size: 13px; font-weight: 600; margin-top: 14px; min-height: 30px; }
 .reviewSection { padding-bottom: 26px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.entryForm .reviewSection { margin: 0 0 clamp(28px, 4vw, 42px); padding: 0; border: 0; }
+.entryForm .reviewEducation, .entryForm .linkedEducation { padding: 0; background: transparent; border: 0; }
 .reviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .reviewHeading h3 { margin: 0; }
 .reviewGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0; }
@@ -283,18 +277,17 @@ fieldset > .sectionHint { margin-top: 0; }
 .reviewEducation p { font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
 .reviewEducation small { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
 .notesReview { margin-bottom: 0; margin-top: 23px; }
-.afterConfirmation { border: 1px solid #d6e5f0; background: #f0f7fc; padding: 20px; border-radius: 9px; }
 .afterConfirmation h3 { font-size: 15px; margin-bottom: 12px; }
 .afterConfirmation p { display: flex; align-items: flex-start; gap: 11px; font-size: 13px; color: var(--muted); margin-top: 10px; }
 .afterConfirmation svg { margin-top: 2px; color: var(--action-blue); }
-.submissionNote { font-size: 12px; color: var(--muted); padding: 0 34px 22px; }
+.submissionNote { font-size: 12px; color: var(--muted); padding-block-end: 22px; }
 @media (min-width: 851px) {
   .aside:has(.compactFees) { max-height: calc(100dvh - 130px); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 }
 @media (max-width: 1100px) {
   .shell { width: calc(100% - 48px); }
   .layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; }
-  .formHeading, .fields { padding-left: 26px; padding-right: 26px; }
+  .fields { padding-left: 26px; padding-right: 26px; }
 }
 @media (max-width: 850px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -315,11 +308,8 @@ fieldset > .sectionHint { margin-top: 0; }
   .steps button { flex-direction: column; align-items: flex-start; background: none; gap: 10px; padding: 0 12px 0 0; font-size: 12px; line-height: 1.5; }
   .steps li:not(:last-child)::after { left: 44px; right: 10px; top: 16px; }
   .stepNumber { width: 33px; height: 33px; font-size: 12px; }
-  .form { border-radius: 13px; }
-  .formHeading { padding: 23px 20px; }
   .formHeading h2 { font-size: 21px; }
   .formHeading p:last-child { font-size: 13px; }
-  .headingIcon { display: none; }
   .fields { padding: 24px 20px; }
   .grid, .nameGrid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .actions { padding: 20px; gap: 12px; }
@@ -346,8 +336,7 @@ fieldset > .sectionHint { margin-top: 0; }
   .quoteTotal { flex-wrap: wrap; gap: 8px 16px; }
   .reviewGrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .reviewEducation { padding: 14px; }
-  .submissionNote { padding: 0 20px 20px; }
-  .afterConfirmation { padding: 16px; }
+  .submissionNote { padding-block-end: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .main * { transition: none; scroll-behavior: auto; }

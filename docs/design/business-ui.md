@@ -39,7 +39,9 @@ The retired four-step formal pilot redirects here. See
 3. **Review:** saved selections, qualification associations, fee estimate and full
    delivery details, followed by the enabled submission action.
 
-Keep the first two steps on the page background. Align section headings, fields
+Keep all three steps on the page background. In Review, group contact, service,
+delivery and fees with headings and spacing. Align education and follow-up
+notes with the other details and keep a single rule above the fee subtotal. Align section headings, fields
 and service choices to one edge. In Step 1, place the two service choices side
 by side when space allows and stack them on phones. Pair each title with a
 service icon. Link the question mark beside the legend to the localized

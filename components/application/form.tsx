@@ -3,7 +3,7 @@
 import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Plus, RotateCcw, Save, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Plus, RotateCcw, Save, Send, Upload } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -243,16 +243,12 @@ export function GeneralApplication({ locale, initialService, production = false 
       </button>
     </li>)}</ol></nav>
     <div className={s.layout}>
-      <form className={step < 2 ? s.entryForm : s.form} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
+      <form className={s.entryForm} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
         {step === 1 ? (
           <h2 className={s.stepFocus} ref={heading} tabIndex={-1}>{c.step1}</h2>
         ) : <div className={s.formHeading}>
-          <div>
-            {step === 2 && <p className={s.stepCaption}>{c.stepOf} {step + 1} {c.of} 3</p>}
-            <h2 ref={heading} tabIndex={-1}>{step === 0 ? c.heading0 : c.heading2}</h2>
-            <p>{step === 0 ? c.intro0 : c.intro2}</p>
-          </div>
-          {step === 2 && <span className={s.headingIcon}><ClipboardCheck aria-hidden="true" /></span>}
+          <h2 ref={heading} tabIndex={-1}>{step === 0 ? c.heading0 : c.heading2}</h2>
+          <p>{step === 0 ? c.intro0 : c.intro2}</p>
         </div>}
         <fieldset className={s.fields} disabled={!ready || submitting}>
           <legend className={s.srOnly}>{labels[step]}</legend>
@@ -425,8 +421,10 @@ export function GeneralApplication({ locale, initialService, production = false 
                 disabled={!ready || submitting || (step === 2 && data.service !== 'evaluation' && data.service !== 'pre-evaluation')}
                 aria-describedby={step === 2 ? 'submission-note' : undefined}
               >
-                {step === 2 && (submitting ? ic.sending : data.service === 'evaluation' ? ic.submit : c.submit)}
-                <ArrowRight aria-hidden="true" />
+                {step === 2 ? <>
+                  <Send aria-hidden="true" />
+                  {submitting ? ic.sending : data.service === 'evaluation' ? ic.submit : c.submit}
+                </> : <ArrowRight aria-hidden="true" />}
               </GlassButtonGroupItem>
             </GlassButtonGroup>
           </GlassButtonGroup>
