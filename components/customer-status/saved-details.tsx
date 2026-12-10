@@ -9,7 +9,7 @@ import {evaluationCopy} from '@/lib/application/evaluation-copy';
 import {deliveryCopy} from '@/lib/application/delivery-copy';
 import {evaluationReports,shipping} from '@/lib/pricing';
 import {formatTurnaround} from '@/lib/pricing-format';
-import { StatusCard } from './status-card';
+import { StatusSection } from './status-section';
 import s from './status.module.css';
 
 // Optional saved details enrich the shared status cards for any data source.
@@ -52,5 +52,5 @@ export function ConfirmationEmail({id,email:initialEmail,locale}:{id:string;emai
  const t=intakeCopy[locale];
  const [email,setEmail]=useState(initialEmail),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function retry(){setBusy(true);setError('');try{const response=await fetch('/api/application-intake/'+id,{method:'POST'});if(!response.ok)throw new Error();setEmail((await response.json()).email);}catch{setError(t.retryError);}finally{setBusy(false);}}
- return <StatusCard aria-labelledby="email-heading"><div className={s.sectionHeading}><Mail size={24}/><h2 id="email-heading">{t.email}</h2></div><p role="status">{({queued:t.queued,sending:t.sendingEmail,sent:t.sent,failed:t.failedEmail})[email.state]}</p><p>{email.recipient}</p>{email.state!=='sent'&&<><button type="button" className={s.portal} disabled={busy} onClick={retry}>{busy?t.sendingEmail:t.retry}</button><p>{t.retryNote}</p></>}{error&&<p role="alert" className={s.error}>{error}</p>}</StatusCard>;
+ return <StatusSection aria-labelledby="email-heading"><div className={s.sectionHeading}><Mail size={24}/><h2 id="email-heading">{t.email}</h2></div><p role="status">{({queued:t.queued,sending:t.sendingEmail,sent:t.sent,failed:t.failedEmail})[email.state]}</p><p>{email.recipient}</p>{email.state!=='sent'&&<><button type="button" className={s.portal} disabled={busy} onClick={retry}>{busy?t.sendingEmail:t.retry}</button><p>{t.retryNote}</p></>}{error&&<p role="alert" className={s.error}>{error}</p>}</StatusSection>;
 }

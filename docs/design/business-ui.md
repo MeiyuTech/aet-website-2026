@@ -123,8 +123,10 @@ duplicate changing provider configuration in design rules.
 Use one Status layout/data contract for live and isolated test applications.
 `source=preview` selects data only: show a small test label, not a separate receipt
 or simplified test page. Show available saved service, education, qualification
-associations, quote, delivery and mail details in shared cards; missing historical
+associations, quote, delivery and mail details in shared sections; missing historical
 fields remain explicitly unavailable.
+
+Keep the lookup and result sections on the pale-blue page surface. Lead with the current status and show a released report near the summary. Group saved contact and education details in disclosures. Put the next-step guide beside the content on wide screens and in a bottom-right popover on narrow screens.
 
 Organize Status into application status, supporting documents, payment and report
 delivery. Gate controls by connected capabilities: never give isolated IDs a

@@ -7,14 +7,14 @@ import { statusCopy } from '@/lib/customer-status/copy';
 import {
   GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger,
 } from '@/components/liquid-glass/glass-popover';
-import { StatusCard } from './status-card';
+import { GlassCard } from '@/components/liquid-glass/glass-card';
 import s from './status.module.css';
 
 export function StatusGuide({ locale }: { locale: Locale }) {
   const t = statusCopy[locale];
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 700px)');
+    const media = window.matchMedia('(max-width: 850px)');
     const update = () => setCompact(media.matches);
     update();
     media.addEventListener('change', update);
@@ -32,10 +32,10 @@ export function StatusGuide({ locale }: { locale: Locale }) {
   </>;
 
   if (!compact) return (
-    <StatusCard as="aside" surfaceClassName={s.aside}>
+    <aside className={s.guideAside} data-status-glass=""><GlassCard className={s.aside} tint={0.78}>
       <h2>{t.next}</h2>
       {instructions}
-    </StatusCard>
+    </GlassCard></aside>
   );
 
   return (

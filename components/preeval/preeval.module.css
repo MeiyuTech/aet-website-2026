@@ -619,3 +619,7 @@
 @media (max-width: 760px) {
   .main.publicMain { padding-top: 108px; }
 }
+
+/* The shared Status route presents the result on the same surface as formal evaluations. */
+.statusResult { background: linear-gradient(180deg, var(--blue), var(--paper) 320px); }
+.statusResult .card { padding: 0; border: 0; border-radius: 0; background: transparent; margin-block: clamp(32px, 5vw, 48px); }
