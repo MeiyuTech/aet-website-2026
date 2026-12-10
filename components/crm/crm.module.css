@@ -112,7 +112,6 @@
 .table th:nth-child(6) { width: 13%; }
 .table th:nth-child(7) { width: 15%; }
 .rowNumber { color: #6e8190; font-variant-numeric: tabular-nums; }
-.mobileRecordMeta { display: flex; justify-content: space-between; gap: 12px; color: #61788a; font-size: 12px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
 .table th { background: #f9fafc; color: #6b7e8d; font-weight: 600; letter-spacing: .7px; font-size: 12px; padding: 14px 10px; border-block: 1px solid #edf1f5; }
 .table th:first-child, .table td:first-child { padding-left: 18px; }
 .table th:last-child, .table td:last-child { padding-right: 18px; }
@@ -334,6 +333,24 @@
   .selectWrap select { flex: 1; font-size: 14px; max-width: none; width: 100%; }
   .tableWrap { display: none; }
   .mobileCards { display: flex !important; flex-direction: column; }
+  .recordSummary { padding: 10px 16px 6px; border-bottom: 1px solid var(--crm-border); background: white; overflow-wrap: anywhere; cursor: pointer; }
+  .recordSummary:last-child { border-bottom: 0; }
+  .recordHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+  .recordHeader .recordName { min-height: 44px; padding: 0; text-align: left; color: var(--crm-text); font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .recordHeader .badge, .recordHeader time { justify-self: end; }
+  .recordId, .recordHeader time, .recordFooter > small { color: #617586; font-size: 12px; }
+  .recordId { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+  .recordId .officeBadge { width: auto; height: auto; padding: 0 5px; border-radius: 4px; font-size: 11px; line-height: 18px; }
+  .recordDetails { display: grid; grid-template-columns: 65px minmax(0, 1fr); align-items: baseline; column-gap: 9px; margin: 9px 0 5px; }
+  .recordDetails dt { color: #617586; font-size: 12px; }
+  .recordDetails dd { min-width: 0; margin: 0; }
+  .recordDetails .detailCell { min-height: 44px; }
+  .recordDetails .cellHint { margin: 1px 0 0; }
+  .recordFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; border-top: 1px solid #edf1f4; }
+  .recordFooter .paymentTrigger { display: inline-flex; width: auto; min-height: 44px; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .recordFooter .paymentTrigger small { margin: 0; }
+  .recordFooter .paymentTrigger small::before { content: '·'; color: #617586; margin-right: 3px; }
+  .recordSummary .completion { margin: 0 0 8px; }
   .mobileCard { text-align: left; padding: 18px !important; border-top: 1px solid #edf1f4 !important; }
   .mobileIdentity { display: flex; gap: 11px; align-items: center; width: 100%; padding: 0; text-align: left; color: var(--crm-text); }
   .mobileIdentity > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -691,7 +708,16 @@
   .listMain .pageHeading > div:first-child { display: contents; }
   .listMain .headingIntro { grid-area: 1 / 1; margin: 0; }
   .listMain .headingIntro .eyebrow { display: none; }
-  .listMain .mobileMenu { width: 44px; height: 44px; }
+  .listMain .mobileMenu {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #afc7da;
+    border-radius: 12px;
+    background: #e5eff7;
+    color: #234b6b;
+  }
+  .listMain .mobileMenu:is(:hover, :active) { background: #d3e4f1; }
+  .listMain .mobileMenu svg { width: 24px; height: 24px; stroke-width: 2.5; }
   .listMain .pageHeading h1 { grid-area: 1 / 2; font-size: clamp(22px, 6vw, 29px); margin: 0; }
   .listMain .headerMenus { grid-area: 1 / 3; }
   .listMain .pageHeading p { grid-column: 1 / -1; max-width: none; line-height: 1.45; }

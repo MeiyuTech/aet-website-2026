@@ -1,0 +1,43 @@
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.records { flex: 1; min-height: 0; overflow: hidden; background: white; }
+.records i, .block { display: block; height: 12px; border-radius: 5px; background: #e6ecf1; }
+.columns, .record { display: grid; grid-template-columns: 6fr 11fr 23fr 15fr 17fr 13fr 15fr; align-items: center; gap: 16px; padding-inline: 18px; border-bottom: 1px solid #edf1f4; }
+.columns { height: 48px; background: #f8fafb; }
+.columns i { height: 9px; width: 60%; }
+.record { min-height: 116px; }
+.record i { width: 80%; }
+.record i + i { width: 55%; margin-top: 9px; height: 9px; }
+.record .number { width: 14px; }
+.record .status { width: 72px; max-width: 100%; height: 22px; }
+.shellHeading { display: flex; align-items: center; min-height: 64px; }
+.shellHeading .block, .brand { width: 160px; height: 26px; }
+.rail { padding-top: 30px; }
+.rail .block { margin-bottom: 24px; }
+.navLine { width: 70%; }
+.gpaTitle { width: min(220px, 65%); height: 36px; margin-block: 12px; }
+.caption { width: min(350px, 84%); }
+.formHeading { width: 55%; height: 20px; margin-bottom: 24px; }
+.field { height: 300px; margin: 18px 0; }
+.result { height: 360px; }
+.action { width: 128px; height: 44px; }
+@media (max-width: 760px) {
+  .columns, .record .number { display: none; }
+  .record {
+    grid-template-columns: minmax(0, 1fr) minmax(64px, 30%);
+    grid-template-areas: "identity status" "identity date" "service service" "education education" "amount amount";
+    align-content: center; min-height: 216px; padding: 16px; gap: 12px;
+  }
+  .identity { grid-area: identity; }
+  .record .status { grid-area: status; justify-self: end; }
+  .date { grid-area: date; justify-self: end; }
+  .service { grid-area: service; }
+  .education { grid-area: education; }
+  .record :is(.service, .education) { display: grid; grid-template-columns: 65px 1fr; align-items: center; gap: 9px; }
+  .record :is(.service, .education) i + i { width: 68%; height: 12px; margin: 0; }
+  .record .amount { grid-area: amount; width: 100px; margin-top: 4px; }
+}
+@media (max-width: 540px) { .field { height: 260px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .record i, .block { animation: breathe 1.6s ease-in-out infinite alternate; }
+  @keyframes breathe { to { opacity: .48; } }
+}
