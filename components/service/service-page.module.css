@@ -35,7 +35,7 @@
 .illustrated img { float: right; width: min(34%, 260px); margin: 4px 0 20px 28px; }
 .fieldList ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 22px; }
 .fieldList li { break-inside: avoid; }
-.languageNotice { margin: 0 0 42px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; line-height: 1.6; }
+.languageNotice { margin: 0 0 42px; padding: 16px 20px; background: var(--blue); border-radius: 12px; line-height: 1.6; }
 .pricingNote { margin: 22px 0; line-height: 1.7; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }

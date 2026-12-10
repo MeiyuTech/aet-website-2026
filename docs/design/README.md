@@ -74,6 +74,9 @@ colors distinct: green saved/success, amber attention, red errors/destructive ac
 The general application's green forward/black Back buttons are an explicit
 [form-specific rule](business-ui.md#general-application), not a global button change.
 
+Use a subtle background tint, padding and surrounding space for notices and
+summaries. Avoid decorative colored bars along their left edge.
+
 ## Typography and spacing
 
 ### English heading capitalization
