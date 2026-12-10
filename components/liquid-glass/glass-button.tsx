@@ -105,4 +105,8 @@ export function GlassButton({
   )
 }
 
+export function GlassIconButton({ className = '', ...props }: GlassButtonProps) {
+  return <GlassButton {...props} pull={false} className={`relative size-9! border-solid px-0! after:absolute after:-inset-1 [&_svg]:size-5! ${className}`} />
+}
+
 export default GlassButton

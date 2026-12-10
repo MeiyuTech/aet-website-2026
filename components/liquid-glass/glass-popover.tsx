@@ -25,6 +25,9 @@
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, type PopoverProps } from '@ui-sdk/react/popover'
 import { useContext, type ComponentProps, type ReactNode } from 'react'
 
+import { X } from 'lucide-react'
+
+import { GlassIconButton } from './glass-button'
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, spellLabel, useGlassPopup } from './glass-popup'
 
@@ -146,3 +149,13 @@ export function GlassPopoverClose({ variant = 'quiet', className = '', ...rest }
 }
 
 export default GlassPopover
+
+export function GlassPopoverCloseIcon({ label }: { label: string }) {
+  return (
+    <GlassIconButton asChild>
+      <PopoverClose aria-label={label}>
+        <X aria-hidden="true" strokeWidth={2.5} />
+      </PopoverClose>
+    </GlassIconButton>
+  )
+}

@@ -6,9 +6,7 @@ import {Upload,FileText,CreditCard,Landmark,UserRound,GraduationCap,ArrowRight,I
 import type {Locale} from '@/i18n/routing';
 import type {CustomerStatus} from '@/lib/customer-status/model';
 import {sectionsCopy} from '@/lib/customer-status/sections-copy';
-import {
- GlassAccordion, GlassAccordionClose, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger,
-} from '@/components/liquid-glass/glass-accordion';
+import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { StatusCard } from './status-card';
 import s from './status.module.css';
 import { FormalWorkflow } from './formal-workflow';
@@ -33,18 +31,7 @@ export function StatusSections({record,locale,onBusyChange,onRefreshPayment}:{re
    <div className={s.sectionHeading}><Upload size={24}/><h2 id="documents-heading">{t.upload}{record.office&&<> · {record.office}</>}</h2></div>
    <p>{t.intro}</p><div className={s.requirements}><strong>{t.requirements}</strong><ul><li>{t.degrees}</li><li>{t.translations}</li></ul></div>
    <div data-status-glass="" className={s.requirementsDisclosure}>
-    <GlassAccordion className={s.requirementsAccordion}>
-     <GlassAccordionList>
-      <GlassAccordionItem value="official-records" className={s.requirementsPill}>
-       <GlassAccordionTrigger>{t.requirementsLabel}</GlassAccordionTrigger>
-       <GlassAccordionContent>
-        <h3>{t.licensure}</h3>
-        <p>{t.licensureNote}</p>
-       </GlassAccordionContent>
-      </GlassAccordionItem>
-     </GlassAccordionList>
-     <GlassAccordionClose aria-label={t.closeRequirements} />
-    </GlassAccordion>
+    <GlassNotices items={[{ value: 'official-records', label: t.requirementsLabel, title: t.licensure, body: t.licensureNote, closeLabel: t.closeRequirements }]} />
    </div>
    {record.documents?.state==='ready'
     ? <FileManager embedded uploadPanelId="status-upload" key={record.documents.token} token={record.documents.token} canUpload={record.documents.canUpload} onBusyChange={onBusyChange}/>

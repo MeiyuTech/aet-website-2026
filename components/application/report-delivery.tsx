@@ -10,6 +10,7 @@ import { countryLabel, countryOptions, regionOptions } from '@/lib/legacy-applic
 import { formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import type { FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
+import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
 
 export function ReportDeliveryFields({ locale, value, errors, onChange }: {
@@ -42,9 +43,8 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
   return <section className={s.section} aria-labelledby="report-delivery-title">
     <h3 id="report-delivery-title">{c.title}</h3>
     <p className={s.sectionHint}>{c.hint}</p>
-    {field('report', c.format, <select {...access('report', true, true)} value={value.report} onChange={event => onChange(selectReport(value, event.target.value as ReportDelivery['report']))}>
-      {reportFormats.map(rate => <option key={rate.id} value={rate.id}>{p('services.' + rate.label)} · {formatPrice(rate.price, locale, p)}</option>)}
-    </select>, true, false, c.emailHint)}
+    {field('report', c.format, <ApplicationSelect {...access('report', true, true)} value={value.report} onChange={next => onChange(selectReport(value, next as ReportDelivery['report']))}
+      options={reportFormats.map(rate => ({ value: rate.id, label: `${p('services.' + rate.label)} · ${formatPrice(rate.price, locale, p)}` }))} />, true, false, c.emailHint)}
     {value.report === 'paper' && <>
       {field('extraCopies', c.extraCopies, <input {...access('extraCopies', false, true)} type="number" min={0} max={20} step={1} value={value.extraCopies} onChange={event => onChange({ ...value, extraCopies: Number(event.target.value) })} />, false, false, c.copiesHint.replace('{amount}', formatPrice(extraReportRate.price, locale, p)))}
       <fieldset className={s.mailingAddress}>
@@ -52,21 +52,18 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
         <p className={s.sectionHint}>{c.mailingHint}</p>
         <div className={s.grid}>
           {addressInput('name', c.recipient, 'name')}
-          {field('address.country', c.country, <select {...access('address.country')} autoComplete="shipping country" value={value.address.country} onChange={event => onChange(selectDeliveryCountry(value, event.target.value))}>
-            <option value="">{common.select}</option>{countryOptions(locale).map(country => <option key={country.value} value={country.value}>{country.label}</option>)}
-          </select>)}
+          {field('address.country', c.country, <ApplicationSelect {...access('address.country')} autoComplete="shipping country" value={value.address.country} onChange={next => onChange(selectDeliveryCountry(value, next))}
+            placeholder={common.select} options={countryOptions(locale)} />)}
           {addressInput('street', c.street, 'address-line1', true, true)}
           {addressInput('street2', c.street2, 'address-line2', false, true)}
           {addressInput('city', c.city, 'address-level2')}
-          {isUS ? field('address.region', c.region, <select {...access('address.region')} autoComplete="shipping address-level1" value={value.address.region} onChange={event => onChange({ ...value, address: { ...value.address, region: event.target.value } })}>
-            <option value="">{common.select}</option>{regionOptions('US', locale).map(region => <option key={region.value} value={region.value}>{region.label}</option>)}
-          </select>) : addressInput('region', c.region, 'address-level1', false)}
+          {isUS ? field('address.region', c.region, <ApplicationSelect {...access('address.region')} autoComplete="shipping address-level1" value={value.address.region} onChange={next => onChange({ ...value, address: { ...value.address, region: next } })}
+            placeholder={common.select} options={regionOptions('US', locale)} />) : addressInput('region', c.region, 'address-level1', false)}
           {addressInput('postal', c.postal, 'postal-code', isUS, false, isUS ? undefined : c.postalHint)}
         </div>
       </fieldset>
-      {field('shipping', c.shipping, <select {...access('shipping', true, true)} disabled={!shippingOptions(value.address.country).length} value={value.shipping} onChange={event => onChange({ ...value, shipping: event.target.value })}>
-        <option value="">{common.select}</option>{shippingOptions(value.address.country).map(rate => <option key={rate.id} value={rate.id}>{p('services.' + rate.label)} · {formatPrice(rate.price, locale, p)} · {formatTurnaround(rate.turnaround!, p)}</option>)}
-      </select>, true, false, selectedShipping ? `${formatPrice(selectedShipping.price, locale, p)} · ${formatTurnaround(selectedShipping.turnaround!, p)}. ${c.shippingHint}` : c.shippingHint)}
+      {field('shipping', c.shipping, <ApplicationSelect {...access('shipping', true, true)} disabled={!shippingOptions(value.address.country).length} value={value.shipping} onChange={next => onChange({ ...value, shipping: next })}
+        placeholder={common.select} options={shippingOptions(value.address.country).map(rate => ({ value: rate.id, label: `${p('services.' + rate.label)} · ${formatPrice(rate.price, locale, p)} · ${formatTurnaround(rate.turnaround!, p)}` }))} />, true, false, selectedShipping ? `${formatPrice(selectedShipping.price, locale, p)} · ${formatTurnaround(selectedShipping.turnaround!, p)}. ${c.shippingHint}` : c.shippingHint)}
     </>}
   </section>;
 }

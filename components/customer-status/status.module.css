@@ -99,24 +99,6 @@
 
 
 .requirementsDisclosure { margin-bottom: 28px; }
-.requirementsAccordion { display: flex; align-items: flex-start; gap: 8px; }
-.requirementsPill {
-  --glass-tint: #ffe18a;
-  background-color: #fff0bf;
-}
-.requirementsPill button {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  color: #493818;
-  max-width: 100cqw;
-  min-height: 48px;
-  height: auto;
-  padding-block: 10px;
-  white-space: normal;
-}
-.requirementsDisclosure p { margin-top: 8px; }
 
 
 .guideDock {
@@ -138,7 +120,6 @@
 }
 .guideHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .guideHeader h2 { margin: 0; }
-.guideHeader button { width: 44px; height: 44px; padding: 0; border: 0; }
 .guideBody { max-height: min(58dvh, 440px); overflow-y: auto; overscroll-behavior: contain; }
 .guideBody ol { margin: 0; }
 .guideBody li { margin-bottom: 16px; }

@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CircleHelp, X } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { statusCopy } from '@/lib/customer-status/copy';
 import {
-  GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger,
+  GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger,
 } from '@/components/liquid-glass/glass-popover';
 import { StatusCard } from './status-card';
 import s from './status.module.css';
@@ -47,7 +47,7 @@ export function StatusGuide({ locale }: { locale: Locale }) {
         <GlassPopoverContent over="edge" side="top" align="end" className={s.guidePanel}>
           <div className={s.guideHeader}>
             <GlassPopoverTitle>{t.next}</GlassPopoverTitle>
-            <GlassPopoverClose aria-label={t.closeGuide}><X aria-hidden="true" /></GlassPopoverClose>
+            <GlassPopoverCloseIcon label={t.closeGuide} />
           </div>
           <div className={s.guideBody}>{instructions}</div>
         </GlassPopoverContent>

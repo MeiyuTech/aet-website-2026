@@ -45,7 +45,7 @@ import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTri
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 import { getGlassEngine, type GlassTempo } from './engine'
-import { GlassButton, type GlassButtonProps } from './glass-button'
+import { GlassIconButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
 
 export { createAccordionController }
@@ -802,18 +802,16 @@ export function GlassAccordionContent({ children, className = '', ...rest }: Gla
 function Control({ children, className = '', shown, disabled, ...rest }: GlassAccordionControlProps & { shown: boolean; disabled?: boolean }) {
   return (
     <span data-shown={shown ? '' : undefined} className={`${CONTROL} ${className}`}>
-      <GlassButton
+      <GlassIconButton
         data-glass-accordion-control=""
         inert={!shown}
         disabled={disabled}
         // (Not `disabled` alone: a disabled button drops focus to the page when the last step reaches the end.)
         focusableWhenDisabled
-        pull={false}
-        className="size-9! px-0! after:absolute after:-inset-1 [&_svg]:size-5!"
         {...rest}
       >
         {children}
-      </GlassButton>
+      </GlassIconButton>
     </span>
   )
 }

@@ -12,6 +12,8 @@ import { quoteDelivery, type ReportDelivery } from '@/lib/application/delivery';
 import { evaluationPath, evaluationServiceGroups, quoteEvaluation, selectEvaluationService, usesEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import type { EducationDraft, FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
+import { GlassCard } from '@/components/liquid-glass/glass-card';
+import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
 
 export function EvaluationServices({ locale, value, educations, errors, onChange }: {
@@ -41,7 +43,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
         const line = quote.lines.find(line => line.id === group.id);
         const tierError = errors[path + '.tier'];
         const educationError = errors[path + '.educationIndexes'];
-        return <div key={group.id} className={s.evaluationCard + (choice.selected ? ' ' + s.evaluationSelected : '')}>
+        return <GlassCard key={group.id} className={s.evaluationCard} data-selected={choice.selected} tint={0.82}>
           <div className={s.evaluationCardHeader}>
             <label className={s.evaluationToggle}>
               <input type="radio" name="evaluation-service" value={group.id} checked={choice.selected} required aria-label={title} aria-controls={choice.selected ? path + '-details' : undefined} onChange={() => onChange(selectEvaluationService(value, group.id, educations.length))} />
@@ -58,10 +60,8 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
           {choice.selected && <div id={path + '-details'} className={s.evaluationDetails}>
             <div className={s.field}>
               <label htmlFor={path + '.tier'}>{c.turnaround}<span className={s.requiredMark} aria-hidden="true">*</span></label>
-              <select id={path + '.tier'} name={path + '.tier'} value={choice.tier} required aria-label={title + ' · ' + c.turnaround} aria-invalid={Boolean(tierError)} aria-describedby={[path + '-cutoff', tierError ? path + '-tier-error' : ''].filter(Boolean).join(' ')} onChange={event => onChange({ ...value, services: { ...value.services, [group.id]: { ...choice, tier: event.target.value } } })}>
-                <option value="">{c.selectTier}</option>
-                {group.rates.map(rate => <option key={rate.id} value={rate.id}>{formatTurnaround(rate.turnaround!, p)}{hasEvaluationCutoff(rate) ? '*' : ''} · {formatPrice(rate.price, locale, p)}</option>)}
-              </select>
+              <ApplicationSelect id={path + '.tier'} name={path + '.tier'} value={choice.tier} required aria-label={title + ' · ' + c.turnaround} aria-invalid={Boolean(tierError)} aria-describedby={[path + '-cutoff', tierError ? path + '-tier-error' : ''].filter(Boolean).join(' ')} onChange={next => onChange({ ...value, services: { ...value.services, [group.id]: { ...choice, tier: next } } })}
+                placeholder={c.selectTier} options={group.rates.map(rate => ({ value: rate.id, label: `${formatTurnaround(rate.turnaround!, p)}${hasEvaluationCutoff(rate) ? '*' : ''} · ${formatPrice(rate.price, locale, p)}` }))} />
               {tierError && <p className={s.fieldError} id={path + '-tier-error'}>{c.tierError}</p>}
               <p className={s.cutoffNote} id={path + '-cutoff'}>{p('notes.cutoff', { time: pricingPolicy.sameDayCutoff })}</p>
             </div>
@@ -77,7 +77,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
             </fieldset>}
             <div className={s.serviceSubtotal}><span>{c.serviceTotal}</span><strong>{line?.totalCents != null ? formatMoney(line.totalCents / 100, locale) : '—'}</strong></div>
           </div>}
-        </div>;
+        </GlassCard>;
       })}
     </div>
     <div className={s.evaluationExtras}>
