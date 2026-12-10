@@ -53,7 +53,7 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 | Name | Required Mr./Ms./Mx. dropdown before required first/last names; optional middle name and date of birth. Chinese labels are Chinese-only, with the optional marker beside middle name. Align desktop name inputs. |
 | Education | All education fields required. School and country share a desktop row; degree name spans the next full row. Stack on phones. Include identity/education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
-| Progress/actions | Three-step indicator; no duplicate counter in the first-step action bar. Forward action right-aligned and green; Back black with white text throughout this form. |
+| Progress/actions | Three fixed step labels with a single navy glass marker. Move it with the active step over 220 ms and switch instantly under reduced motion. Forward action right-aligned and green; Back black with white text throughout this form. |
 | Start over | Error-red text, reset icon, no underline; confirm clearing and offer Cancel before removing answers. |
 
 ### Evaluation services and delivery
@@ -91,6 +91,8 @@ Keep a service/office summary and tab-scoped draft for up to 24 hours. Restore
 older answers while requesting missing pronouns/current processing tier. Remove
 retired options; conflicting document/course choices require reselection without
 discarding contact or education answers.
+
+The final submit action starts as dark glass with a separate paper-plane droplet. Merge the droplet and spin while saving. On confirmation, tint the button green, draw a check and reveal the receipt with a centered Liquid Glass Sweep from the submit button. Reduced motion and unsupported browsers go directly to the result.
 
 Disable controls while saving; preserve the submission request ID across retries
 and reloads. Display a saved ID/link only after persistence succeeds. Email failure

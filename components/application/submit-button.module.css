@@ -1,0 +1,33 @@
+.action {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 42px 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: #171717;
+  color: white;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 300ms, color 300ms;
+}
+.action:focus-visible { outline: 2px solid var(--action-blue); outline-offset: 3px; }
+.action:disabled { cursor: default; }
+.action[data-state="saving"] { background: #535459; }
+.action[data-state="saved"] { background: #30d158; color: #102416; }
+.label { position: relative; box-sizing: content-box; overflow: hidden; padding: 16px; margin: -16px; }
+.sizer { position: absolute; visibility: hidden; }
+.spacer { width: 36px; flex-shrink: 0; }
+.action:not([data-state="idle"]) .spacer { width: 0; }
+.label, .spacer { transition: width 300ms cubic-bezier(.2,.8,.2,1); }
+.drop { position: absolute; inset: 0 0 auto auto; width: 48px; height: 48px; display: grid; place-items: center; pointer-events: none; transition: translate 300ms; }
+.action:not([data-state="idle"]) .drop { translate: -3px; }
+.drop span, .drop svg { display: block; width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .action, .label, .spacer, .drop { transition: none; }
+}

@@ -9,15 +9,33 @@
 .preview > svg { margin-top: 3px; }
 .preview p { line-height: 1.65; }
 .preview strong { color: var(--ink); font-weight: 600; margin-right: 12px; }
-.steps { margin: 32px 0 28px; }
-.steps ol { display: flex; padding: 0; margin: 0; list-style: none; max-width: 830px; }
-.steps li { flex: 1; position: relative; }
-.steps li:not(:last-child)::after { content: ''; position: absolute; top: 19px; left: 48px; right: 12px; border-top: 1px solid #cbdbe8; }
-.steps button { display: flex; align-items: center; position: relative; gap: 12px; padding: 0 16px 0 0; border: 0; background: var(--paper); color: var(--muted); font-size: 15px; font-weight: 500; z-index: 1; }
-.stepNumber { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #c9d9e7; background: var(--surface); font-size: 14px; flex-shrink: 0; }
-.currentStep button { color: var(--ink); font-weight: 600; }
-.currentStep .stepNumber { color: white; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px rgba(40,79,117,.07); }
-.completedStep .stepNumber { background: var(--blue); border-color: #c5dce9; color: var(--action-blue); }
+.steps { margin: 32px 0 28px; --step-size: 38px; }
+.stepTrack { position: relative; max-width: 830px; }
+.steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; min-width: 0; }
+.steps li:not(:last-child)::after { content: ''; flex: 1; margin-inline: 12px; border-top: 1px solid var(--line); }
+.steps button { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); text-align: start; font-size: 15px; font-weight: 500; }
+.stepNumber, .stepOrb { display: grid; place-items: center; flex: none; width: var(--step-size); height: var(--step-size); font-size: 14px; font-variant-numeric: tabular-nums; }
+.stepNumber { border-radius: 50%; border: 1px solid #c9d9e7; background: var(--surface); }
+.steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.completedStep .stepNumber { color: var(--action-blue); background: var(--blue); }
+.stepSlider { position: absolute; inset: 0 auto 0 0; width: calc(100% / 3); display: flex; align-items: center; pointer-events: none; transition: transform 220ms cubic-bezier(.22,.8,.28,1); }
+.stepOrb {
+  border-radius: 50%;
+  background-color: var(--action-blue);
+  color: white;
+  font-weight: 600;
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 55%), 0 2px 4px rgb(24 51 78 / 16%);
+}
+.stepOrb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 36% 0%, rgb(224 243 255 / 38%), transparent 54%);
+  box-shadow: inset 0 0 0 1px rgb(211 235 255 / 46%), inset 0 -2px 3px rgb(143 201 242 / 24%);
+}
+.stepOrb > span { position: relative; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
 .formHeading h2 { font-size: 25px; line-height: 1.4; font-weight: 600; letter-spacing: -.02em; scroll-margin-top: 115px; }
 .formHeading h2:focus { outline: none; }
@@ -190,6 +208,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .primary { margin-left: auto; border: 1px solid #15803d; background: #15803d; color: white; }
 .primary:hover:not(:disabled) { border-color: #166534; background: #166534; }
 .actions .stepGroup { width: 100%; min-width: 0; flex-wrap: wrap; }
+.actions:has(> [data-state]) .stepGroup { width: auto; margin-inline-end: auto; }
 .stepGroup .stepBack { background: #171717; color: white; }
 .stepGroup .stepForward { margin-inline-start: auto; background: #15803d; color: white; max-width: 100%; }
 .stepGroup button, .startOver button { border: 0; background: transparent; color: inherit; font-family: inherit; font-weight: 600; }
@@ -262,7 +281,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .help { padding: 26px 24px; color: var(--muted); }
 .help h3 { color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 7px; }
 .help p { font-size: 13px; }
-.help a { display: inline-flex; align-items: center; gap: 5px; color: var(--action-blue); font-size: 13px; font-weight: 600; margin-top: 14px; min-height: 30px; }
+.help a { margin-top: 14px; }
 .reviewSection { padding-bottom: 26px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 .entryForm .reviewSection { margin: 0 0 clamp(28px, 4vw, 42px); padding: 0; border: 0; }
 .entryForm .reviewEducation, .entryForm .linkedEducation { padding: 0; background: transparent; border: 0; }
@@ -295,7 +314,7 @@ fieldset > .sectionHint { margin-top: 0; }
   .aside > .summary { display: none; }
   .summary { padding: 22px; }
   .miniSteps { display: none; }
-  .steps ol { max-width: none; }
+  .stepTrack { max-width: none; }
 }
 @media (max-width: 560px) {
   .main { padding: 32px 0 48px; }
@@ -304,10 +323,12 @@ fieldset > .sectionHint { margin-top: 0; }
   .introduction h1 { font-size: 32px; }
   .preview { font-size: 11px; padding: 11px 12px; }
   .preview strong { display: block; margin-bottom: 2px; }
-  .steps { margin: 26px 0 22px; }
-  .steps button { flex-direction: column; align-items: flex-start; background: none; gap: 10px; padding: 0 12px 0 0; font-size: 12px; line-height: 1.5; }
-  .steps li:not(:last-child)::after { left: 44px; right: 10px; top: 16px; }
-  .stepNumber { width: 33px; height: 33px; font-size: 12px; }
+  .steps { margin: 26px 0 22px; --step-size: 34px; }
+  .steps li { display: block; position: relative; }
+  .steps button { width: 100%; flex-direction: column; gap: 8px; padding-inline: 4px; text-align: center; font-size: 12px; line-height: 1.5; }
+  .steps li:not(:last-child)::after { position: absolute; top: calc(var(--step-size) / 2); left: calc(50% + var(--step-size) / 2 + 6px); width: calc(100% - var(--step-size) - 12px); margin: 0; pointer-events: none; }
+  .stepSlider { align-items: flex-start; justify-content: center; }
+  .entryForm .stepFocus, .entryForm .formHeading h2 { scroll-margin-top: 190px; }
   .formHeading h2 { font-size: 21px; }
   .formHeading p:last-child { font-size: 13px; }
   .fields { padding: 24px 20px; }
@@ -339,7 +360,7 @@ fieldset > .sectionHint { margin-top: 0; }
   .submissionNote { padding-block-end: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .main * { transition: none; scroll-behavior: auto; }
+  .main *, .steps .stepSlider { transition: none; scroll-behavior: auto; }
 }
 
 .receipt { color: var(--navy, #18334f); overflow-wrap: anywhere; padding: clamp(16px, 3vw, 32px); background: #fff; border: 1px solid #d6e4ef; border-radius: 16px; }

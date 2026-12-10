@@ -1,9 +1,11 @@
 'use client';
 
 import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { flushSync } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Plus, RotateCcw, Save, Send, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Phone, Plus, RotateCcw, Save, Upload } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -14,6 +16,7 @@ import type { ReportDelivery } from '@/lib/application/delivery';
 import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type ServiceId } from '@/lib/application/model';
 import { countryLabel, countryOptions } from '@/lib/legacy-application/countries';
 import type { Locale } from '@/i18n/routing';
+import { getOffice, phoneHref } from '@/lib/contact';
 import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
@@ -21,9 +24,12 @@ import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glas
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
+import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
 import '../crm/glass-utilities.css';
 import { ApplicationDatePicker } from './application-date-picker';
+import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
+import { playSubmitTransition } from './submit-transition';
 import { ApplicationInput } from './application-input';
 import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
@@ -32,6 +38,8 @@ import { intakeCopy } from '@/lib/application/intake-copy';
 import { copy as preevaluationCopy } from '@/lib/preeval/copy';
 import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS, resultPath } from '@/lib/preeval/domain';
 import { submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
+
+const irvinePhone = getOffice('la').phones[0];
 
 function PreevaluationFees({ locale }: { locale: Locale }) {
   const t = preevaluationCopy(locale);
@@ -53,7 +61,11 @@ export function GeneralApplication({ locale, initialService, production = false 
   const c = applicationCopy[locale];
   const ic = intakeCopy[locale];
   const pc = preevaluationCopy(locale);
-  const [submitting,setSubmitting]=useState(false),[submitError,setSubmitError]=useState('');
+  const router = useRouter();
+  const [submitPhase, setSubmitPhase] = useState<SubmitPhase>('idle');
+  const submitting = submitPhase !== 'idle';
+  const [submitError, setSubmitError] = useState('');
+  const sweepModule = useRef<typeof import('@/components/liquid-glass/glass-sweep') | null>(null);
   const [submitted,setSubmitted]=useState<SubmittedApplication|null>(null);
   const submitLock=useRef(false);
   const attempts = useRef<Partial<Record<ConnectedService, SubmissionAttempt>>>({});
@@ -61,6 +73,11 @@ export function GeneralApplication({ locale, initialService, production = false 
   const dc = deliveryCopy[locale];
   const [data, setData] = useState<ApplicationDraft>(() => initialDraft(initialService));
   const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step === 2 && !sweepModule.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void import('@/components/liquid-glass/glass-sweep').then(module => { sweepModule.current = module; }).catch(() => {});
+    }
+  }, [step]);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 850px)');
@@ -158,13 +175,21 @@ export function GeneralApplication({ locale, initialService, production = false 
     setShowErrors(false); setStep(target); setRestored(false);
     requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   }
-  async function submitApplication(){
-    if(submitLock.current||submitted||(data.service!=='evaluation' && data.service!=='pre-evaluation'))return;
-    const validation={...validateStep(data,0),...validateStep(data,1),...validateStep(data,2)};
-    if(Object.keys(validation).length){setShowErrors(true);setStep(Object.keys(validateStep(data,0)).length?0:Object.keys(validateStep(data,1)).length?1:2);requestAnimationFrame(() => errorBox.current?.focus());return;}
-    submitLock.current=true;setSubmitting(true);setSubmitError('');
-    try{
-      const service = data.service;
+  async function submitApplication(form: HTMLFormElement) {
+    const service = data.service;
+    if (submitLock.current || submitted || (service !== 'evaluation' && service !== 'pre-evaluation')) return;
+    for (const index of [0, 1, 2]) {
+      if (Object.keys(validateStep(data, index)).length) {
+        setShowErrors(true);
+        setStep(index);
+        requestAnimationFrame(() => errorBox.current?.focus());
+        return;
+      }
+    }
+    submitLock.current = true;
+    setSubmitPhase('saving');
+    setSubmitError('');
+    const work = (async (): Promise<SubmittedApplication> => {
       const payload = JSON.stringify({locale,data});
       // Each service retains its own key across uncertain responses, edits and reloads.
       const attempt = attempts.current[service] ??= {requestId: crypto.randomUUID(), payload};
@@ -175,15 +200,34 @@ export function GeneralApplication({ locale, initialService, production = false 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       if (typeof result.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(result.id)) throw new Error('invalid_response');
-      const destination = service === 'pre-evaluation' ? resultPath(locale, result.id) + '#documents' : statusPath(result.id, locale);
-      attempt.result = {id:result.id, service}; setSubmitted(attempt.result);
+      const receipt = { id: result.id, service };
+      attempt.result = receipt;
       try { sessionStorage.setItem(submissionKey(service), JSON.stringify(attempt)); sessionStorage.removeItem(DRAFT_KEY); } catch { /* The server result is already saved. */ }
-      if (service === 'pre-evaluation') window.location.assign(destination);
+      return receipt;
+    })();
+
+    const showReceipt = async () => {
+      const receipt = await work;
+      if (!form.isConnected) return;
+      flushSync(() => {
+        setSubmitted(receipt);
+        setSubmitPhase('idle');
+      });
+      submitLock.current = false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      heading.current?.focus({ preventScroll: true });
+      if (service === 'pre-evaluation') router.push(resultPath(locale, receipt.id) + '#documents');
+    };
+
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    try {
+      await playSubmitTransition(button, sweepModule.current, work, () => setSubmitPhase('saved'), showReceipt);
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       setSubmitError(['idempotency_conflict', 'duplicate_conflict'].includes(code) ? ic.conflict : code === 'invalid_application' ? pc.invalid_application : ic.failed);
+      setSubmitPhase('idle');
+      submitLock.current = false;
     }
-    finally{submitLock.current=false;setSubmitting(false);}
   }
   function reset() {
     attempts.current={};setSubmitted(null);setSubmitError('');try{
@@ -218,7 +262,7 @@ export function GeneralApplication({ locale, initialService, production = false 
     return <div className={s.shell}>
       <section className={s.receipt}>
         <p className={s.eyebrow}>{preeval ? pc.eyebrow : production ? ic.status : ic.test}</p>
-        <h1>{ic.saved}</h1>
+        <h1 ref={heading} tabIndex={-1}>{ic.saved}</h1>
         <p>{ic.id}: <strong>{submitted.id}</strong></p>
         <p>{preeval ? pc.savedHint : ic.note}</p>
         {!preeval && !production && <><p>{ic.pilotNote}</p><p>{ic.next}</p></>}
@@ -237,13 +281,24 @@ export function GeneralApplication({ locale, initialService, production = false 
   return <div className={s.shell} data-application-glass="">
     <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1></div>
     {((data.service === 'evaluation' && !production) || data.service === 'translation') && <div className={s.preview}><Info size={17} aria-hidden="true" /><p><strong>{data.service==='evaluation'?ic.pilot:c.preview}</strong><span>{data.service==='evaluation'?ic.pilotNote:c.previewNote}</span></p></div>}
-    <nav className={s.steps} aria-label={c.progress}><ol>{labels.map((label, index) => <li key={label} className={index === step ? s.currentStep : index < step ? s.completedStep : ''}>
-      <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
-        <span className={s.stepNumber}>{index < step ? <Check size={19} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
-      </button>
-    </li>)}</ol></nav>
+    <nav className={s.steps} aria-label={c.progress}>
+      <div className={s.stepTrack}>
+        <ol>{labels.map((label, index) => <li key={label} className={index < step ? s.completedStep : undefined}>
+          <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
+            <span className={s.stepNumber} aria-hidden="true">{index < step ? <Check size={18} /> : index + 1}</span>
+            <span>{label}</span>
+          </button>
+        </li>)}</ol>
+        <div aria-hidden="true" className={s.stepSlider} style={{ transform: `translateX(${step * 100}%)` }}>
+          <span data-glass-host="" className={s.stepOrb}>
+            <GlassLayer material="tinted" pull={false} pulse={step} pulseHold={0.08} optics={{ shadowOffset: 0.22, shadowSoftness: 0.5 }} />
+            <span>{step + 1}</span>
+          </span>
+        </div>
+      </div>
+    </nav>
     <div className={s.layout}>
-      <form className={s.entryForm} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
+      <form className={s.entryForm} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(event.currentTarget); }}>
         {step === 1 ? (
           <h2 className={s.stepFocus} ref={heading} tabIndex={-1}>{c.step1}</h2>
         ) : <div className={s.formHeading}>
@@ -414,20 +469,17 @@ export function GeneralApplication({ locale, initialService, production = false 
                 </GlassButtonGroupItem>
               </GlassButtonGroup>
             )}
-            <GlassButtonGroup size="lg" className={s.stepForward}>
-              <GlassButtonGroupItem
-                type="submit"
-                reveal={step === 2 ? undefined : step === 1 ? c.review : c.next}
-                disabled={!ready || submitting || (step === 2 && data.service !== 'evaluation' && data.service !== 'pre-evaluation')}
-                aria-describedby={step === 2 ? 'submission-note' : undefined}
-              >
-                {step === 2 ? <>
-                  <Send aria-hidden="true" />
-                  {submitting ? ic.sending : data.service === 'evaluation' ? ic.submit : c.submit}
-                </> : <ArrowRight aria-hidden="true" />}
+            {step < 2 && <GlassButtonGroup size="lg" className={s.stepForward}>
+              <GlassButtonGroupItem type="submit" reveal={step === 1 ? c.review : c.next} disabled={!ready || submitting}>
+                <ArrowRight aria-hidden="true" />
               </GlassButtonGroupItem>
-            </GlassButtonGroup>
+            </GlassButtonGroup>}
           </GlassButtonGroup>
+          {step === 2 && <ApplicationSubmitButton
+            phase={submitPhase} label={data.service === 'evaluation' ? ic.submit : c.submit}
+            pendingLabel={ic.sending} successLabel={ic.submitted} aria-describedby="submission-note"
+            disabled={!ready || (data.service !== 'evaluation' && data.service !== 'pre-evaluation')}
+          />}
         </div>
         {step === 2 && <p className={s.submissionNote} id="submission-note">{data.service==='evaluation'?ic.note:data.service==='pre-evaluation'?c.uploadLater:c.notConnected}</p>}{submitError&&<p className={s.errorBox} role="alert">{submitError}</p>}
         <div className={s.draftBar}>
@@ -467,7 +519,13 @@ export function GeneralApplication({ locale, initialService, production = false 
           <p className={s.summaryNote}>{c.summaryNote}</p>
           <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} className={index <= step ? s.miniActive : ''}><span>{index < step ? <Check size={13} aria-hidden="true" /> : index + 1}</span>{label}</li>)}</ol>
         </GlassCard>}
-        <section className={s.help}><h3>{c.helpTitle}</h3><p>{c.helpBody}</p><a href={getPathname({ locale, href: '/contact' })} target="_blank" rel="noreferrer">{c.contactUs}<ChevronRight size={16} aria-hidden="true" /></a></section>
+        <section className={s.help}>
+          <h3>{c.helpTitle}</h3>
+          <p>{c.helpBody}</p>
+          <GlassButton asChild size="sm" className={s.glassAction} icon={<Phone aria-hidden="true" />} iconPosition="start" pull={false}>
+            <a href={phoneHref(irvinePhone)} aria-label={`${c.la} · ${irvinePhone}`}>{irvinePhone}</a>
+          </GlassButton>
+        </section>
       </aside>
     </div>
   </div>;
