@@ -14,7 +14,7 @@ import { WORKSPACE_PAGE_SIZE, type WorkspaceSnapshot } from './contracts';
 const officeNames = ['Boston','New York','Miami','San Francisco','Los Angeles'];
 export const workspaceQuery = z.object({
   view: z.enum(['applications','formal','equivalency','payments','documents']).default('applications'),
-  filter: z.enum(['all','attention','processing','completed']).default('all'),
+  filter: z.enum(['all','paid','attention','processing','completed']).default('all'),
   office: z.string().max(50).default('all'), q: z.string().trim().max(100).default(''),
   sort: z.enum(['newest','oldest','name']).default('newest'),
   page: z.coerce.number().int().min(1).max(100000).default(1),
@@ -110,7 +110,7 @@ export async function projectWorkspaceRecords(sql: Sql | TransactionSql, records
     ), viewed as (
       select * from scoped where (${query.view} not in ('formal','equivalency','documents') or (${query.view}='formal' and kind in ('formal','external')) or (${query.view}='equivalency' and kind='preeval') or (${query.view}='documents' and jsonb_array_length(files)>0))
     ), filtered as (
-      select * from viewed where (${query.filter}='all' or (${query.filter}='attention' and attention) or (${query.filter}='processing' and status in ('processing','reviewing')) or (${query.filter}='completed' and status='completed'))
+      select * from viewed where (${query.filter}='all' or (${query.filter}='paid' and payment_status='paid') or (${query.filter}='attention' and attention) or (${query.filter}='processing' and status in ('processing','reviewing')) or (${query.filter}='completed' and status='completed'))
         and concat_ws(' ',name,email,id::text,service,office,educations::text,case office when 'Boston' then 'BOS' when 'New York' then 'NYC' when 'Miami' then 'MIA' when 'San Francisco' then 'SF' when 'Los Angeles' then 'LA' end) ilike ${pattern}
     ), meta as (select count(*)::int total,least(${query.page},greatest(1,ceil(count(*)::numeric/${pageSize}))::int) page from filtered), page_rows as (
       select * from filtered order by case when ${query.sort}='name' then lower(name) end asc,case when ${query.sort}='oldest' then created_at end asc,case when ${query.sort}<>'oldest' then created_at end desc,kind,id

@@ -10,7 +10,7 @@ export function evalueeName(value: { pronouns?: string | null; first?: string | 
 export const WORKSPACE_PAGE_SIZE = 20;
 
 export type WorkspaceView = 'applications' | 'formal' | 'equivalency' | 'payments' | 'documents';
-export type WorkspaceFilter = 'all' | 'attention' | 'processing' | 'completed';
+export type WorkspaceFilter = 'all' | 'paid' | 'attention' | 'processing' | 'completed';
 export type CaseKind = 'formal' | 'preeval' | 'external' | 'payment';
 export type CaseReference = { id: string; kind: CaseKind; historical?: boolean };
 export type Education = { degree: string; school: string; country: string; start: string; end: string };

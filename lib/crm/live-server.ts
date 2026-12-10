@@ -39,7 +39,7 @@ export async function liveSnapshot(raw:Record<string,string>,staff:StaffSession)
  if(query.view==='documents')rows=[];
  if(query.view==='payments'&&(query.office==='all'||query.office==='unassigned'))rows.push(...standalone.map(r=>liveRow('payment',r)));
  const counts=count(rows);
- const q=query.q.toLowerCase();rows=rows.filter(r=>(query.filter==='all'||query.filter==='attention'&&r.attention||query.filter==='processing'&&r.status==='processing'||query.filter==='completed'&&r.status==='completed')&&[r.name,r.email,r.id,r.office,r.service,JSON.stringify(r.educations)].join(' ').toLowerCase().includes(q));
+ const q=query.q.toLowerCase();rows=rows.filter(r=>(query.filter==='all'||query.filter==='paid'&&r.payment_status==='paid'||query.filter==='attention'&&r.attention||query.filter==='processing'&&r.status==='processing'||query.filter==='completed'&&r.status==='completed')&&[r.name,r.email,r.id,r.office,r.service,JSON.stringify(r.educations)].join(' ').toLowerCase().includes(q));
  rows.sort((a,b)=>(query.sort==='name'?a.name.localeCompare(b.name):query.sort==='oldest'?a.created_at.localeCompare(b.created_at):b.created_at.localeCompare(a.created_at))||a.kind.localeCompare(b.kind)||a.id.localeCompare(b.id));
  const total=rows.length,pageSize=query.export?5000:WORKSPACE_PAGE_SIZE,page=Math.min(query.page,Math.max(1,Math.ceil(total/pageSize)));
  if(query.export&&total>pageSize)throw new AppError('export_too_large',413);

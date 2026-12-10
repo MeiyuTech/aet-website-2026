@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, ChevronLeft, ChevronRight, Clock3, CreditCard, FlaskConical, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, Truck, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FlaskConical, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -12,16 +12,19 @@ import { usePreviewDocumentCounts } from './document-counts';
 import { documentCountLabel } from '@/lib/crm/document-counts';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
+import {
+  GlassMenu, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel,
+  GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger,
+} from '@/components/liquid-glass/glass-menu';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import './glass-utilities.css';
 import s from './crm.module.css';
 
 const statusFilters = [
-  ['all', 'All applications', 'total'],
-  ['attention', 'Needs attention', 'attention'],
-  ['processing', 'In progress', 'processing'],
-  ['completed', 'Completed', 'completed'],
+  { value: 'all', label: 'All', icon: LayoutGrid },
+  { value: 'paid', label: 'Paid', icon: CreditCard },
+  { value: 'completed', label: 'Completed', icon: CircleCheck },
 ] as const;
 const sortOptions = [
   { value: 'newest', label: 'Newest first' },
@@ -63,6 +66,8 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState<CaseReference | null>(initialCase), [detailTab, setDetailTab] = useState('overview');
   const [modal, setModal] = useState<Modal>(null), [menuOpen, setMenuOpen] = useState(false), [toast, setToast] = useState(''), [exporting, setExporting] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null), menuRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -95,16 +100,22 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     document.addEventListener('keydown', key); return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', key); menuRef.current?.focus(); };
   }, [menuOpen]);
   const refresh = () => setRevision(value => value + 1);
-  const changeView = (value: WorkspaceView) => { setView(value); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
+  const changeView = (value: WorkspaceView) => { setView(value); setSearchOpen(false); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
   const open = (row: CaseReference, tab = 'overview') => { setSelected({ id: row.id, kind: row.kind, historical: row.historical }); setDetailTab(tab); };
   const openModal = (value: Modal) => { setMenuOpen(false); setModal(value); };
-  const rows = loading ? [] : snapshot?.rows || [], stats = snapshot?.stats, counts = snapshot?.counts;
+  const rows = loading ? [] : snapshot?.rows || [], stats = snapshot?.stats;
   const total = snapshot?.total || 0, visiblePage = snapshot?.page || 1, pageSize = snapshot?.pageSize || WORKSPACE_PAGE_SIZE, pages = Math.max(1, Math.ceil(total / pageSize));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(visiblePage - 2, pages - 4)) + i);
   const isList = ['applications', 'formal', 'equivalency'].includes(view);
   const documentCounts = usePreviewDocumentCounts(loading ? null : snapshot, preview && isList);
   const historicalSelection = selected?.historical ? snapshot?.rows.find(row => row.historical && row.kind === selected.kind && row.id === selected.id) : undefined;
   const documentHint = (row: WorkspaceRow) => row.historical ? 'Legacy · Read only' : documentCountLabel(preview && row.intakeVersion === 2 ? documentCounts[row.id] : row.files.filter(file => file.kind === 'document').length);
+  function closeSearch() {
+    setSearchOpen(false);
+    setSearch('');
+    setPage(1);
+    searchButton.current?.focus();
+  }
   async function exportRows() {
     setExporting(true);
     try { const response = await fetch('/api/staff-workspace?' + query + '&export=csv', { cache: 'no-store' }); if (!response.ok) throw new WorkspaceError((await response.json()).error, response.status); const url = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = url; link.download = 'aet-applications.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setToast('Exported applications matching your filters.'); } catch (e) { setToast(errorMessage(e)); } finally { setExporting(false); }
@@ -112,6 +123,31 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   async function signOut() {
     try { await request('/api/staff-auth/logout', {}); location.assign('/admin/login'); } catch (e) { setToast(errorMessage(e)); }
   }
+  const officeOptions = [
+    { value: 'all', label: 'All' },
+    ...(snapshot?.staff.offices ?? []).map(name => ({ value: name, label: name })),
+    ...(snapshot?.staff.includeUnassigned ? [{ value: 'unassigned', label: 'Unassigned' }] : []),
+  ];
+  const officeLabel = officeOptions.find(option => option.value === office)?.label ?? office;
+  const sortLabel = sortOptions.find(option => option.value === sort)?.label;
+  const changeOffice = (value: string | null) => { setOffice(value ?? 'all'); setPage(1); };
+  const changeSort = (value: string | null) => { setSort(value ?? 'newest'); setPage(1); };
+  const headingActions = (
+    <div className={s.headingActions} data-crm-glass-ui="">
+      <GlassButton size="lg" className={s.glassAction} icon={<Upload />} iconPosition="start"
+        aria-label="Import orders" title="Import orders" onClick={() => openModal('import')}>
+        <span className={s.actionLabel}>Import orders</span>
+      </GlassButton>
+      {view === 'payments' ? (
+        <GlassButton material="tinted" size="lg" className={s.glassPrimary} icon={<Plus />}
+          iconPosition="start" onClick={() => openModal('payment')}>New payment request</GlassButton>
+      ) : (
+        <GlassButton asChild material="tinted" size="lg" className={s.glassPrimary} icon={<Plus />} iconPosition="start">
+          <a href="/application" aria-label="New application" title="New application"><span className={s.actionLabel}>New application</span></a>
+        </GlassButton>
+      )}
+    </div>
+  );
   const navigation = [{ id: 'applications', icon: LayoutDashboard }, { id: 'formal', icon: FileCheck2 }, { id: 'equivalency', icon: GraduationCap }, { id: 'payments', icon: CreditCard }] as const;
   return <div className={s.workspace + (sidebarCollapsed ? ' ' + s.workspaceCollapsed : '')} lang="en">
     <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
@@ -131,10 +167,46 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       </div>
     </aside>
     <div className={s.mainShell} inert={menuOpen}>
-      <main id="crm-main" className={s.main}>
-        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1><p>{descriptions[view]}</p></div><div className={s.headingActions} data-crm-glass-ui=""><GlassButton size="xl" className={s.glassAction} icon={<Upload />} iconPosition="start" onClick={() => openModal('import')}>Import orders</GlassButton>
-          {view === 'payments' ? <GlassButton material="tinted" size="xl" className={s.glassPrimary} icon={<Plus />} iconPosition="start" onClick={() => openModal('payment')}>New payment request</GlassButton> :
-            <GlassButton asChild material="tinted" size="xl" className={s.glassPrimary} icon={<Plus />} iconPosition="start"><a href="/application">New application</a></GlassButton>}</div></div>
+      <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
+        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1><p>{descriptions[view]}</p></div>{isList ? (
+            <div className={s.headerMenus} data-crm-glass-ui="">
+              <GlassMenu>
+                <GlassMenuTrigger className={s.optionsTrigger} aria-label={`List options, office: ${officeLabel}, sort: ${sortLabel}`} title="List options">
+                  <SlidersHorizontal aria-hidden="true" />
+                  <span className={s.officeSummary}>{officeLabel}</span>
+                  <span className={s.sortSummary}>{sortLabel}</span>
+                  <ChevronDown aria-hidden="true" />
+                </GlassMenuTrigger>
+                <GlassMenuContent align="end" className={s.optionsMenu} aria-label="List options">
+                  <GlassMenuGroup>
+                    <GlassMenuLabel>Office</GlassMenuLabel>
+                    <GlassMenuRadioGroup value={office} onValueChange={changeOffice} aria-label="Office">
+                      {officeOptions.map(option => <GlassMenuRadioItem key={option.value} value={option.value}>{option.label}</GlassMenuRadioItem>)}
+                    </GlassMenuRadioGroup>
+                  </GlassMenuGroup>
+                  <GlassMenuSeparator />
+                  <GlassMenuGroup>
+                    <GlassMenuLabel>Sort applications</GlassMenuLabel>
+                    <GlassMenuRadioGroup value={sort} onValueChange={changeSort} aria-label="Sort applications">
+                      {sortOptions.map(option => <GlassMenuRadioItem key={option.value} value={option.value}>{option.label}</GlassMenuRadioItem>)}
+                    </GlassMenuRadioGroup>
+                  </GlassMenuGroup>
+                </GlassMenuContent>
+              </GlassMenu>
+              <GlassMenu>
+                <GlassMenuTrigger className={s.toolsTrigger} aria-label="Application tools" title="Application tools">
+                  <Ellipsis aria-hidden="true" />
+                  <span className={s.toolsLabel}>Tools</span>
+                </GlassMenuTrigger>
+                <GlassMenuContent align="end" className={s.toolsMenu}>
+                  <GlassMenuItem onSelect={() => openModal('import')}><Upload aria-hidden="true" />Import orders</GlassMenuItem>
+                  <GlassMenuItem onSelect={() => location.assign('/application')}><Plus aria-hidden="true" />New application</GlassMenuItem>
+                  <GlassMenuItem disabled={loading || exporting || !total} onSelect={exportRows}><ArrowDownToLine aria-hidden="true" />Export</GlassMenuItem>
+                </GlassMenuContent>
+              </GlassMenu>
+            </div>
+          ) : headingActions}
+        </div>
         {showOverviewCards && <section className={s.stats} aria-label="Application overview">
           <button className={s.stat} onClick={() => changeView('applications')}><div className={s.statTop}>Total applications<LayoutDashboard size={17} /></div><div className={s.statValue}>{stats?.total ?? '—'}<span>{office === 'all' ? 'Across your permitted offices' : office === 'unassigned' ? 'Unassigned applications' : office}</span></div><div className={s.statBottom}><span className={s.tinyDot} />Workspace overview</div></button>
           <button className={s.stat + ' ' + s.attentionStat} onClick={() => { changeView('applications'); setFilter('attention'); }}><div className={s.statTop}>Needs attention<Clock3 size={17} /></div><div className={s.statValue}>{stats?.attention ?? '—'}<span>Ready for your next step</span></div><div className={s.statBottom}>View applications<ArrowRight size={14} /></div></button>
@@ -142,39 +214,30 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
           <button className={s.stat} onClick={() => changeView('payments')}><div className={s.statTop}>Awaiting payment<CreditCard size={17} /></div><div className={s.statValue}>{stats ? money(stats.outstanding) : '—'}<span>{stats?.unpaid ?? '—'} unpaid applications{stats?.unquoted ? ` · ${stats.unquoted} without a recorded amount` : ''}</span></div><div className={s.statBottom}>View payments<ArrowRight size={14} /></div></button>
         </section>}
         <section className={s.tablePanel} aria-label={names[view] + ' list'} aria-busy={loading}>
-          <div className={s.panelHeader}>{isList ? <div className={s.statusScroller} data-crm-glass-ui="">
-            <GlassTabs<WorkspaceFilter>
-              aria-label="Application status filter"
-              size="lg"
-              value={filter}
-              onValueChange={value => { setFilter(value); setPage(1); }}
-              options={statusFilters.map(([value, title, key]) => ({
-                value,
-                label: <>{title}{' '}<span className={s.statusCount}>{counts?.[key] ?? '—'}</span></>,
-              }))}
-            />
-          </div> : <h2>{view === 'payments' ? 'Application Payments' : 'Client Documents'}<span>{loading ? '—' : total}{view === 'documents' ? ' applications' : ''}</span></h2>}<button className={s.exportButton} disabled={loading || exporting || !total} onClick={exportRows}><ArrowDownToLine size={15} />{exporting ? 'Exporting…' : 'Export'}</button></div>
-          <div className={s.listFields} data-crm-glass-ui="">
+          {!isList && <div className={s.listToolbar} data-crm-glass-ui="">
+            <h2 className={s.toolbarTitle}>{view === 'payments' ? 'Application Payments' : 'Client Documents'} <span>{loading ? '—' : total}{view === 'documents' ? ' applications' : ''}</span></h2>
+            <GlassButton
+              size="lg" material="tinted" className={s.toolbarExport}
+              aria-label={exporting ? 'Exporting…' : 'Export'} title="Export"
+              icon={<ArrowDownToLine aria-hidden="true" />} iconPosition="start"
+              disabled={loading || exporting || !total} onClick={exportRows}
+            >
+              <span className={s.exportLabel}>{exporting ? 'Exporting…' : 'Export'}</span>
+            </GlassButton>
             <div className={s.queryField}>
               <label htmlFor="crm-list-search">Search applications</label>
-              <GlassInput size="lg" start={<Search size={18} aria-hidden="true" />}
+              <GlassInput size="lg" start={<Search aria-hidden="true" />}
                 id="crm-list-search" clearLabel="Clear search"
                 value={search} maxLength={100} placeholder="Search name, ID, or service…"
                 onValueChange={value => { setSearch(value); setPage(1); }} />
             </div>
-            <GlassSelect label="Office" value={office} className={s.listSelect}
-              options={[
-                { value: 'all', label: 'All permitted offices' },
-                ...(snapshot?.staff.offices ?? []).map(name => ({ value: name, label: name })),
-                ...(snapshot?.staff.includeUnassigned ? [{ value: 'unassigned', label: 'Unassigned' }] : []),
-              ]}
-              onValueChange={value => { setOffice(value ?? 'all'); setPage(1); }} />
-            <GlassSelect label="Sort applications" value={sort} className={s.listSelect}
-              options={sortOptions}
-              onValueChange={value => { setSort(value ?? 'newest'); setPage(1); }} />
-          </div>
+            <GlassSelect label="Office" value={office} className={s.officeField}
+                options={officeOptions} onValueChange={changeOffice} />
+            <GlassSelect label="Sort applications" value={sort} className={s.sortField}
+                options={sortOptions} onValueChange={changeSort} />
+          </div>}
           {loading ? <div className={s.empty} role="status">Loading applications…</div> : error ? <div className={s.empty} role="alert"><p>{error}</p><button className={s.secondaryButton} onClick={refresh}>Try again</button></div> : <>
-            {isList && <><div className={s.tableWrap}><table className={s.table}><thead><tr><th scope="col"><span aria-hidden="true">#</span><span className={s.srOnly}>Row number</span></th><th scope="col">UPDATED AT</th><th>EVALUEE NAME</th><th>EDUCATION</th><th>SERVICE</th><th>PAYMENT</th><th>STATUS</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.kind + row.id} className={s.clickableRow} tabIndex={0} aria-label={'View '+row.name} aria-haspopup="dialog" onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(row);}}}><td className={s.rowNumber}>{(visiblePage - 1) * pageSize + index + 1}</td><td className={s.updated}><time dateTime={row.updated_at}>{date(row.updated_at)}</time></td><td><button className={s.clientCell} onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small title={row.id}>{row.id}</small></span></button></td><td><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></td><td><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></td><td><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /></td><td><Badge tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}><span className={s.statusDot} />{label(row.status)}</Badge><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</td></tr>)}</tbody></table></div><div className={s.mobileCards}>{rows.map((row, index) => <article className={s.mobileCard} key={row.kind + row.id} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}}><div className={s.mobileRecordMeta}><span aria-label="Row number">#{(visiblePage - 1) * pageSize + index + 1}</span><span>Updated At <time dateTime={row.updated_at}>{date(row.updated_at)}</time></span></div><button className={s.mobileIdentity} aria-label={'View ' + row.name} aria-haspopup="dialog" onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small>{row.office || 'Unassigned'} · {row.kind === 'formal' ? 'Formal evaluation' : row.kind === 'external' ? 'Imported order' : 'Pre-Evaluation'}</small></span></button><dl className={s.mobileDetails}><div><dt>Education</dt><dd><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></dd></div><div><dt>Service</dt><dd><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></dd></div></dl><footer><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /><Badge tone={row.status === 'completed' ? 'green' : 'neutral'}>{label(row.status)}</Badge></footer><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</article>)}</div></>}
+            {isList && rows.length > 0 && <><div className={s.tableWrap} role="region" aria-label="Application records" tabIndex={0}><table className={s.table}><thead><tr><th scope="col"><span aria-hidden="true">#</span><span className={s.srOnly}>Row number</span></th><th scope="col">UPDATED AT</th><th>EVALUEE NAME</th><th>EDUCATION</th><th>SERVICE</th><th>PAYMENT</th><th>STATUS</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.kind + row.id} className={s.clickableRow} tabIndex={0} aria-label={'View '+row.name} aria-haspopup="dialog" onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(row);}}}><td className={s.rowNumber}>{(visiblePage - 1) * pageSize + index + 1}</td><td className={s.updated}><time dateTime={row.updated_at}>{date(row.updated_at)}</time></td><td><button className={s.clientCell} onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small title={row.id}>{row.id}</small></span></button></td><td><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></td><td><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></td><td><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /></td><td><Badge tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}><span className={s.statusDot} />{label(row.status)}</Badge><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</td></tr>)}</tbody></table></div><div className={s.mobileCards}>{rows.map((row, index) => <article className={s.mobileCard} key={row.kind + row.id} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}}><div className={s.mobileRecordMeta}><span aria-label="Row number">#{(visiblePage - 1) * pageSize + index + 1}</span><span>Updated At <time dateTime={row.updated_at}>{date(row.updated_at)}</time></span></div><button className={s.mobileIdentity} aria-label={'View ' + row.name} aria-haspopup="dialog" onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small>{row.office || 'Unassigned'} · {row.kind === 'formal' ? 'Formal evaluation' : row.kind === 'external' ? 'Imported order' : 'Pre-Evaluation'}</small></span></button><dl className={s.mobileDetails}><div><dt>Education</dt><dd><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></dd></div><div><dt>Service</dt><dd><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></dd></div></dl><footer><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /><Badge tone={row.status === 'completed' ? 'green' : 'neutral'}>{label(row.status)}</Badge></footer><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</article>)}</div></>}
             {view === 'payments' && <div className={s.alternateList}>{rows.map(row => <button key={row.kind + row.id} className={s.paymentRow} onClick={() => open(row, 'payment')}><span className={s.fileIcon}><CreditCard size={20} /></span><span className={s.paymentClient}><strong>{row.name}</strong><small>{row.service} · {row.office || 'Unassigned'}</small></span><Badge tone={row.payment_status === 'paid' ? 'green' : 'amber'}>{label(row.payment_status)}</Badge><strong className={s.paymentAmount}>{(snapshot?.liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}</strong></button>)}</div>}
             {view === 'documents' && <div className={s.alternateList}>{rows.map(row => <div className={s.documentGroup} key={row.kind + row.id}><div className={s.documentHeading}><button onClick={() => open(row, 'documents')}>{row.name}</button><span>{row.service} · {row.office || 'Unassigned'}</span></div><div className={s.documentItems}>{row.files.map(file => <button className={s.documentItem} key={file.id} onClick={() => open(row, 'documents')}><FileText size={20} /><span>{file.name}</span><Badge tone="blue">{file.kind === 'report' ? 'Report' : 'Document'}</Badge></button>)}</div></div>)}</div>}
             {!rows.length && snapshot?.liveData && view==='documents' ? <div className={s.empty}><FolderOpen size={30}/><h3>Documents remain in the previous workspace</h3><p>Existing files have not been indexed here. No files were moved or deleted.</p></div> : !rows.length && <div className={s.empty}><Search size={30} /><h3>No {view === 'documents' ? 'documents' : 'applications'} found</h3><p>Try a different name, office, or status.</p><button className={s.secondaryButton} onClick={() => { setSearch(''); setOffice('all'); setFilter('all'); setPage(1); }}>Clear filters</button></div>}
@@ -182,6 +245,38 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
           </>}
         </section><footer className={s.pageFooter}><span>AET Workspace <span> / </span> Client services</span><span>{snapshot?.liveData ? 'Read-only historical records' : snapshot?.cloudPreview ? 'Isolated test applications' : 'Assigned offices only'}</span></footer>
       </main>
+      {isList && (
+        <div className={s.dockViewport}>
+          <div className={s.dock} data-crm-glass-ui="" role="group" aria-label="Application list tools"
+            onKeyDown={event => {
+              if (searchOpen && event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}>
+            <GlassTabs<WorkspaceFilter>
+              aria-label="Application filter" size="lg" className={s.dockTabs}
+              value={filter} onValueChange={value => { setFilter(value); setPage(1); }}
+              options={statusFilters.map(({ value, label, icon: Icon }) => ({
+                value, label, icon: <Icon className={s.dockTabIcon} aria-hidden="true" />,
+              }))}
+            />
+            {searchOpen && (
+              <div className={s.dockField} id="crm-dock-search">
+                <GlassInput autoFocus size="lg" aria-label="Search applications" clearLabel="Clear search"
+                  maxLength={100} placeholder="Search name, ID, or service…" value={search}
+                  onValueChange={value => { setSearch(value); setPage(1); }} />
+              </div>
+            )}
+            <GlassButton ref={searchButton} size="lg" className={s.dockSearchButton}
+              aria-label={searchOpen ? 'Close search' : 'Search applications'} aria-expanded={searchOpen}
+              aria-controls={searchOpen ? 'crm-dock-search' : undefined}
+              title={searchOpen ? 'Close search' : 'Search applications'}
+              icon={searchOpen ? <ChevronDown aria-hidden="true" /> : <Search aria-hidden="true" />}
+              onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)} />
+          </div>
+        </div>
+      )}
     </div>
     {selected?.historical ? (historicalSelection &&
       <LiveCaseDrawer key={selected.kind+selected.id} target={selected} initial={historicalSelection} initialTab={detailTab} onClose={()=>setSelected(null)}/>) : selected && preview && snapshot && selected.kind==='formal' && (snapshot.rows.find(row=>row.id===selected.id)?.intakeVersion===2 || !snapshot.rows.some(row=>row.id===selected.id)) ? <IntakeDrawer key={selected.id} id={selected.id} initial={snapshot.rows.find(row=>row.id===selected.id)} initialTab={detailTab} onClose={()=>setSelected(null)} onSaved={refresh}/> : selected && snapshot?.liveData ? <LiveCaseDrawer key={selected.kind+selected.id} target={selected} initialTab={detailTab} onClose={()=>setSelected(null)}/> : selected && snapshot && <CaseDrawer key={selected.kind + selected.id} target={selected} initial={snapshot?.rows.find(row => row.kind === selected.kind && row.id === selected.id)} initialTab={detailTab} cloudPreview={snapshot?.cloudPreview ?? true} onClose={() => setSelected(null)} onSaved={refresh} />}

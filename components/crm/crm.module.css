@@ -581,49 +581,28 @@
 .documentDownload { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: #edf4f9; color: var(--action-blue); }
 .documentDownload:hover { background: #e0edf6; color: var(--ink); }
 
-.headingActions:has(.glassAction) {
-  align-items: center;
-  gap: 14px;
-}
-
-.headingActions .glassAction, .headingActions .glassPrimary {
+/* The component size sets the button and icon dimensions. */
+.headingActions:has(.glassAction) { align-items: center; gap: 8px; padding: 0; }
+.headingActions .glassAction, .headingActions .glassPrimary, .listToolbar .toolbarExport {
   position: relative;
   isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 64px;
-  padding: 0 25px;
   border: 1px solid #293b4b29;
-  border-radius: 999px;
-  background: #ffffffb8;
-  color: #161e25;
-  font-size: 16px;
   font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
 }
+.headingActions .glassAction { background: #ffffffb8; color: #161e25; }
 .headingActions .glassPrimary { background: var(--orange); color: white; }
-.glassAction svg, .glassPrimary svg { width: 20px; height: 20px; }
-@media (max-width: 760px) {
-  .headingActions:has(.glassAction) { gap: 8px; padding: 0; }
-  .headingActions .glassAction, .headingActions .glassPrimary {
-    width: 100%; height: 48px; min-width: 0; padding-inline: 8px; font-size: 14px;
-  }
-}
 
-
-.workspace .panelHeader:has(.statusScroller) {
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 12px;
-  padding-block: 8px;
+.listToolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px) minmax(160px, 190px);
+  grid-template-areas: "status status export" "query office sort";
+  align-items: end;
+  gap: 12px 8px;
+  padding: 16px;
 }
-.statusScroller { min-width: 0; overflow-x: auto; padding: 3px; }
-.statusCount {
-  margin-inline-start: 6px;
+.toolbarTitle { grid-area: status; align-self: center; min-width: 0; }
+.workspace .toolbarTitle { font-size: 16px; }
+.toolbarTitle span {
   color: #395b75;
   background: #edf3f7;
   border-radius: 999px;
@@ -631,26 +610,151 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.listFields {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(168px, 220px) minmax(158px, 190px);
-  gap: 14px;
-  align-items: end;
-  padding: 16px 23px 20px;
+.listToolbar .toolbarExport {
+  grid-area: export;
+  justify-self: end;
+  color: var(--action-blue);
+  background: #eaf2f8;
 }
-.queryField { display: grid; min-width: 0; gap: 8px; }
+.queryField { grid-area: query; display: grid; min-width: 0; gap: 8px; }
 .queryField > label { font-size: 14px; font-weight: 500; }
-.listFields .listSelect, .queryField > [data-glass-host] { width: 100%; min-width: 0; }
 .queryField input { border: 0; }
-@media (max-width: 1000px) {
-  .listFields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 14px; }
-  .queryField { grid-column: 1 / -1; }
+.officeField { grid-area: office; }
+.sortField { grid-area: sort; }
+.listToolbar :is(.officeField, .sortField), .queryField > [data-glass-host] { width: 100%; min-width: 0; }
+
+@media (min-width: 761px) and (min-height: 600px) {
+  .listMain { display: flex; flex-direction: column; height: 100dvh; }
+  .listMain .tablePanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .listMain .pagination { flex: none; }
+  .listMain .tableWrap, .listMain .empty { flex: 1; min-height: 0; overflow: auto; }
+  .listMain .tableWrap { scroll-padding-top: 48px; }
+  .listMain .tableWrap:focus-visible { outline: 2px solid #507fa6; outline-offset: -2px; }
+  .listMain .table th { position: sticky; top: 0; z-index: 1; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .listToolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "status status status export" "query query query query" "office office sort sort";
+  }
 }
 @media (max-width: 760px) {
-  .statusScroller { flex: 1; }
-  .statusScroller > [role=radiogroup] { display: flex; flex-wrap: nowrap; width: max-content; }
-  .panelHeader:has(.statusScroller) .exportButton { flex: none; min-height: 44px; min-width: 44px; }
+  .headingActions .glassAction, .headingActions .glassPrimary { min-width: 0; padding-inline: 8px; }
+  .listToolbar {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr) 48px;
+    grid-template-areas: "status status status" "query query export" "office sort sort";
+  }
+  .listToolbar .toolbarExport { width: 48px; padding-inline: 0; gap: 0; }
+  .exportLabel { display: none; }
 }
-@media (max-width: 450px) {
-  .listFields { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 475px) {
+  .listToolbar {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-areas: "status status" "query export" "office office" "sort sort";
+  }
+}
+
+.main.listMain { padding-top: 16px; }
+.listMain .headingIntro { margin-bottom: 2px; }
+.listMain .pageHeading h1 { margin-bottom: 2px; line-height: 1.15; }
+.listMain .pageHeading {
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+}
+.headerMenus { display: flex; align-items: center; gap: 8px; }
+.headerMenus :is(.optionsTrigger, .toolsTrigger) { position: relative; isolation: isolate; }
+.officeSummary { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+.sortSummary { padding-left: 10px; border-left: 1px solid var(--crm-border); }
+.optionsMenu, .toolsMenu { max-width: calc(100vw - 24px); }
+.optionsMenu { width: 224px; }
+.toolsMenu { width: 196px; }
+.optionsMenu [data-glass-list] { max-height: min(62dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.toolsMenu [role=menuitem] svg { width: 16px; height: 16px; }
+@media (max-width: 1000px) {
+  .headerMenus :is(.optionsTrigger, .toolsTrigger) { width: 48px; padding-inline: 0; }
+  .headerMenus :is(.officeSummary, .sortSummary, .toolsLabel), .optionsTrigger svg:last-child { display: none; }
+}
+@media (max-width: 760px) {
+  .main.listMain { padding-top: 8px; }
+  .listMain .pageHeading {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 2px 4px;
+    margin-bottom: 10px;
+  }
+  .listMain .pageHeading > div:first-child { display: contents; }
+  .listMain .headingIntro { grid-area: 1 / 1; margin: 0; }
+  .listMain .headingIntro .eyebrow { display: none; }
+  .listMain .mobileMenu { width: 44px; height: 44px; }
+  .listMain .pageHeading h1 { grid-area: 1 / 2; font-size: clamp(22px, 6vw, 29px); margin: 0; }
+  .listMain .headerMenus { grid-area: 1 / 3; }
+  .listMain .pageHeading p { grid-column: 1 / -1; max-width: none; line-height: 1.45; }
+}
+.listMain {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.dockViewport {
+  position: fixed;
+  inset-inline: 0;
+  margin-left: inherit;
+  padding-inline: 12px;
+  container: crm-dock / inline-size;
+  pointer-events: none;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 5;
+}
+.dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid var(--crm-border);
+  border-radius: 32px;
+  background: var(--surface, white);
+  box-shadow: 0 5px 18px #18334e20;
+}
+.dock .dockSearchButton {
+  position: relative;
+  isolation: isolate;
+  width: 48px;
+  padding: 0;
+  gap: 0;
+  color: var(--action-blue);
+  background: var(--blue);
+}
+.dockField { width: clamp(120px, calc(100cqi - 400px), 300px); min-width: 0; }
+.dockField > [data-glass-host] { width: 100%; }
+.dockField input { border: 0; }
+.dockField:focus-within { border-radius: 999px; outline: 2px solid var(--accent); outline-offset: 1px; }
+.workspace .dockField input:focus { outline: none; box-shadow: none; }
+@container crm-dock (max-width: 400px) {
+  .dockTabs [role=radio] { min-width: 44px; padding-inline: 8px; gap: 4px; }
+}
+@container crm-dock (max-width: 340px) {
+  .dockTabs [role=radio] > span:has(> .dockTabIcon) { display: none; }
+}
+@media (max-width: 760px) {
+  .listMain .pageFooter { margin-top: auto; padding-top: 22px; }
+}
+@media (max-width: 540px) {
+  .mainShell:has(.dockField) .listMain { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+  .dock:has(.dockField) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-areas: "search close" "tabs tabs";
+    width: min(calc(100vw - 34px), 370px);
+    border-radius: 28px;
+  }
+  .dockField { grid-area: search; width: 100%; }
+  .dock:has(.dockField) .dockSearchButton { grid-area: close; }
+  .dock:has(.dockField) .dockTabs { grid-area: tabs; justify-self: center; }
 }
