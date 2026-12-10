@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FlaskConical, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -33,7 +33,7 @@ const sortOptions = [
 ];
 
 const names: Record<WorkspaceView, string> = { applications: 'Applications', formal: 'FCE', equivalency: 'Pre-Evaluation', payments: 'Payment Links', documents: 'Documents' };
-const descriptions: Record<WorkspaceView, string> = { applications: 'Manage applications from submission to delivery.', formal: 'Review applications, confirm quotes and release completed reports.', equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
+const descriptions: Partial<Record<WorkspaceView, string>> = { formal: 'Review applications, confirm quotes and release completed reports.', equivalency: 'Review preliminary assessments before the next step in a client’s journey.', payments: 'Keep payments and their linked applications in one place.', documents: 'Find supporting documents and completed reports.' };
 // Temporarily simplify the workspace while keeping these views available by URL.
 const hiddenNavigationViews: WorkspaceView[] = ['formal', 'payments'];
 const showOverviewCards = false;
@@ -158,17 +158,19 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
         <button type="button" className={s.sidebarToggle} onClick={toggleSidebar} aria-expanded={!sidebarCollapsed} aria-controls="crm-navigation" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button>
         <span className={s.workspaceMark + ' ' + s.mobileWorkspaceMark}><LayoutDashboard size={17} /></span><div>AET Workspace<small>Client services</small></div><span className={s.liveDot} />
       </div>
-      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span>{item.id === 'applications' && stats && <span className={s.navCount}>{stats.total}</span>}</button>)}<a href="/admin/CRM?source=preview" className={preview?s.navActive:''} aria-current={preview?'page':undefined} aria-label="Test" title={sidebarCollapsed ? 'Test' : undefined}><FlaskConical size={19} strokeWidth={1.7}/><span>Test</span></a></nav>
-      <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><button onClick={() => openModal('import')} aria-label="Import orders" title={sidebarCollapsed ? 'Import orders' : undefined}><Upload size={18} /><span>Import orders</span></button><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title={sidebarCollapsed ? 'GPA calculator (opens in a new tab)' : undefined}><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title={sidebarCollapsed ? 'Email Templates' : undefined}><Mail size={18} /><span>Email Templates</span></a>}</nav>
+      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span>{item.id === 'applications' && stats && <span className={s.navCount}>{stats.total}</span>}</button>)}</nav>
+      <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title={sidebarCollapsed ? 'GPA calculator (opens in a new tab)' : undefined}><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title={sidebarCollapsed ? 'Email Templates' : undefined}><Mail size={18} /><span>Email Templates</span></a>}</nav>
       <div className={s.sidebarBottom}>
-        <div className={s.previewCard}><span className={s.previewIcon}><LayoutDashboard size={18} /></span><strong>{snapshot?.liveData ? 'Live business data' : snapshot?.cloudPreview ? 'Isolated test applications' : 'Team workspace'}</strong><p>{snapshot?.liveData ? 'Read-only records from the previous workspace.' : snapshot?.cloudPreview ? 'Changes are saved here. Employee sign-in is unchanged.' : 'Applications for your assigned offices.'}</p><button onClick={refresh} disabled={loading} aria-label="Refresh workspace" title={sidebarCollapsed ? 'Refresh workspace' : undefined}><RotateCcw size={16} /><span>Refresh workspace</span></button></div>
+        <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title={sidebarCollapsed ? 'Refresh' : undefined}>
+          <RotateCcw size={17} aria-hidden="true" /><span>Refresh</span>
+        </button>
         <a className={s.websiteLink} href="/" aria-label="Visit AET website" title={sidebarCollapsed ? 'Visit AET website' : undefined}><Globe size={18} /><span>Visit AET website</span></a>
         <div className={s.profile}><span title={snapshot?.staff.email}>AT</span><div>AET team<small title={snapshot?.staff.email}>{snapshot?.staff.email || 'Loading…'}</small></div><button className={s.iconButton} aria-label="Sign out" title={sidebarCollapsed ? 'Sign out' : undefined} onClick={signOut}><LogOut size={16} /></button></div>
       </div>
     </aside>
     <div className={s.mainShell} inert={menuOpen}>
       <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
-        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1><p>{descriptions[view]}</p></div>{isList ? (
+        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1>{descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
             <div className={s.headerMenus} data-crm-glass-ui="">
               <GlassMenu>
                 <GlassMenuTrigger className={s.optionsTrigger} aria-label={`List options, office: ${officeLabel}, sort: ${sortLabel}`} title="List options">
@@ -194,9 +196,8 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
                 </GlassMenuContent>
               </GlassMenu>
               <GlassMenu>
-                <GlassMenuTrigger className={s.toolsTrigger} aria-label="Application tools" title="Application tools">
+                <GlassMenuTrigger className={s.toolsTrigger} aria-label="More" title="More">
                   <Ellipsis aria-hidden="true" />
-                  <span className={s.toolsLabel}>Tools</span>
                 </GlassMenuTrigger>
                 <GlassMenuContent align="end" className={s.toolsMenu}>
                   <GlassMenuItem onSelect={() => openModal('import')}><Upload aria-hidden="true" />Import orders</GlassMenuItem>

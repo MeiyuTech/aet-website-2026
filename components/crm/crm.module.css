@@ -35,6 +35,8 @@
 .nav .navActive svg { color: #396789; }
 .navCount { margin-left: auto; padding: 1px 7px; background: #dbe9f4; border-radius: 5px; font-size: 13px; font-weight: 600; }
 .sidebarBottom { margin-top: auto; padding-top: 50px; }
+.workspace .refreshButton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 1px solid var(--crm-border); border-radius: 7px; color: #426c8c; font-size: 14px; }
+.refreshButton:hover:enabled { background: #f4f7fa; }
 .previewCard { background: #f6f9fc; padding: 17px 15px 14px; border: 1px solid #e7eef4; border-radius: 10px; }
 .previewIcon { display: inline-grid; place-items: center; color: #6b89a2; margin-bottom: 7px; }
 .previewCard strong { display: block; font-size: 14px; font-weight: 600; }
@@ -555,7 +557,7 @@
   .workspaceCollapsed .navLabel, .workspaceCollapsed .nav span,
   .workspaceCollapsed .previewIcon,
   .workspaceCollapsed .previewCard strong, .workspaceCollapsed .previewCard p,
-  .workspaceCollapsed .previewCard button span, .workspaceCollapsed .websiteLink span,
+  .workspaceCollapsed .previewCard button span, .workspaceCollapsed .websiteLink span, .workspaceCollapsed .refreshButton span,
   .workspaceCollapsed .profile > div { display: none; }
   .workspaceCollapsed .nav { gap: 8px; padding-block: 14px; border-bottom: 1px solid var(--crm-border); }
   .workspaceCollapsed .nav button, .workspaceCollapsed .nav a { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
@@ -563,6 +565,7 @@
   .workspaceCollapsed .previewCard { padding: 0; background: none; border: 0; }
   .workspaceCollapsed .previewCard button { justify-content: center; width: 44px; min-height: 44px; border-radius: 7px; }
   .workspaceCollapsed .previewCard button:hover { background: #eaf2f8; }
+  .workspaceCollapsed .refreshButton { width: 44px; }
   .workspaceCollapsed .websiteLink { width: 44px; padding: 0; margin-block: 8px 16px; }
   .workspaceCollapsed .profile { flex-direction: column; padding-block: 16px; gap: 8px; }
   .workspaceCollapsed .profile > button { width: 44px; min-height: 44px; }
@@ -666,6 +669,7 @@
 }
 .headerMenus { display: flex; align-items: center; gap: 8px; }
 .headerMenus :is(.optionsTrigger, .toolsTrigger) { position: relative; isolation: isolate; }
+.headerMenus .toolsTrigger { width: 48px; padding-inline: 0; }
 .officeSummary { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
 .sortSummary { padding-left: 10px; border-left: 1px solid var(--crm-border); }
 .optionsMenu, .toolsMenu { max-width: calc(100vw - 24px); }
@@ -674,8 +678,8 @@
 .optionsMenu [data-glass-list] { max-height: min(62dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
 .toolsMenu [role=menuitem] svg { width: 16px; height: 16px; }
 @media (max-width: 1000px) {
-  .headerMenus :is(.optionsTrigger, .toolsTrigger) { width: 48px; padding-inline: 0; }
-  .headerMenus :is(.officeSummary, .sortSummary, .toolsLabel), .optionsTrigger svg:last-child { display: none; }
+  .headerMenus .optionsTrigger { width: 48px; padding-inline: 0; }
+  .headerMenus :is(.officeSummary, .sortSummary), .optionsTrigger svg:last-child { display: none; }
 }
 @media (max-width: 760px) {
   .main.listMain { padding-top: 8px; }
