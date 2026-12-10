@@ -1,7 +1,7 @@
 'use client';
 
 import receiptLayout from './receipt-actions.module.css';
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardCheck, FileCheck2, GraduationCap, Info, Languages, Mail, MessageCircle, Pencil, Plus, RotateCcw, Save, Upload, UserRound } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
@@ -20,6 +20,8 @@ import { GlassNotices } from '@/components/liquid-glass/glass-notices';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
 import '../crm/glass-utilities.css';
+import { ApplicationDatePicker } from './application-date-picker';
+import { ApplicationInput } from './application-input';
 import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
 import { statusPath } from '@/lib/application/intake';
@@ -75,7 +77,6 @@ export function GeneralApplication({ locale, initialService, production = false 
   const clearButton = useRef<HTMLButtonElement>(null);
   const clearConfirm = useRef<HTMLButtonElement>(null);
   const countries = countryOptions(locale);
-  const years = Array.from({ length: new Date().getUTCFullYear() - 1900 + 6 }, (_, index) => String(new Date().getUTCFullYear() + 5 - index));
   const labels = [c.step0, c.step1, c.step2];
   const titles = [c.heading0, c.heading1, c.heading2];
   const intros = [c.intro0, c.intro1, c.intro2];
@@ -199,10 +200,10 @@ export function GeneralApplication({ locale, initialService, production = false 
     id, name: id, 'aria-invalid': Boolean(errors[id]),
     'aria-describedby': [hint ? id + '-hint' : '', errors[id] ? id + '-error' : ''].filter(Boolean).join(' ') || undefined,
   });
-  const input = (key: keyof ApplicationDraft, label: string, options: InputHTMLAttributes<HTMLInputElement> & { requiredMark?: boolean; optional?: boolean; hint?: string } = {}) => {
+  const input = (key: keyof ApplicationDraft, label: string, options: { type?: 'email' | 'tel'; autoComplete?: string; placeholder?: string; requiredMark?: boolean; optional?: boolean; hint?: string } = {}) => {
     const { requiredMark, optional, hint, ...props } = options;
     return <Field id={key} label={label} requiredMark={requiredMark} optional={optional ? c.optional : undefined} hint={hint} error={errors[key] && errorText[errors[key]]}>
-      <input {...props} {...accessibility(key, hint)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onChange={event => update(key, event.target.value)} />
+      <ApplicationInput locale={locale} label={label} {...props} {...accessibility(key, hint)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onValueChange={next => update(key, next)} />
     </Field>;
   };
   const select = (key: 'purpose' | 'translationType', label: string, placeholder: string, options: { value: string; label: string }[]) => <Field id={key} label={label} requiredMark error={errors[key] && errorText[errors[key]]}>
@@ -297,7 +298,11 @@ export function GeneralApplication({ locale, initialService, production = false 
                     <ApplicationSelect {...accessibility('pronouns')} required value={data.pronouns} onChange={next => update('pronouns', next)}
                       placeholder={c.pronounsSelect} options={pronounIds.map(value => ({ value: value, label: pronounNames[value] }))} />
                   </Field>
-                  {input('dateOfBirth', c.dateOfBirth, { type: 'date', optional: true, autoComplete: 'off', max: new Date().toISOString().slice(0, 10) })}
+                  <Field id="dateOfBirth" label={c.dateOfBirth} optional={c.optional}
+                    error={errors.dateOfBirth && errorText[errors.dateOfBirth]}>
+                    <ApplicationDatePicker mode="date" id="dateOfBirth" label={c.dateOfBirth} locale={locale}
+                      value={data.dateOfBirth} invalid={Boolean(errors.dateOfBirth)} onChange={next => update('dateOfBirth', next)} />
+                  </Field>
                 </div>
                 {data.service === 'pre-evaluation' && <Field id="residenceCountry" label={pc.country} requiredMark error={errors.residenceCountry && errorText[errors.residenceCountry]}>
                   <ApplicationSelect {...accessibility('residenceCountry')} required value={data.residenceCountry} onChange={next => update('residenceCountry', next)}
@@ -315,12 +320,8 @@ export function GeneralApplication({ locale, initialService, production = false 
                     return <Field key={key} id={id} label={label} requiredMark fullWidth={key === 'degree'} error={errors[id] && errorText[errors[id]]}>{key === 'country' ?
                       <ApplicationSelect {...accessibility(id)} required value={education[key]} onChange={next => updateEducation(index, key, next)}
                         placeholder={c.select} options={countries} /> :
-                      key === 'start' || key === 'end' ? <div className={s.monthSelect}>
-                        <ApplicationSelect {...accessibility(id)} aria-label={label + ' · ' + c.year} required value={education[key].split('-')[0] || ''} onChange={next => updateEducation(index, key, next + '-' + (education[key].split('-')[1] || ''))}
-                          placeholder={c.year} options={years.map(year => ({ value: year, label: year }))} />
-                        <ApplicationSelect {...accessibility(id)} id={id + '-month'} name={id + '-month'} aria-label={label + ' · ' + c.month} required value={education[key].split('-')[1] || ''} onChange={next => updateEducation(index, key, (education[key].split('-')[0] || '') + '-' + next)}
-                          placeholder={c.month} options={Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0')).map(month => ({ value: month, label: month }))} />
-                      </div> : <input {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onChange={event => updateEducation(index, key, event.target.value)} />}
+                      key === 'start' || key === 'end' ? <ApplicationDatePicker mode="month" id={id} label={label} locale={locale}
+                        invalid={Boolean(errors[id])} value={education[key]} onChange={next => updateEducation(index, key, next)} /> : <ApplicationInput locale={locale} label={label} {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onValueChange={next => updateEducation(index, key, next)} />}
                     </Field>;
                   })}</div>
                   {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); setErrors({}); }}>{c.remove} {c.educationRecord} {index + 1}</button>}

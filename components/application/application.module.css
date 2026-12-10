@@ -40,12 +40,16 @@ fieldset > .sectionHint { margin-top: 0; }
 .field label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 14px; line-height: 1.6; font-weight: 600; margin-bottom: 8px; }
 .field label > span { font-size: 12px; font-weight: 400; color: var(--muted); }
 .field label > .requiredMark { color: #ba3b27; font-size: 14px; font-weight: 600; }
-.field input, .field select, .field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #c6d6e3; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 11px 13px; transition: border-color .15s, box-shadow .15s; }
+.field select, .field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #c6d6e3; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 11px 13px; transition: border-color .15s, box-shadow .15s; }
+.textField { min-width: 0; border-radius: 999px; }
+.textField input { border: 0; padding: 0; background: transparent; font-family: inherit; color: var(--ink); }
+.textField button { border: 0; padding: 0; background: transparent; }
+.textField:has(input[aria-invalid="true"]) { outline: 2px solid #ba3b27; }
 .field select:disabled { background-color: var(--paper); color: var(--muted); cursor: not-allowed; }
 .field textarea { resize: vertical; min-height: 122px; }
-.field input::placeholder, .field textarea::placeholder { color: #8291a0; font-size: 14px; font-weight: 400; }
-.field input:hover, .field select:hover, .field textarea:hover { border-color: #91aabd; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px #eaf2f8; }
+.field textarea::placeholder { color: #8291a0; font-size: 14px; font-weight: 400; }
+.field select:hover, .field textarea:hover { border-color: #91aabd; }
+.field select:focus, .field textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px #eaf2f8; }
 .field [aria-invalid=true] { border-color: #ba3b27; }
 
 .field .formSelect { width: 100%; min-width: 0; }
@@ -57,7 +61,17 @@ fieldset > .sectionHint { margin-top: 0; }
 .notesHelp p + p { margin-top: 8px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .nameGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.monthSelect { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
+.monthTrigger[data-glass-host] { width: 100%; justify-content: flex-start; font-family: inherit; }
+.monthPopup[data-glass-popup] { width: min(260px, calc(100vw - 32px)); z-index: 60; }
+.monthPopup [data-glass-list] { position: relative; }
+.monthPopup[data-glass-popup] { background-color: rgb(253 254 255 / 93%); }
+.monthWheel { align-self: center; }
+.monthWheel input[role="spinbutton"] { border: 0; padding: 0; }
+.monthWheel [data-reel] { min-width: 68px; }
+.monthTrigger[aria-invalid="true"] { outline: 2px solid #a83d2c; }
+.monthActions button { border: 0; font-family: inherit; }
+.dateConfirm { min-height: 40px; padding: 0 20px; border-radius: 999px; font-weight: 600; cursor: pointer; background: #171717; color: white; }
+.monthActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .choiceCard, .evaluationCard, .summary {
   --glass-card-shadow: 0 2px 6px rgb(27 48 68 / 5%), 0 6px 16px -7px rgb(27 48 68 / 12%);

@@ -10,6 +10,7 @@ import { countryLabel, countryOptions, regionOptions } from '@/lib/legacy-applic
 import { formatPrice, formatTurnaround } from '@/lib/pricing-format';
 import type { FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
+import { ApplicationInput } from './application-input';
 import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
 
@@ -37,7 +38,7 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
     {errors[deliveryPath(path)] && <p className={s.fieldError} id={deliveryPath(path) + '-error'}>{errorText(path)}</p>}
   </div>;
   const addressInput = (key: keyof ReportDelivery['address'], label: string, autoComplete: string, required = true, fullWidth = false, hint?: string) => field('address.' + key, label,
-    <input {...access('address.' + key, required, Boolean(hint))} autoComplete={'shipping ' + autoComplete} maxLength={300} value={value.address[key]} onChange={event => onChange({ ...value, address: { ...value.address, [key]: event.target.value } })} />,
+    <ApplicationInput locale={locale} label={label} {...access('address.' + key, required, Boolean(hint))} autoComplete={'shipping ' + autoComplete} maxLength={300} value={value.address[key]} onValueChange={next => onChange({ ...value, address: { ...value.address, [key]: next } })} />,
     required, fullWidth, hint);
 
   return <section className={s.section} aria-labelledby="report-delivery-title">
@@ -46,7 +47,7 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
     {field('report', c.format, <ApplicationSelect {...access('report', true, true)} value={value.report} onChange={next => onChange(selectReport(value, next as ReportDelivery['report']))}
       options={reportFormats.map(rate => ({ value: rate.id, label: `${p('services.' + rate.label)} · ${formatPrice(rate.price, locale, p)}` }))} />, true, false, c.emailHint)}
     {value.report === 'paper' && <>
-      {field('extraCopies', c.extraCopies, <input {...access('extraCopies', false, true)} type="number" min={0} max={20} step={1} value={value.extraCopies} onChange={event => onChange({ ...value, extraCopies: Number(event.target.value) })} />, false, false, c.copiesHint.replace('{amount}', formatPrice(extraReportRate.price, locale, p)))}
+      {field('extraCopies', c.extraCopies, <ApplicationInput locale={locale} label={c.extraCopies} clearable={false} {...access('extraCopies', false, true)} type="number" min={0} max={20} step={1} value={String(value.extraCopies)} onValueChange={next => onChange({ ...value, extraCopies: Number(next) })} />, false, false, c.copiesHint.replace('{amount}', formatPrice(extraReportRate.price, locale, p)))}
       <fieldset className={s.mailingAddress}>
         <legend><MapPin size={17} aria-hidden="true" />{c.mailingTitle}</legend>
         <p className={s.sectionHint}>{c.mailingHint}</p>
