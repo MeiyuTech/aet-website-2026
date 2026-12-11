@@ -78,7 +78,7 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
         data-glass-skip=""
         data-glass-scrollable={scrollable ? '' : undefined}
         sideOffset={12}
-        className="rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+        className="rounded-3xl border-0 p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
       >
         <GlassPopupSurface popup={popup} />
         <SelectList className="max-h-72 overflow-y-auto overscroll-y-contain rounded-[18px] outline-none">
