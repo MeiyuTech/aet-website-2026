@@ -298,7 +298,8 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
               }
             }}>
             <GlassTabs<WorkspaceFilter>
-              aria-label="Application filter" size="lg" className={s.dockTabs}
+              aria-label="Application filter" size="md" className={s.dockTabs + ' ' + s.crmTabTrack}
+              highlightClassName={s.crmTabLens} pronouncedTravel
               value={filter} onValueChange={value => { setFilter(value); setPage(1); }}
               options={statusFilters.map(({ value, label, icon: Icon }) => ({
                 value, label, icon: <Icon className={s.dockTabIcon} aria-hidden="true" />,

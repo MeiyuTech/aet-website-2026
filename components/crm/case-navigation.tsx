@@ -50,8 +50,8 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
 
   return <div className={s.detailTabs} data-crm-glass-ui="">
     <div ref={viewport} id={viewportId} className={s.detailTabViewport}>
-      <GlassTabs aria-label="Application detail sections" size="md" className={s.detailTabTrack}
-        highlightClassName={s.detailTabLens} value={tab} onValueChange={onTab}
+      <GlassTabs aria-label="Application detail sections" size="md" className={s.crmTabTrack}
+        highlightClassName={s.crmTabLens} value={tab} onValueChange={onTab}
         options={tabs.map(value => ({ value, label: value === 'message' ? 'Client message' : label(value) }))} />
     </div>
     {canScrollLeft && <button type="button" className={s.tabScrollBack} aria-label="Show earlier sections" aria-controls={viewportId} onClick={() => scrollTabs(-1)}><ChevronLeft aria-hidden="true" size={18}/></button>}

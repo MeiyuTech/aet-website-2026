@@ -33,6 +33,7 @@ export type GlassTabsProps<T extends string> = {
   name?: string
   size?: 'sm' | 'md' | 'lg'
   /** Classes of the selected (resting) pill; its background colour is the lens colour. */
+  pronouncedTravel?: boolean
   highlightClassName?: string
   className?: string
 }
@@ -57,6 +58,7 @@ export function GlassTabs<T extends string>({
   orientation = 'horizontal',
   name,
   size = 'md',
+  pronouncedTravel,
   highlightClassName = 'bg-white dark:bg-neutral-700',
   className = '',
   ...aria
@@ -75,7 +77,7 @@ export function GlassTabs<T extends string>({
       data-glass-host=""
       className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
     >
-      <GlassLens value={value} orientation={orientation} />
+      <GlassLens value={value} orientation={orientation} pronouncedTravel={pronouncedTravel} />
       {options.map((o) => {
         const selected = o.value === value
         return (

@@ -162,9 +162,11 @@ export type GlassLensProps = {
   /** Drag axis. Omit to follow `aria-orientation` / `data-orientation` on the container, or the options' layout. */
   orientation?: 'horizontal' | 'vertical'
   disabled?: boolean
+  /** Keep the moving lens tinted and stretch it along its direction of travel. */
+  pronouncedTravel?: boolean
 }
 
-export function GlassLens({ value, orientation, disabled = false }: GlassLensProps) {
+export function GlassLens({ value, orientation, disabled = false, pronouncedTravel = false }: GlassLensProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
 
@@ -173,8 +175,34 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     const root = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     const engine = disabled ? null : getGlassEngine()
-    if (!canvas || !root || !ctx || !engine) return
+    if (!canvas || !root) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    if (!ctx || !engine) {
+      if (!pronouncedTravel) return;
+      let previous: {left: number; width: number} | undefined
+      let animation: Animation | undefined
+      const sync = (slide: boolean) => {
+        const pill = root.querySelector<HTMLElement>('[data-glass-highlight]')
+        const item = pill?.parentElement
+        if (!pill || !item) return
+        const bounds = item.getBoundingClientRect()
+        const left = bounds.left - root.getBoundingClientRect().left
+        animation?.cancel()
+        if (slide && previous && bounds.width && !reduced.matches && Math.abs(previous.left - left) > 1) {
+          animation = pill.animate([
+            {transformOrigin: 'left center', transform: `translateX(${previous.left - left}px) scaleX(${previous.width / bounds.width})`},
+            {transformOrigin: 'left center', transform: 'none'},
+          ], {duration: 400, easing: 'cubic-bezier(.22,.8,.22,1)'})
+        }
+        previous = {left, width: bounds.width}
+      }
+      syncRef.current = sync
+      sync(false)
+      const observer = new ResizeObserver(() => sync(false))
+      observer.observe(root)
+      return () => { observer.disconnect(); animation?.cancel(); syncRef.current = null }
+    }
 
     let target: Box | null = null
     let active = false
@@ -316,7 +344,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           const near = nearest(px, py, all)
           if (near && all.length) goal = clampGoal(px, py, all, near, target.r)
         } else if (apart) goal = { x: mx.x, y: my.x, w: mw.x, h: mh.x, r: target.r } // Let go, it stays where it appeared.
-        const spring = dragging ? SPRINGS.drag : SPRINGS.slide
+        const spring = dragging ? SPRINGS.drag : pronouncedTravel ? { omega: 10, zeta: 0.68 } : SPRINGS.slide
         const a = stepSpring(mx, goal.x, spring, dt)
         const b = stepSpring(my, goal.y, spring, dt)
         const c = stepSpring(mw, goal.w, spring, dt)
@@ -351,7 +379,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (s < 0.02) return null
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
-        const frost = 1 - pc
+        const frost = 1 - pc * (pronouncedTravel ? 0.65 : 1)
         const padX = 16
         // Room for the larger of the lens and its target: it may travel between sizes.
         const tall = Math.max(target.h, mh.x)
@@ -361,7 +389,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         // The optics follow the lens's own height, so they scale as it changes size.
         const unit = (mh.x / OPTION_UNITS) * s
         const swell = 1 + TRAVEL_H * p
-        const hx = (mw.x / 2) * (1 + TRAVEL_W * p) * s
+        // Stretch more during a fast crossing, then relax as the spring settles.
+        const stretch = pronouncedTravel ? clamp(Math.abs(mx.v) / 850) * 0.22 : 0
+        const hx = (mw.x / 2) * (1 + TRAVEL_W * p + stretch) * s
         const hy = (mh.x / 2) * swell * s
         const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
         const pill = target.r === null
@@ -400,7 +430,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
               })
             },
             refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
-            magnify: 0.12 * pc,
+            magnify: (pronouncedTravel ? 0.22 : 0.12) * pc,
             dispersion: 0.12 * pc,
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
@@ -483,7 +513,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         fade?.cancel()
         fade = null
       }
-      if (!slide || byKey || !next || !old || !view.visible || reduced.matches) {
+      if (!slide || (byKey && !pronouncedTravel) || !next || !old || !view.visible || reduced.matches) {
         target = next
         if (active && !pressed) stop()
         return
@@ -643,7 +673,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled, orientation])
+  }, [disabled, orientation, pronouncedTravel])
 
   useEffect(() => {
     syncRef.current?.(true)

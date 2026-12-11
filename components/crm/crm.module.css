@@ -241,11 +241,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .detailTabViewport { scroll-behavior: smooth; }
 }
-.detailTabs .detailTabTrack { width: max-content; background-color: #edf2f6; }
-.detailTabTrack [role=radio] { min-height: 44px; padding-inline: 12px; color: #4b6377; font-size: 13px; font-weight: 600; }
-.detailTabTrack [role=radio][aria-checked=true] { color: white; }
-.detailTabTrack[data-glass-traveling] [role=radio] { color: #4b6377; }
-.detailTabLens {
+.detailTabs .crmTabTrack { width: max-content; }
+:is(.detailTabs, .dock) .crmTabTrack { background-color: #edf2f6; }
+.crmTabTrack [role=radio] { min-height: 44px; padding-inline: 12px; color: #4b6377; font-size: 13px; font-weight: 600; }
+.crmTabTrack [role=radio][aria-checked=true] { color: white; }
+.crmTabTrack[data-glass-traveling] [role=radio] { color: #4b6377; }
+.crmTabLens {
   background-color: #224767;
   background-image: linear-gradient(150deg, #ffffff29, transparent 55%);
   box-shadow: inset 0 1px 2px #ffffff75, inset 0 -1px 2px #0d2f4d55, 0 1px 2px #18334e24;
@@ -430,7 +431,7 @@
   .detailGrid > div:first-child { grid-column: 1 / -1; }
   .educationRecord .detailGrid { grid-template-columns: 1fr; }
   .detailIdentity h2 { font-size: 21px; }
-  .detailTabTrack [role=radio] { min-height: 44px; padding-inline: 10px; }
+  .crmTabTrack [role=radio] { min-height: 44px; padding-inline: 10px; }
   .dialog input, .dialog select, .dialog textarea { font-size: 16px; }
   .detailDocument { gap: 9px; }
   .smallButton { min-height: 40px; }
