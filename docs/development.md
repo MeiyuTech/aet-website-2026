@@ -26,6 +26,10 @@ pnpm dev
 ```
 
 Open http://localhost:3021. The development port is configured in `package.json`.
+For a loopback-only preview, run `pnpm dev --hostname localhost`. With
+`--hostname 127.0.0.1`, Next.js 16.3.6 can treat the English staff rewrite
+as a separate request to `localhost`. The staff URL canonicalization then
+redirects `/en/admin/CRM` back to `/admin/CRM`, repeating the request.
 
 ### Main checkout and retired worktrees
 
