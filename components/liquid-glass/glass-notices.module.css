@@ -1,0 +1,20 @@
+.pill {
+  --glass-tint: #ffe18a;
+  background-color: #fff0bf;
+}
+.pill .trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  color: #493818;
+  max-width: 100cqw;
+  min-height: 48px;
+  height: auto;
+  padding-block: 10px;
+  white-space: normal;
+}
+.pill [data-glass-accordion-panel] { max-width: min(25rem, 100cqw); }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.header h3 { min-width: 0; overflow-wrap: anywhere; margin: 0; font-size: 16px; line-height: 1.6; }
+.pill .body { margin: 8px 0 0; font-size: 14px; line-height: 1.8; color: var(--muted); }

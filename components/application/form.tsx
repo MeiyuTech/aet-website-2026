@@ -1,25 +1,46 @@
 'use client';
 
+import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
+import { flushSync } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import receiptLayout from './receipt-actions.module.css';
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardCheck, FileCheck2, GraduationCap, Info, Languages, Mail, MessageCircle, Pencil, Plus, RotateCcw, Save, Upload, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Phone, Plus, RotateCcw, Save, Upload } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import { EvaluationServices, EvaluationFees } from './evaluation-services';
+import { ApplicationReviewTemplate } from './review-template';
 import { ReportDeliveryFields, DeliveryReview } from './report-delivery';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import type { ReportDelivery } from '@/lib/application/delivery';
-import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type FormErrors, type ServiceId } from '@/lib/application/model';
+import { DRAFT_KEY, emptyEducation, initialDraft, pronounIds, restoreDraft, selectService, selectableServices, serviceOffices, validateStep, type ApplicationDraft, type EducationDraft, type ServiceId } from '@/lib/application/model';
 import { countryLabel, countryOptions } from '@/lib/legacy-application/countries';
 import type { Locale } from '@/i18n/routing';
+import { getOffice, phoneHref } from '@/lib/contact';
+import { siteOrigin } from '@/lib/seo';
 import { getPathname } from '@/i18n/navigation';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { GlassNotices } from '@/components/liquid-glass/glass-notices';
+import { GlassCard } from '@/components/liquid-glass/glass-card';
+import { GlassLayer } from '@/components/liquid-glass/glass-layer';
+import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
+import '../crm/glass-utilities.css';
+import { ApplicationDatePicker } from './application-date-picker';
+import { ApplicationSubmitButton, type SubmitPhase } from './submit-button';
+import { playSubmitTransition } from './submit-transition';
+import { ApplicationInput } from './application-input';
+import { ApplicationSelect } from './application-select';
 import s from './application.module.css';
 import { statusPath } from '@/lib/application/intake';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { copy as preevaluationCopy } from '@/lib/preeval/copy';
 import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS, resultPath } from '@/lib/preeval/domain';
 import { submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
+
+const irvinePhone = getOffice('la').phones[0];
 
 function PreevaluationFees({ locale }: { locale: Locale }) {
   const t = preevaluationCopy(locale);
@@ -29,7 +50,7 @@ function PreevaluationFees({ locale }: { locale: Locale }) {
 }
 
 function Field({ id, label, requiredMark, fullWidth, optional, hint, error, children }: { id: string; label: string; requiredMark?: boolean; fullWidth?: boolean; optional?: string; hint?: string; error?: string; children: ReactNode }) {
-  return <div className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
+  return <div data-field-error={error ? true : undefined} className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
     <label htmlFor={id}>{label}{requiredMark && <span className={s.requiredMark} aria-hidden="true">*</span>}{optional && <span>{optional}</span>}</label>
     {children}
     {hint && <p className={s.hint} id={id + '-hint'}>{hint}</p>}
@@ -41,7 +62,11 @@ export function GeneralApplication({ locale, initialService, production = false 
   const c = applicationCopy[locale];
   const ic = intakeCopy[locale];
   const pc = preevaluationCopy(locale);
-  const [submitting,setSubmitting]=useState(false),[submitError,setSubmitError]=useState('');
+  const router = useRouter();
+  const [submitPhase, setSubmitPhase] = useState<SubmitPhase>('idle');
+  const submitting = submitPhase !== 'idle';
+  const [submitError, setSubmitError] = useState('');
+  const sweepModule = useRef<typeof import('@/components/liquid-glass/glass-sweep') | null>(null);
   const [submitted,setSubmitted]=useState<SubmittedApplication|null>(null);
   const submitLock=useRef(false);
   const attempts = useRef<Partial<Record<ConnectedService, SubmissionAttempt>>>({});
@@ -49,10 +74,24 @@ export function GeneralApplication({ locale, initialService, production = false 
   const dc = deliveryCopy[locale];
   const [data, setData] = useState<ApplicationDraft>(() => initialDraft(initialService));
   const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step === 2 && !sweepModule.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void import('@/components/liquid-glass/glass-sweep').then(module => { sweepModule.current = module; }).catch(() => {});
+    }
+  }, [step]);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 850px)');
+    const sync = () => setCompact(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   const [restored, setRestored] = useState(false);
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [showErrors, setShowErrors] = useState(false);
+  const errors = showErrors ? validateStep(data, step) : {};
   const [officeChanged, setOfficeChanged] = useState(false);
   const [clearing, setClearing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -60,15 +99,13 @@ export function GeneralApplication({ locale, initialService, production = false 
   const clearButton = useRef<HTMLButtonElement>(null);
   const clearConfirm = useRef<HTMLButtonElement>(null);
   const countries = countryOptions(locale);
-  const years = Array.from({ length: new Date().getUTCFullYear() - 1900 + 6 }, (_, index) => String(new Date().getUTCFullYear() + 5 - index));
   const labels = [c.step0, c.step1, c.step2];
-  const titles = [c.heading0, c.heading1, c.heading2];
-  const intros = [c.intro0, c.intro1, c.intro2];
   const services = {
-    'pre-evaluation': { title: c.preeval, description: c.preevalDescription, icon: GraduationCap },
-    evaluation: { title: c.evaluation, description: c.evaluationDescription, icon: FileCheck2 },
-    translation: { title: c.translation, description: c.translationDescription, icon: Languages },
+    'pre-evaluation': { title: c.preeval, description: c.preevalDescription },
+    evaluation: { title: c.evaluation, description: c.evaluationDescription },
+    translation: { title: c.translation, description: c.translationDescription },
   };
+  const serviceHelpLabel = c.serviceIntroduction + ' · ' + c.sampleNewTab;
   const officeNames: Record<string, string> = { miami: c.miami, boston: c.boston, la: c.la, sf: c.sf, nyc: c.nyc };
   const pronounNames: Record<string, string> = { mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx };
   const purposes = [{ value: 'uscis', label: c.purposeUscis }, { value: 'education', label: c.purposeEducation }, { value: 'employment', label: c.purposeEmployment }, { value: 'other', label: c.purposeOther }];
@@ -109,25 +146,21 @@ export function GeneralApplication({ locale, initialService, production = false 
 
   function update(key: keyof ApplicationDraft, value: string) {
     setData(current => ({ ...current, [key]: value }));
-    setErrors(current => { const next = { ...current }; delete next[key]; return next; });
   }
   function updateEducation(index: number, key: keyof EducationDraft, value: string) {
     setData(current => ({ ...current, educations: current.educations.map((education, i) => i === index ? { ...education, [key]: value } : education) }));
-    setErrors(current => { const next = { ...current }; delete next['education.' + index + '.' + key]; return next; });
   }
   function chooseService(service: ServiceId) {
     const next = selectService(data, service);
-    setOfficeChanged(Boolean(data.office && !next.office)); setData(next); setErrors({});
+    setOfficeChanged(Boolean(data.office && !next.office)); setData(next);
     const url = new URL(window.location.href); url.searchParams.set('service', service);
     window.history.replaceState(window.history.state, '', url);
   }
   function updateEvaluation(value: EvaluationRequest) {
     setData(current => ({ ...current, evaluationRequest: value }));
-    setErrors(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith('evaluationRequest'))));
   }
   function updateDelivery(value: ReportDelivery) {
     setData(current => ({ ...current, evaluationDelivery: value }));
-    setErrors(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith('evaluationDelivery'))));
   }
   function navigate(target: number) {
     if (target < 0 || target > 2) return;
@@ -135,21 +168,29 @@ export function GeneralApplication({ locale, initialService, production = false 
       for (let index = 0; index < target; index++) {
         const found = validateStep(data, index);
         if (Object.keys(found).length) {
-          setErrors(found); setStep(index);
+          setShowErrors(true); setStep(index);
           requestAnimationFrame(() => errorBox.current?.focus()); return;
         }
       }
     }
-    setErrors({}); setStep(target); setRestored(false);
+    setShowErrors(false); setStep(target); setRestored(false);
     requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   }
-  async function submitApplication(){
-    if(submitLock.current||submitted||(data.service!=='evaluation' && data.service!=='pre-evaluation'))return;
-    const validation={...validateStep(data,0),...validateStep(data,1),...validateStep(data,2)};
-    if(Object.keys(validation).length){setErrors(validation);setStep(Object.keys(validateStep(data,0)).length?0:Object.keys(validateStep(data,1)).length?1:2);requestAnimationFrame(() => errorBox.current?.focus());return;}
-    submitLock.current=true;setSubmitting(true);setSubmitError('');
-    try{
-      const service = data.service;
+  async function submitApplication(form: HTMLFormElement) {
+    const service = data.service;
+    if (submitLock.current || submitted || (service !== 'evaluation' && service !== 'pre-evaluation')) return;
+    for (const index of [0, 1, 2]) {
+      if (Object.keys(validateStep(data, index)).length) {
+        setShowErrors(true);
+        setStep(index);
+        requestAnimationFrame(() => errorBox.current?.focus());
+        return;
+      }
+    }
+    submitLock.current = true;
+    setSubmitPhase('saving');
+    setSubmitError('');
+    const work = (async (): Promise<SubmittedApplication> => {
       const payload = JSON.stringify({locale,data});
       // Each service retains its own key across uncertain responses, edits and reloads.
       const attempt = attempts.current[service] ??= {requestId: crypto.randomUUID(), payload};
@@ -160,22 +201,41 @@ export function GeneralApplication({ locale, initialService, production = false 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       if (typeof result.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(result.id)) throw new Error('invalid_response');
-      const destination = service === 'pre-evaluation' ? resultPath(locale, result.id) + '#documents' : statusPath(result.id, locale);
-      attempt.result = {id:result.id, service}; setSubmitted(attempt.result);
+      const receipt = { id: result.id, service };
+      attempt.result = receipt;
       try { sessionStorage.setItem(submissionKey(service), JSON.stringify(attempt)); sessionStorage.removeItem(DRAFT_KEY); } catch { /* The server result is already saved. */ }
-      if (service === 'pre-evaluation') window.location.assign(destination);
+      return receipt;
+    })();
+
+    const showReceipt = async () => {
+      const receipt = await work;
+      if (!form.isConnected) return;
+      flushSync(() => {
+        setSubmitted(receipt);
+        setSubmitPhase('idle');
+      });
+      submitLock.current = false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      heading.current?.focus({ preventScroll: true });
+      if (service === 'pre-evaluation') router.push(resultPath(locale, receipt.id) + '#documents');
+    };
+
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    try {
+      await playSubmitTransition(button, sweepModule.current, work, () => setSubmitPhase('saved'), showReceipt);
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       setSubmitError(['idempotency_conflict', 'duplicate_conflict'].includes(code) ? ic.conflict : code === 'invalid_application' ? pc.invalid_application : ic.failed);
+      setSubmitPhase('idle');
+      submitLock.current = false;
     }
-    finally{submitLock.current=false;setSubmitting(false);}
   }
   function reset() {
     attempts.current={};setSubmitted(null);setSubmitError('');try{
       sessionStorage.removeItem(DRAFT_KEY + '-submission');
       for (const service of ['evaluation', 'pre-evaluation'] as const) sessionStorage.removeItem(submissionKey(service));
     }catch{}
-    setData(initialDraft()); setStep(0); setErrors({}); setClearing(false); setRestored(false); setOfficeChanged(false);
+    setData(initialDraft()); setStep(0); setShowErrors(false); setClearing(false); setRestored(false); setOfficeChanged(false);
     const url = new URL(window.location.href); url.searchParams.delete('service');
     window.history.replaceState(window.history.state, '', url);
     requestAnimationFrame(() => heading.current?.focus());
@@ -184,14 +244,15 @@ export function GeneralApplication({ locale, initialService, production = false 
     id, name: id, 'aria-invalid': Boolean(errors[id]),
     'aria-describedby': [hint ? id + '-hint' : '', errors[id] ? id + '-error' : ''].filter(Boolean).join(' ') || undefined,
   });
-  const input = (key: keyof ApplicationDraft, label: string, options: InputHTMLAttributes<HTMLInputElement> & { requiredMark?: boolean; optional?: boolean; hint?: string } = {}) => {
+  const input = (key: keyof ApplicationDraft, label: string, options: { type?: 'email' | 'tel'; autoComplete?: string; placeholder?: string; requiredMark?: boolean; optional?: boolean; hint?: string } = {}) => {
     const { requiredMark, optional, hint, ...props } = options;
     return <Field id={key} label={label} requiredMark={requiredMark} optional={optional ? c.optional : undefined} hint={hint} error={errors[key] && errorText[errors[key]]}>
-      <input {...props} {...accessibility(key, hint)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onChange={event => update(key, event.target.value)} />
+      <ApplicationInput {...props} {...accessibility(key, hint)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onValueChange={next => update(key, next)} />
     </Field>;
   };
   const select = (key: 'purpose' | 'translationType', label: string, placeholder: string, options: { value: string; label: string }[]) => <Field id={key} label={label} requiredMark error={errors[key] && errorText[errors[key]]}>
-    <select {...accessibility(key)} value={data[key]} required onChange={event => update(key, event.target.value)}><option value="">{placeholder}</option>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+    <ApplicationSelect {...accessibility(key)} value={data[key]} required onChange={next => update(key, next)}
+      placeholder={placeholder} options={options} />
   </Field>;
   const reviewRow = (label: string, value: string) => <div><dt>{label}</dt><dd>{value || '—'}</dd></div>;
   const activeEducations = data.service === 'pre-evaluation' ? data.educations.slice(0, 1) : data.educations;
@@ -202,7 +263,7 @@ export function GeneralApplication({ locale, initialService, production = false 
     return <div className={s.shell}>
       <section className={s.receipt}>
         <p className={s.eyebrow}>{preeval ? pc.eyebrow : production ? ic.status : ic.test}</p>
-        <h1>{ic.saved}</h1>
+        <h1 ref={heading} tabIndex={-1}>{ic.saved}</h1>
         <p>{ic.id}: <strong>{submitted.id}</strong></p>
         <p>{preeval ? pc.savedHint : ic.note}</p>
         {!preeval && !production && <><p>{ic.pilotNote}</p><p>{ic.next}</p></>}
@@ -213,17 +274,38 @@ export function GeneralApplication({ locale, initialService, production = false 
       </section>
     </div>;
   }
-  return <div className={s.shell}>
-    <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p>{c.intro}</p></div>
+  const summaryDetails = <>
+    <dl>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : c.notSelected)}{reviewRow(c.officeLabel, data.office ? officeNames[data.office] : c.notSelected)}{reviewRow(c.contactLabel, data.contactName.trim() || c.notEntered)}</dl>
+          {data.service === 'evaluation' && step > 0 && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} compact />}
+          {data.service === 'pre-evaluation' && <PreevaluationFees locale={locale} />}
+  </>;
+  return <div className={s.shell} data-application-glass="">
+    <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1></div>
     {((data.service === 'evaluation' && !production) || data.service === 'translation') && <div className={s.preview}><Info size={17} aria-hidden="true" /><p><strong>{data.service==='evaluation'?ic.pilot:c.preview}</strong><span>{data.service==='evaluation'?ic.pilotNote:c.previewNote}</span></p></div>}
-    <nav className={s.steps} aria-label={c.progress}><ol>{labels.map((label, index) => <li key={label} className={index === step ? s.currentStep : index < step ? s.completedStep : ''}>
-      <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
-        <span className={s.stepNumber}>{index < step ? <Check size={19} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
-      </button>
-    </li>)}</ol></nav>
+    <nav className={s.steps} aria-label={c.progress}>
+      <div className={s.stepTrack}>
+        <ol>{labels.map((label, index) => <li key={label} className={index < step ? s.completedStep : undefined}>
+          <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
+            <span className={s.stepNumber} aria-hidden="true">{index < step ? <Check size={18} /> : index + 1}</span>
+            <span>{label}</span>
+          </button>
+        </li>)}</ol>
+        <div aria-hidden="true" className={s.stepSlider} style={{ transform: `translateX(${step * 100}%)` }}>
+          <span data-glass-host="" className={s.stepOrb}>
+            <GlassLayer material="tinted" pull={false} pulse={step} pulseHold={0.08} optics={{ shadowOffset: 0.22, shadowSoftness: 0.5 }} />
+            <span>{step + 1}</span>
+          </span>
+        </div>
+      </div>
+    </nav>
     <div className={s.layout}>
-      <form className={s.form} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(); }}>
-        <div className={s.formHeading}><div><p className={s.stepCaption}>{c.stepOf} {step + 1} {c.of} 3</p><h2 ref={heading} tabIndex={-1}>{titles[step]}</h2><p>{intros[step]}</p></div><span className={s.headingIcon}>{step === 0 ? <UserRound aria-hidden="true" /> : step === 1 ? <Pencil aria-hidden="true" /> : <ClipboardCheck aria-hidden="true" />}</span></div>
+      <form className={s.entryForm} noValidate onSubmit={event => { event.preventDefault(); if (step < 2) navigate(step + 1); else void submitApplication(event.currentTarget); }}>
+        {step === 1 ? (
+          <h2 className={s.stepFocus} ref={heading} tabIndex={-1}>{c.step1}</h2>
+        ) : <div className={s.formHeading}>
+          <h2 ref={heading} tabIndex={-1}>{step === 0 ? c.heading0 : c.heading2}</h2>
+          <p>{step === 0 ? c.intro0 : c.intro2}</p>
+        </div>}
         <fieldset className={s.fields} disabled={!ready || submitting}>
           <legend className={s.srOnly}>{labels[step]}</legend>
           {Object.keys(errors).length > 0 && <div ref={errorBox} tabIndex={-1} className={s.errorBox} role="alert">{c.errorIntro}</div>}
@@ -233,26 +315,59 @@ export function GeneralApplication({ locale, initialService, production = false 
               {input('contactName', c.contactName, { requiredMark: true, placeholder: c.contactPlaceholder, autoComplete: 'organization' })}
               <div className={s.grid}>{input('email', c.email, { requiredMark: true, type: 'email', autoComplete: 'email', placeholder: c.emailPlaceholder, hint: c.emailHint })}{input('phone', c.phone, { requiredMark: true, type: 'tel', autoComplete: 'tel', placeholder: c.phonePlaceholder, hint: c.phoneHint })}</div>
             </section>
-            <fieldset className={s.section}><legend className={s.sectionLegend}>{c.serviceHeading}</legend><p className={s.sectionHint}>{c.serviceHint}</p>
-              <div className={s.services}>{selectableServices.map(id => { const service = services[id]; const Icon = service.icon; return <label key={id} className={s.service + (data.service === id ? ' ' + s.selected : '')}>
-                <input type="radio" name="service" value={id} checked={data.service === id} onChange={() => chooseService(id)} aria-describedby={errors.service ? 'service-error' : undefined} />
-                <span className={s.serviceTop}><Icon size={24} strokeWidth={1.6} aria-hidden="true" /><span className={s.radioMark}>{data.service === id && <Check size={13} strokeWidth={3} aria-hidden="true" />}</span></span>
-                <strong>{service.title}</strong><span className={s.serviceDescription}>{service.description}</span>
-              </label>; })}</div>
+            <fieldset className={s.section} data-field-error={errors.service ? true : undefined} aria-labelledby="service-question">
+              <legend className={s.sectionLegend}>
+                <span className={s.serviceQuestion}>
+                  <span id="service-question">{c.serviceHeading}</span>
+                  <a className={s.evaluationHelp} href={siteOrigin + getPathname({ locale, href: '/' }) + '#services'}
+                    target="_blank" rel="noopener noreferrer" aria-label={serviceHelpLabel} title={serviceHelpLabel}>
+                    <CircleHelp size={21} aria-hidden="true" />
+                  </a>
+                </span>
+              </legend>
+              <p className={s.sectionHint}>{c.serviceHint}</p>
+              <div className={s.serviceList}>
+                {selectableServices.map(id => (
+                  <label key={id} className={s.serviceOption}>
+                    <Radio name="service" value={id} checked={data.service === id} required
+                      aria-labelledby={id + '-label'} aria-invalid={Boolean(errors.service)}
+                      aria-describedby={id + '-description' + (errors.service ? ' service-error' : '')}
+                      onChange={() => chooseService(id)} />
+                    <span className={s.serviceOptionText}>
+                      <strong id={id + '-label'} className={s.serviceName}>
+                        {id === 'pre-evaluation' ? <GraduationCap aria-hidden="true" /> : <FileCheck2 aria-hidden="true" />}
+                        {services[id].title}
+                      </strong>
+                      <span id={id + '-description'}>{services[id].description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
               {errors.service && <p className={s.fieldError} id="service-error">{errorText[errors.service]}</p>}
             </fieldset>
-            <div className={s.officeSection}>
-              <Field id="office" label={c.officeHeading} hint={data.service ? c.officeHint : c.officeEmpty} error={errors.office && errorText[errors.office]}>
-                <select {...accessibility('office', data.service ? c.officeHint : c.officeEmpty)} required disabled={!data.service} value={data.office} onChange={event => { update('office', event.target.value); setOfficeChanged(false); }}>
-                  <option value="">{c.select}</option>
-                  {data.service && serviceOffices[data.service].map(office => <option key={office} value={office}>{officeNames[office]}</option>)}
-                </select>
-              </Field>
+            <div className={s.officeSection} data-field-error={errors.office ? true : undefined}>
+              <GlassSelect
+                className={s.officeSelect}
+                name="office"
+                label={c.officeHeading}
+                placeholder={c.select}
+                required
+                disabled={!data.service || !ready || submitting}
+                invalid={Boolean(errors.office)}
+                describedBy={errors.office ? 'office-hint office-error' : 'office-hint'}
+                value={data.office || null}
+                options={[
+                  { value: '', label: c.select },
+                  ...(data.service ? serviceOffices[data.service].map(value => ({ value, label: officeNames[value] })) : []),
+                ]}
+                onValueChange={value => { update('office', value ?? ''); setOfficeChanged(false); }}
+              />
+              <p className={s.hint} id="office-hint">{data.service ? c.officeHint : c.officeEmpty}</p>
+              {errors.office && <p className={s.fieldError} id="office-error">{errorText[errors.office]}</p>}
               {officeChanged && <p className={s.fieldError} role="status">{c.officeChanged}</p>}
             </div>
           </>}
           {step === 1 && <>
-            <div className={s.selectedService}><span>{data.service && services[data.service].title}</span><button type="button" onClick={() => navigate(0)}>{c.edit}<Pencil size={13} aria-hidden="true" /></button></div>
             {data.service === 'translation' ? <section className={s.section}>
               <div className={s.grid}>{input('sourceLanguage', c.sourceLanguage, { placeholder: c.sourcePlaceholder })}{input('targetLanguage', c.targetLanguage, { placeholder: c.targetPlaceholder })}</div>
               {select('translationType', c.translationType, c.translationSelect, translations)}
@@ -260,12 +375,18 @@ export function GeneralApplication({ locale, initialService, production = false 
               <section className={s.section}><h3>{c.personHeading}</h3><p className={s.sectionHint}>{c.personHint}</p>
                 <div className={s.grid}>
                   <Field id="pronouns" label={c.pronouns} requiredMark error={errors.pronouns && errorText[errors.pronouns]}>
-                    <select {...accessibility('pronouns')} required value={data.pronouns} onChange={event => update('pronouns', event.target.value)}><option value="">{c.pronounsSelect}</option>{pronounIds.map(value => <option key={value} value={value}>{pronounNames[value]}</option>)}</select>
+                    <ApplicationSelect {...accessibility('pronouns')} required value={data.pronouns} onChange={next => update('pronouns', next)}
+                      placeholder={c.pronounsSelect} options={pronounIds.map(value => ({ value: value, label: pronounNames[value] }))} />
                   </Field>
-                  {input('dateOfBirth', c.dateOfBirth, { type: 'date', optional: true, autoComplete: 'off', max: new Date().toISOString().slice(0, 10) })}
+                  <Field id="dateOfBirth" label={c.dateOfBirth} optional={c.optional}
+                    error={errors.dateOfBirth && errorText[errors.dateOfBirth]}>
+                    <ApplicationDatePicker mode="date" id="dateOfBirth" label={c.dateOfBirth} locale={locale}
+                      value={data.dateOfBirth} invalid={Boolean(errors.dateOfBirth)} onChange={next => update('dateOfBirth', next)} />
+                  </Field>
                 </div>
                 {data.service === 'pre-evaluation' && <Field id="residenceCountry" label={pc.country} requiredMark error={errors.residenceCountry && errorText[errors.residenceCountry]}>
-                  <select {...accessibility('residenceCountry')} required value={data.residenceCountry} onChange={event => update('residenceCountry', event.target.value)}><option value="">{c.select}</option>{countries.map(country => <option key={country.value} value={country.value}>{country.label}</option>)}</select>
+                  <ApplicationSelect {...accessibility('residenceCountry')} required value={data.residenceCountry} onChange={next => update('residenceCountry', next)}
+                    placeholder={c.select} options={countries} />
                 </Field>}
                 <div className={s.nameGrid}>
                   {input('firstName', c.firstName, { requiredMark: true, autoComplete: 'off' })}{input('middleName', c.middleName, { optional: true, autoComplete: 'off' })}{input('lastName', c.lastName, { requiredMark: true, autoComplete: 'off' })}
@@ -277,14 +398,13 @@ export function GeneralApplication({ locale, initialService, production = false 
                     const id = 'education.' + index + '.' + key;
                     const label = { school: c.school, country: c.studyCountry, degree: c.degree, start: c.start, end: c.end }[key];
                     return <Field key={key} id={id} label={label} requiredMark fullWidth={key === 'degree'} error={errors[id] && errorText[errors[id]]}>{key === 'country' ?
-                      <select {...accessibility(id)} required value={education[key]} onChange={event => updateEducation(index, key, event.target.value)}><option value="">{c.select}</option>{countries.map(country => <option key={country.value} value={country.value}>{country.label}</option>)}</select> :
-                      key === 'start' || key === 'end' ? <div className={s.monthSelect}>
-                        <select {...accessibility(id)} aria-label={label + ' · ' + c.year} required value={education[key].split('-')[0] || ''} onChange={event => updateEducation(index, key, event.target.value + '-' + (education[key].split('-')[1] || ''))}><option value="">{c.year}</option>{years.map(year => <option key={year} value={year}>{year}</option>)}</select>
-                        <select {...accessibility(id)} id={id + '-month'} name={id + '-month'} aria-label={label + ' · ' + c.month} required value={education[key].split('-')[1] || ''} onChange={event => updateEducation(index, key, (education[key].split('-')[0] || '') + '-' + event.target.value)}><option value="">{c.month}</option>{Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0')).map(month => <option key={month} value={month}>{month}</option>)}</select>
-                      </div> : <input {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onChange={event => updateEducation(index, key, event.target.value)} />}
+                      <ApplicationSelect {...accessibility(id)} required value={education[key]} onChange={next => updateEducation(index, key, next)}
+                        placeholder={c.select} options={countries} /> :
+                      key === 'start' || key === 'end' ? <ApplicationDatePicker mode="month" id={id} label={label} locale={locale}
+                        invalid={Boolean(errors[id])} value={education[key]} onChange={next => updateEducation(index, key, next)} /> : <ApplicationInput {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onValueChange={next => updateEducation(index, key, next)} />}
                     </Field>;
                   })}</div>
-                  {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); setErrors({}); }}>{c.remove} {c.educationRecord} {index + 1}</button>}
+                  {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); }}>{c.remove} {c.educationRecord} {index + 1}</button>}
                 </fieldset>)}
                 {data.service === 'evaluation' && <button className={s.secondary} type="button" disabled={data.educations.length >= 10} onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}><Plus size={17} aria-hidden="true" />{c.addEducation}</button>}
               </section>
@@ -299,63 +419,102 @@ export function GeneralApplication({ locale, initialService, production = false 
               <textarea id="notes" name="notes" rows={4} maxLength={3000} placeholder={data.service === 'evaluation' ? c.evaluationNotesPlaceholder : c.notesPlaceholder} aria-describedby={data.service === 'evaluation' ? 'evaluation-notes-help' : undefined} value={data.notes} onChange={event => update('notes', event.target.value)} />
               {data.service === 'evaluation' && <div id="evaluation-notes-help" className={s.notesHelp}><p>{c.evaluationNotesDescription}</p><p>{c.evaluationNotesHint}</p></div>}
             </Field>
-            {data.service === 'evaluation' && <>
-              <section className={s.acceptanceNotice} aria-labelledby="before-apply-title"><div><Info size={18} aria-hidden="true" /><h3 id="before-apply-title">{c.beforeApply}</h3></div><p>{c.beforeApplyDescription}</p></section>
-            </>}
-            <div className={s.uploadLater}><Upload size={19} aria-hidden="true" /><div><strong>{c.documentsNotice}</strong><p>{data.service==='evaluation' && !production?ic.before:c.uploadLater}</p></div></div>
+            <GlassNotices items={[
+              ...(data.service === 'evaluation' ? [{
+                value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice,
+              }] : []),
+              { value: 'documents', label: c.documentsNotice, body: data.service === 'evaluation' && !production ? ic.before : c.uploadLater, closeLabel: c.closeNotice },
+            ]} />
           </>}
           {step === 2 && <>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.contactHeading}</h3><button type="button" onClick={() => navigate(0)} aria-label={c.edit + ' · ' + c.contactHeading}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div><dl className={s.reviewGrid}>
-              {reviewRow(c.contactName, data.contactName)}{reviewRow(c.email, data.email)}{reviewRow(c.phone, data.phone)}{reviewRow(c.officeLabel, officeNames[data.office])}
-            </dl></section>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.detailsLabel}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + c.detailsLabel}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
-              <dl className={s.reviewGrid}>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : '')}
-                {data.service === 'translation' ? <>{reviewRow(c.translationType, translations.find(item => item.value === data.translationType)?.label || '')}{reviewRow(c.sourceLanguage, data.sourceLanguage)}{reviewRow(c.targetLanguage, data.targetLanguage)}</> : <>
-                  {reviewRow(c.pronouns, pronounNames[data.pronouns])}
-                  {reviewRow(c.personHeading, [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' '))}
-                  {reviewRow(c.dateOfBirth, data.dateOfBirth)}
-                  {data.service === 'pre-evaluation' && reviewRow(pc.country, countryLabel(data.residenceCountry, locale))}
-                  {data.service === 'evaluation' && reviewRow(c.purpose, purposes.find(item => item.value === data.purpose)?.label || '')}
-                </>}
-              </dl>
-              {data.service !== 'translation' && activeEducations.map((education, index) => <div key={index} className={s.reviewEducation}><GraduationCap size={22} aria-hidden="true" /><div><strong>{education.degree}</strong><p>{education.school} · {countryLabel(education.country, locale)}</p><small>{education.start} — {education.end}</small></div></div>)}
-              {data.notes.trim() && <dl className={s.notesReview}>{reviewRow(c.notes, data.notes)}</dl>}
-            </section>
-            {data.service === 'evaluation' && <>
-              <section className={s.reviewSection}>
-                <div className={s.reviewHeading}><h3>{dc.title}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + dc.title}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
-                <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />
-              </section>
-              <section className={s.reviewSection}>
-              <div className={s.reviewHeading}><h3>{ec.reviewTitle}</h3><button type="button" onClick={() => navigate(1)} aria-label={c.edit + ' · ' + ec.reviewTitle}>{c.edit}<Pencil size={14} aria-hidden="true" /></button></div>
-              <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />
-              </section>
-            </>}
+            <ApplicationReviewTemplate locale={locale} onEdit={navigate}
+              contact={{ name: data.contactName, email: data.email, phone: data.phone, office: officeNames[data.office] }}
+              service={data.service === 'translation' ? [
+                [c.serviceLabel, c.translation], [c.translationType, translations.find(item => item.value === data.translationType)?.label],
+                [c.sourceLanguage, data.sourceLanguage], [c.targetLanguage, data.targetLanguage],
+              ] : [
+                [c.serviceLabel, data.service && services[data.service].title], [c.pronouns, pronounNames[data.pronouns]],
+                [c.personHeading, [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ')], [c.dateOfBirth, data.dateOfBirth],
+                data.service === 'pre-evaluation' ? [pc.country, countryLabel(data.residenceCountry, locale)] : [c.purpose, purposes.find(item => item.value === data.purpose)?.label],
+              ]}
+              education={data.service === 'translation' ? [] : activeEducations} notes={data.notes}
+              delivery={data.service === 'evaluation' && <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />}
+              fees={data.service === 'evaluation' && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />}
+            />
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
-              <label className={s.termsChoice}><input {...accessibility('preevaluationTerms')} type="checkbox" required checked={data.preevaluationTerms} onChange={event => { setData(current => ({...current, preevaluationTerms:event.target.checked})); setErrors(current => { const next={...current}; delete next.preevaluationTerms; return next; }); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
+              <label className={s.termsChoice} data-field-error={errors.preevaluationTerms ? true : undefined}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
               {errors.preevaluationTerms && <p className={s.fieldError} id="preevaluationTerms-error">{c.required}</p>}
             </section>}
             <div className={s.afterConfirmation}><h3>{c.laterTitle}</h3>{data.service==='evaluation' && !production?<p><Mail size={19}/>{ic.before}</p>:<><p><Mail size={19} aria-hidden="true" />{c.laterEmail}</p><p><Upload size={19} aria-hidden="true" />{c.laterFiles}</p></>}</div>
           </>}
         </fieldset>
         <div className={s.actions}>
-          {step > 0 && <button type="button" className={s.back} disabled={submitting} onClick={() => navigate(step - 1)}><ArrowLeft size={17} aria-hidden="true" />{c.back}</button>}
-          <button className={s.primary} type="submit" disabled={!ready || submitting || (step === 2 && data.service !== 'evaluation' && data.service !== 'pre-evaluation')} aria-describedby={step === 2 ? 'submission-note' : undefined}>{step === 2 ? (submitting?ic.sending:data.service==='evaluation'?ic.submit:c.submit) : step === 1 ? c.review : c.next}<ArrowRight size={18} aria-hidden="true" /></button>
+          <GlassButtonGroup aria-label={c.progress} className={s.stepGroup} loop={false}>
+            {step > 0 && (
+              <GlassButtonGroup size="lg" className={s.stepBack}>
+                <GlassButtonGroupItem reveal={c.back} disabled={submitting} onClick={() => navigate(step - 1)}>
+                  <ArrowLeft aria-hidden="true" />
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
+            )}
+            {step < 2 && <GlassButtonGroup size="lg" className={s.stepForward}>
+              <GlassButtonGroupItem type="submit" reveal={step === 1 ? c.review : c.next} disabled={!ready || submitting}>
+                <ArrowRight aria-hidden="true" />
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>}
+          </GlassButtonGroup>
+          {step === 2 && <ApplicationSubmitButton
+            phase={submitPhase} label={data.service === 'evaluation' ? ic.submit : c.submit}
+            pendingLabel={ic.sending} successLabel={ic.submitted} aria-describedby="submission-note"
+            disabled={!ready || (data.service !== 'evaluation' && data.service !== 'pre-evaluation')}
+          />}
         </div>
         {step === 2 && <p className={s.submissionNote} id="submission-note">{data.service==='evaluation'?ic.note:data.service==='pre-evaluation'?c.uploadLater:c.notConnected}</p>}{submitError&&<p className={s.errorBox} role="alert">{submitError}</p>}
-        <div className={s.draftBar}><span><Save size={14} aria-hidden="true" />{saved ? c.saved : c.notSaved}</span><button ref={clearButton} type="button" disabled={!ready || submitting} aria-expanded={clearing} aria-controls="clear-draft-panel" onClick={() => setClearing(true)}><RotateCcw size={16} aria-hidden="true" />{c.clear}</button></div>
+        <div className={s.draftBar}>
+          <span><Save size={14} aria-hidden="true" />{saved ? c.saved : c.notSaved}</span>
+          <GlassButtonGroup size="lg" className={s.startOver} aria-label={c.clear}>
+            <GlassButtonGroupItem
+              reveal={c.clear}
+              disabled={!ready || submitting}
+              aria-expanded={clearing}
+              aria-controls={clearing ? 'clear-draft-panel' : undefined}
+              onClick={event => {
+                clearButton.current = event.currentTarget;
+                setClearing(true);
+              }}
+            >
+              <RotateCcw aria-hidden="true" />
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        </div>
         {clearing && <div id="clear-draft-panel" className={s.clearPanel} role="group" aria-label={c.clearQuestion}><p>{c.clearQuestion}</p><button ref={clearConfirm} type="button" className={s.secondary} onClick={reset}>{c.clearConfirm}</button><button type="button" className={s.textButton} onClick={() => { setClearing(false); clearButton.current?.focus(); }}>{c.cancel}</button></div>}
       </form>
       <aside className={s.aside}>
-        <section className={s.summary}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
-          <dl>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : c.notSelected)}{reviewRow(c.officeLabel, data.office ? officeNames[data.office] : c.notSelected)}{reviewRow(c.contactLabel, data.contactName.trim() || c.notEntered)}</dl>
-          {data.service === 'evaluation' && step > 0 && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} compact />}
-          {data.service === 'pre-evaluation' && <PreevaluationFees locale={locale} />}
+        {compact && step < 2 && <div className={s.summaryDock}>
+          <GlassPopover>
+            <GlassPopoverTrigger type="button" className={s.summaryTrigger}><ClipboardCheck aria-hidden="true" />{c.viewSummary}</GlassPopoverTrigger>
+            <GlassPopoverContent over="edge" side="top" align="end" className={s.summaryPopover}>
+              <div className={s.summaryHeading}>
+                <GlassPopoverTitle>{c.summary}</GlassPopoverTitle>
+                <GlassPopoverCloseIcon label={c.closeSummary} />
+              </div>
+              <div className={s.summaryBody}>{summaryDetails}</div>
+            </GlassPopoverContent>
+          </GlassPopover>
+        </div>}
+        {!compact && <GlassCard className={s.summary} tint={0.78}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
+          {summaryDetails}
           <p className={s.summaryNote}>{c.summaryNote}</p>
           <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} className={index <= step ? s.miniActive : ''}><span>{index < step ? <Check size={13} aria-hidden="true" /> : index + 1}</span>{label}</li>)}</ol>
+        </GlassCard>}
+        <section className={s.help}>
+          <h3>{c.helpTitle}</h3>
+          <p>{c.helpBody}</p>
+          <GlassButton asChild size="sm" className={s.glassAction} icon={<Phone aria-hidden="true" />} iconPosition="start" pull={false}>
+            <a href={phoneHref(irvinePhone)} aria-label={`${c.la} · ${irvinePhone}`}>{irvinePhone}</a>
+          </GlassButton>
         </section>
-        <section className={s.help}><MessageCircle size={22} strokeWidth={1.6} aria-hidden="true" /><h3>{c.helpTitle}</h3><p>{c.helpBody}</p><a href={getPathname({ locale, href: '/contact' })} target="_blank" rel="noreferrer">{c.contactUs}<ChevronRight size={16} aria-hidden="true" /></a></section>
       </aside>
     </div>
   </div>;

@@ -1,9 +1,11 @@
 'use client';
 
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { Check, CircleCheck, FileText, Info, UploadCloud } from 'lucide-react';
+import { Check, CircleCheck, FileText, Info, RefreshCw, UploadCloud } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatFileSize } from '@/lib/dropbox/shared';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import '../crm/glass-utilities.css';
 import styles from './documents.module.css';
 
 export function UploadedFilesPanel({ children, onRefresh, disabled }: {
@@ -13,7 +15,11 @@ export function UploadedFilesPanel({ children, onRefresh, disabled }: {
   const titleId = useId();
   return <section aria-labelledby={titleId} className={styles.panel}>
     <div className={styles.headingRow}><h2 id={titleId}>{t('files')}</h2>
-      <button type="button" onClick={onRefresh} disabled={disabled}>{t('refresh')}</button></div>
+      <button type="button" className={styles.refreshFiles} onClick={onRefresh} disabled={disabled}
+        aria-label={t('refresh')} title={t('refresh')}>
+        <RefreshCw size={18} aria-hidden="true" />
+      </button>
+    </div>
     {children}
   </section>;
 }
@@ -43,13 +49,14 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
   const [dragging, setDragging] = useState(false);
   return <>
     <div id={rulesId} className={styles.rules}>{rules}</div>
-    <div className={`${styles.dropzone} ${dragging && !disabled ? styles.dragging : ''}`}
+    <div data-status-glass="" className={`${styles.dropzone} ${dragging && !disabled ? styles.dragging : ''}`}
       onDragOver={event => { event.preventDefault(); setDragging(!disabled); }}
       onDragLeave={() => setDragging(false)}
       onDrop={event => { event.preventDefault(); setDragging(false); if (!disabled) onSelect(event.dataTransfer.files); }}>
-      <UploadCloud className={styles.uploadIcon} size={32} aria-hidden="true"/>
       <p>{t('drop')}</p>
-      <button type="button" className={styles.chooseButton} disabled={disabled} onClick={() => input.current?.click()}>{t('choose')}</button>
+      <GlassButton type="button" size="md" icon={<UploadCloud />} iconPosition="start"
+        className={styles.chooseButton} aria-describedby={rulesId} disabled={disabled}
+        onClick={() => input.current?.click()}>{t('choose')}</GlassButton>
       <input hidden ref={input} type="file" multiple accept={accept} disabled={disabled}
         aria-describedby={rulesId} aria-label={t('choose')} onChange={event => {
           if (event.target.files?.length) onSelect(event.target.files);
@@ -60,23 +67,17 @@ export function FileDropzone({ accept, disabled, onSelect, rules }: {
 }
 
 type UploadPanelProps = {
+  id?: string;
   accept: string; disabled: boolean; rules: ReactNode; onSelect: (files: FileList) => void;
   children: ReactNode; canSubmit: boolean; uploading: boolean; onUpload: () => void; completed: number;
 };
 
-export function UploadPanel({ accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
+export function UploadPanel({ id, accept, disabled, rules, onSelect, children, canSubmit, uploading, onUpload, completed }: UploadPanelProps) {
   const t = useTranslations('documents');
   const titleId = useId();
-  return <section className={styles.panel} aria-labelledby={titleId}>
+  return <section id={id} tabIndex={id ? -1 : undefined} className={styles.panel} aria-labelledby={titleId}>
     <h2 id={titleId}>{t('uploadTitle')}</h2>
     <FileDropzone {...{accept, disabled, rules, onSelect}} />
-    <aside className={styles.uploadHelp}>
-      <Info size={17} aria-hidden="true"/>
-      <div><p>{t('retryHelp')}</p><div className={styles.contacts}>
-        <span><b>{t('westOffices')}</b><a href="mailto:ca2@aet21.com">ca2@aet21.com</a></span>
-        <span><b>{t('otherOffices')}</b><a href="mailto:info@americantranslationservice.com">info@americantranslationservice.com</a></span>
-      </div></div>
-    </aside>
     {completed > 0 && <div className={styles.successBanner} role="status"><CircleCheck size={26} aria-hidden="true"/>
       <div><strong>{t('complete')}</strong><p>{t('completeDetail', {count:completed})}</p></div></div>}
     {children}
@@ -84,6 +85,13 @@ export function UploadPanel({ accept, disabled, rules, onSelect, children, canSu
       {completed > 0 && <Check size={19} aria-hidden="true"/>}{uploading ? t('uploading') : completed ? t('complete') : t('upload')}
     </button>
     {!completed && <p className={styles.note}>{t('keepOpen')}</p>}
+    <aside className={styles.uploadHelp}>
+      <Info size={17} aria-hidden="true"/>
+      <div><p>{t('retryHelp')}</p><div className={styles.contacts}>
+        <span><b>{t('westOffices')}</b><a href="mailto:ca2@aet21.com">ca2@aet21.com</a></span>
+        <span><b>{t('otherOffices')}</b><a href="mailto:info@americantranslationservice.com">info@americantranslationservice.com</a></span>
+      </div></div>
+    </aside>
   </section>;
 }
 

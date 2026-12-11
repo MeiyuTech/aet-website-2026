@@ -9,6 +9,7 @@ import AnalysisHistory from './analysis-history';
 import {formalServiceNames, serviceBadgeLabel} from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
 import {CaseIdentity} from './case-detail-header';
+import { CaseDetailTabs } from './case-navigation';
 import s from './crm.module.css';
 
 export default function CaseDrawer({ target,initial,initialTab='overview',cloudPreview,onClose,onSaved }: {target:CaseReference|null;initial?:WorkspaceRow;initialTab?:string;cloudPreview:boolean;onClose:()=>void;onSaved:()=>void}) {
@@ -35,7 +36,7 @@ export default function CaseDrawer({ target,initial,initialTab='overview',cloudP
     {!record?<div className={s.empty}><p>{error?'Application unavailable.':'Loading application…'}</p>{error&&<button className={s.secondaryButton} onClick={()=>run(async()=>{})}>Try again</button>}</div>:<>
       <CaseIdentity id={record.id} name={name} office={office} statusHref={resultPath(record.locale || 'en',record.id)} />
       <div className={s.detailBadges}><Badge tone="blue">{service}</Badge><Badge tone={record.status==='completed'?'green':'neutral'}>{label(record.status)}</Badge><Badge>{label(record.payment_status)}</Badge></div>
-      <div className={s.detailTabs} role="group" aria-label="Application detail sections">{['overview','education','service','documents','payment','activity','message'].map(value=><button key={value} aria-pressed={tab===value} className={tab===value?s.detailTabActive:''} onClick={()=>setTab(value)}>{value==='message'?'Client message':value[0].toUpperCase()+value.slice(1)}</button>)}</div>
+      <CaseDetailTabs tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity', 'message']} tab={tab} onTab={setTab} />
       {notice&&<p role="status" className={s.helperText}>{notice}</p>}
       <fieldset className={s.liveFieldset} disabled={busy}>
       {tab==='overview'&&<div className={s.detailContent}>

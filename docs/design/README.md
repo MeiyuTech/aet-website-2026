@@ -74,8 +74,10 @@ colors distinct: green saved/success, amber attention, red errors/destructive ac
 The general application's green forward/black Back buttons are an explicit
 [form-specific rule](business-ui.md#general-application), not a global button change.
 
-Use a subtle background tint, padding and surrounding space for notices and
-summaries. Avoid decorative colored bars along their left edge.
+Group notes and instructions with heading weight, alignment and spacing. Give
+notices and summaries a subtle background tint and padding. Keep cards and notices
+free of decorative vertical accent borders. When action is required, name the
+status and give the next step a clear label.
 
 ## Typography and spacing
 

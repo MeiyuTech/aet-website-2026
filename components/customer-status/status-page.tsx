@@ -3,11 +3,17 @@ import dynamic from 'next/dynamic';
 import preeval from '../preeval/preeval.module.css';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Search, CircleCheck, Clock3 } from 'lucide-react';
+import { Search, Clock3 } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { paymentWindow } from '@/lib/customer-status/payment-window';
 import { statusCopy } from '@/lib/customer-status/copy';
 import { statusLookup, type CustomerStatus } from '@/lib/customer-status/model';
+import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { StatusGuide } from './status-guide';
+import { StatusSection } from './status-section';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { FormalWorkflow } from './formal-workflow';
+import '../crm/glass-utilities.css';
 import s from './status.module.css';
 import { intakeCopy } from '@/lib/application/intake-copy';
 import { StatusSections } from './sections';
@@ -32,7 +38,7 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
  const t = statusCopy[locale]; const [id,setId] = useState(initialId); const [record,setRecord] = useState<CustomerStatus|null>(null);
  const [preEvaluationId,setPreEvaluationId] = useState('');
  const [uploading,setUploading] = useState(false);
- const [busy,setBusy] = useState(false); const [error,setError] = useState(''); const [now,setNow] = useState(0);
+ const [busy,setBusy] = useState(Boolean(initialId)); const [error,setError] = useState(''); const [now,setNow] = useState(0);
  const active = useRef<AbortController|null>(null); const prefix = locale === 'en' ? '' : '/' + locale;
  async function check(value: string, updateUrl = false) {
   active.current?.abort(); setUploading(false); setPreEvaluationId(''); setRecord(null); setError('');
@@ -51,6 +57,17 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
  }
  useEffect(()=>{setId(initialId); if(initialId) void check(initialId); return ()=>active.current?.abort();},[initialId,locale,preview]);
  useEffect(()=>{if(!record?.deadline || record.payment !== 'pending')return;const end=Date.parse(record.deadline);if(end<=Date.now())return;const timer=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(timer);},1000);return ()=>clearInterval(timer);},[record?.deadline,record?.payment]);
+ const uploadId = record?.documents?.state === 'ready' && record.documents.canUpload ? record.id : undefined;
+ const lastUploadAnchor = useRef('');
+ useEffect(() => {
+  if (!uploadId || location.hash !== '#status-upload' || lastUploadAnchor.current === uploadId) return;
+  const panel = document.getElementById('status-upload');
+  if (!panel) return;
+  lastUploadAnchor.current = uploadId;
+  const chooseFile = panel.querySelector<HTMLButtonElement>('button:not(:disabled)');
+  (chooseFile ?? panel).focus({preventScroll: true});
+  panel.scrollIntoView({block: 'start', behavior: 'instant'});
+ }, [uploadId]);
  const date=(value:string)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?new Intl.DateTimeFormat(locale==='zh'?'zh-CN':locale,{dateStyle:'medium',timeStyle:'short'}).format(d):t.unknown;};
  const remaining=record?.deadline?Math.max(0,Math.floor((new Date(record.deadline).getTime()-now)/1000)):0;
  const windowState=record?paymentWindow(record,now):'none';
@@ -68,32 +85,48 @@ export function StatusPage({locale, initialId, preview=false, showFooterActions}
   setNow(Date.now());
  }
  function submit(e:FormEvent){e.preventDefault();void check(id,true);}
- if (preEvaluationId) return <div className={preeval.page}>
+ if (preEvaluationId) return <div className={`${preeval.page} ${preeval.statusResult}`}>
   <main id="main-content" className={`${preeval.main} ${preeval.publicMain} ${preeval.narrow}`}>
    <PreEvaluationResult key={preEvaluationId} locale={locale} id={preEvaluationId} showFooterActions={showFooterActions}/>
   </main>
  </div>;
- return <main className={s.main} id="main-content">
-  <header className={s.intro}><p className={s.eyebrow}>{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
+ return <main className={[s.main, record ? s.resultPage : s.lookupPage].join(' ')} id="main-content">
+  {!record && <header className={s.intro}><h1>{t.title}</h1><p>{t.intro}</p></header>}
   <div className={record ? s.layout : s.lookupOnly}>
-   {record && <aside className={s.aside}><h2>{t.next}</h2><ol>{t.steps.map((step,i)=><li key={step}><span>{i+1}</span><div><h3>{step}</h3><p>{t.descriptions[i]}</p></div></li>)}</ol>
-    {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
-    <p className={s.help}>{t.help}</p>
-   </aside>}
    <div className={s.content}>
-    {!record&&<form className={s.card} onSubmit={submit} aria-busy={busy}><label htmlFor="applicationId">{t.id}</label><div className={s.lookup}><input id="applicationId" name="applicationId" value={id} onChange={e=>{active.current?.abort();setBusy(false);setId(e.target.value);setRecord(null);setError('');}} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" maxLength={64} aria-invalid={!!error} aria-describedby={error?'status-error':undefined}/><button disabled={busy}><Search size={18}/>{busy?t.loading:t.check}</button></div>{error&&<p id="status-error" role="alert" className={s.error}>{error}</p>}{busy&&<p role="status">{t.loading}</p>}</form>}
+    {!record && !(busy && initialId && id === initialId) && (
+     <form className={s.lookupForm} onSubmit={submit} data-status-glass="">
+      <label htmlFor="applicationId">{t.id}</label>
+      <div className={s.lookupControls}>
+       <GlassInput id="applicationId" name="applicationId" size="lg" value={id}
+        className={s.idField} clearable={false} optics={{shadow:0.55,shadowSoftness:0.65,shadowOffset:0.3}}
+        onValueChange={value => { active.current?.abort(); setBusy(false); setId(value); setError(''); }}
+        autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64}
+        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-invalid={!!error}
+        aria-describedby={error ? 'status-error' : undefined} />
+       <GlassButton type="submit" size="lg" material="tinted" className={s.primaryGlass}
+        disabled={busy} icon={<Search />} iconPosition="start">{busy ? t.loading : t.check}</GlassButton>
+      </div>
+      {error && <p id="status-error" role="alert" className={s.lookupError}>{error}</p>}
+     </form>
+    )}
+    {!record && busy && <div className={s.lookupSkeleton} role="status" aria-label={t.loading}><i /><i /><i /></div>}
     {record&&<>
-     <section className={s.card} aria-live="polite">{record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><CircleCheck size={25}/><h2>{t.heading}</h2><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
-      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div><div><dt>{t.paid}</dt><dd>{record.paid?date(record.paid):t.notPaid}</dd></div><div><dt>{t.service}</dt><dd>{record.services}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
+     <StatusSection aria-labelledby="status-summary-heading" aria-live="polite">
+      {record.source==='preview'&&!record.workflow?.production&&<p className={s.sectionNotice}>{intakeCopy[locale].test}</p>}<div className={s.sectionHeading}><h1 id="status-summary-heading">{t.heading}</h1><span className={s.badge} data-status={record.status}>{label(t.status,record.status)}</span></div>
+      {windowState!=='none'&&<div className={s.warning}><strong><Clock3 size={18}/>{windowState==='expired'?t.payments.expired:t.paymentRequired}</strong><p>{windowState==='pending'?t.remaining:t.expired}</p>{windowState==='pending'&&<div role="timer" aria-live="off" className={s.timer} aria-label={t.remaining}>{timer}</div>}</div>}
+      <FormalWorkflow record={record} locale={locale} part="message" />
+      <dl className={s.facts}><div><dt>{t.payment}</dt><dd className={record.payment==='paid'?s.paid:s.pending}>{label(t.payments,record.payment)}</dd></div><div><dt>{t.submitted}</dt><dd>{date(record.submitted)}</dd></div><div><dt>{t.office}</dt><dd>{record.office||t.unknown}</dd></div>{(record.paid || record.payment === 'paid') && <div><dt>{t.paid}</dt><dd>{record.paid ? date(record.paid) : t.unknown}</dd></div>}<div><dt>{t.service}</dt><dd>{record.services}</dd></div>{record.amount!==null&&record.payment!=='paid'&&<div><dt>{t.amount}</dt><dd>{new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(record.amount/100)}</dd></div>}</dl>
       {record.completion&&<div className={s.estimate}><strong>{t.due}: {record.completion.dueDate}</strong><p>{t.estimate}</p></div>}
-     </section>
+     </StatusSection>
      <StatusSections key={record.source+record.id} record={record} locale={locale} onBusyChange={setUploading} onRefreshPayment={refreshPayment}/>
-     {showFooterActions && <div className={s.statusActions}>
-      <button type="button" disabled={uploading||busy} onClick={()=>void check(record.id)}>{documents('refresh')}</button>
-      <button type="button" disabled={uploading} onClick={()=>location.assign(prefix+'/status')}>{documents('otherApplication')}</button>
+     {showFooterActions && <div className={s.statusActions} data-status-glass="">
+      <GlassButton type="button" size="sm" disabled={uploading||busy} onClick={()=>void check(record.id)}>{documents('refresh')}</GlassButton>
+      <GlassButton type="button" size="sm" disabled={uploading} onClick={()=>location.assign(prefix+'/status')}>{documents('otherApplication')}</GlassButton>
      </div>}
     </>}
    </div>
+   {record && <StatusGuide locale={locale} />}
   </div>
  </main>;
 }

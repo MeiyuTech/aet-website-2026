@@ -39,22 +39,30 @@ The retired four-step formal pilot redirects here. See
 3. **Review:** saved selections, qualification associations, fee estimate and full
    delivery details, followed by the enabled submission action.
 
+Keep all three steps on the page background. In Review, group contact, service,
+delivery and fees with headings and spacing. Align education and follow-up
+notes with the other details and keep a single rule above the fee subtotal. Align section headings, fields
+and service choices to one edge. In Step 1, place the two service choices side
+by side when space allows and stack them on phones. Pair each title with a
+service icon. Link the question mark beside the legend to the localized
+service introduction on the official homepage. Reserve glass surfaces for controls and the summary.
+
 | Control | Rule |
 | --- | --- |
-| Offices | Native dropdown, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
+| Offices | GlassSelect, disabled until a service is chosen. Both evaluation services offer Miami, Los Angeles and San Francisco. Only Credential Evaluation also offers Boston. Exclude Beijing. Clear an ineligible office on service change/draft restore while retaining other answers. |
 | Name | Required Mr./Ms./Mx. dropdown before required first/last names; optional middle name and date of birth. Chinese labels are Chinese-only, with the optional marker beside middle name. Align desktop name inputs. |
 | Education | All education fields required. School and country share a desktop row; degree name spans the next full row. Stack on phones. Include identity/education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
-| Progress/actions | Three-step indicator; no duplicate counter in the first-step action bar. Forward action right-aligned and green; Back black with white text throughout this form. |
+| Progress/actions | Three fixed step labels with a single navy glass marker. Move it with the active step over 220 ms and switch instantly under reduced motion. Forward action right-aligned and green; Back black with white text throughout this form. |
 | Start over | Error-red text, reset icon, no underline; confirm clearing and offer Cancel before removing answers. |
 
 ### Evaluation services and delivery
 
-- Place service cards **directly below education**. Document-by-Document and
+- Place two service rows **directly below education**. Group the selected service’s turnaround, qualifications and subtotal below both rows. Document-by-Document and
   Course-by-Course are mutually exclusive radio choices. Hide expert/position
   services and the help-choosing option in this intake.
-- Each card has a separate, always-available sample PDF link: pale blue, navy
-  “View Evaluation Sample”, a document icon and localized accessible
+- Each row has a separate, always-available sample PDF link styled as a Liquid Glass action
+  with a leading document icon, no underline and a localized accessible
   name. Open separately without changing the radio. Beside the service heading,
   use a question-mark link to localized `/evaluation#service` in a new tab.
 - Use shared 2026 tiers. Mark 24-hour and same-day choices with an asterisk and
@@ -75,7 +83,7 @@ The retired four-step formal pilot redirects here. See
   Review shows report format, complete address, shipping and copy count.
 - Under formal evaluation Additional requirements, retain the legacy notes
   example, request guidance and full acceptance notice in restrained amber.
-  Sample PDFs stay beside service cards; other services do not inherit this guidance.
+  Sample PDFs stay beside service options; other services do not inherit this guidance.
 
 ### Drafts and submission feedback
 
@@ -83,6 +91,8 @@ Keep a service/office summary and tab-scoped draft for up to 24 hours. Restore
 older answers while requesting missing pronouns/current processing tier. Remove
 retired options; conflicting document/course choices require reselection without
 discarding contact or education answers.
+
+The final submit action starts as dark glass with a separate paper-plane droplet. Merge the droplet and spin while saving. On confirmation, tint the button green, draw a check and reveal the receipt with a centered Liquid Glass Sweep from the submit button. Reduced motion and unsupported browsers go directly to the result.
 
 Disable controls while saving; preserve the submission request ID across retries
 and reloads. Display a saved ID/link only after persistence succeeds. Email failure
@@ -113,8 +123,10 @@ duplicate changing provider configuration in design rules.
 Use one Status layout/data contract for live and isolated test applications.
 `source=preview` selects data only: show a small test label, not a separate receipt
 or simplified test page. Show available saved service, education, qualification
-associations, quote, delivery and mail details in shared cards; missing historical
+associations, quote, delivery and mail details in shared sections; missing historical
 fields remain explicitly unavailable.
+
+Keep the lookup and result sections on the pale-blue page surface. Lead with the current status and show a released report near the summary. Use the flat Step 3 review template for saved application details. Only the draft supplies Edit actions. Read submitted fees from the saved quote and any confirmed office adjustment. Put the next-step guide beside the content on wide screens and in a bottom-right popover on narrow screens.
 
 Organize Status into application status, supporting documents, payment and report
 delivery. Gate controls by connected capabilities: never give isolated IDs a
@@ -127,8 +139,8 @@ Status and the pre-evaluation result page. Each flow displays its own accepted
 formats and limits. Ready pre-evaluation files link to the authorized download.
 
 For formal applications with saved service details, show each selected service
-with its turnaround and associated qualifications. Use the summary banner only
-for records that lack those details.
+with its turnaround and associated qualifications. For records that lack those details,
+show the saved service name as plain text aligned with the fields below.
 
 On local and Preview result pages, show Refresh and Check another application
 at the bottom. Pre-evaluation also offers Cancel there when the order is eligible.
