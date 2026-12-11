@@ -19,6 +19,8 @@ applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
 Historical details are read-only. New submissions use the six-table schema.
+The compact detail header, sliding section tabs and borderless client fields
+were checked on desktop and phone layouts with local sample data.
 The local Applications and Pre-Evaluation lists load 20 cases per scroll batch.
 Desktop rows and phone cards render around the visible range. The hosted history
 query and index rollout is tracked in the migration checklist.

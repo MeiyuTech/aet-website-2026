@@ -260,11 +260,15 @@ mail remain English. Staff sign-in is separate.
   behavior shared across Live/Test. No embedded customer “Application saved” receipt.
   Matching visuals do not enable writes; gate v2 operations on the connected workflow
   capability and enforce employee/office authorization on every staff request.
-- Keep drawer section tabs sticky with a navy sliding selection. Fade each edge
-  with hidden tabs and show a scroll arrow there. Scrolling the rail preserves
-  the selected section. The All, Paid and Completed filters share the bottom
-  toolbar’s frosted surface in both search states, with a navy active pill.
-- The blue service badge shows saved selections in this order: Document by
+- The compact drawer header places the copy control beside the ID. Show service
+  and labeled states below the name. Keep the section rail sticky with a navy
+  sliding glass selection on a cool-gray track. Fade each edge with hidden tabs
+  and show a scroll arrow there. Scrolling the rail preserves the selected section.
+  The All, Paid and Completed filters share the bottom toolbar’s frosted surface
+  in both search states, with a navy pill marking the active filter.
+  Display Client Information as a borderless field grid
+  with two desktop columns and one on phones.
+- The blue service label shows saved selections in this order: Document by
   Document, Course by Course, Expert Opinion Letter, Position Evaluation,
   Translation, Customized Evaluation, Pre-Evaluation. Join selections with
   commas and show FCE when no recognized service is present.
