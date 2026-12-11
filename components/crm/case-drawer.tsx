@@ -10,6 +10,7 @@ import {formalServiceNames, serviceBadgeLabel} from '@/lib/crm/service-badge';
 import { resultPath } from '@/lib/preeval/domain';
 import {CaseIdentity} from './case-detail-header';
 import { CaseDetailTabs } from './case-navigation';
+import CaseDrawerSkeleton from './case-drawer-skeleton';
 import s from './crm.module.css';
 
 export default function CaseDrawer({ target,initial,initialTab='overview',cloudPreview,onClose,onSaved }: {target:CaseReference|null;initial?:WorkspaceRow;initialTab?:string;cloudPreview:boolean;onClose:()=>void;onSaved:()=>void}) {
@@ -33,7 +34,9 @@ export default function CaseDrawer({ target,initial,initialTab='overview',cloudP
   const download=(file:WorkspaceFile)=><>{cloudPreview&&formal?<span className={s.helperText}>Transfer paused</span>:<a className={s.smallButton} href={fileUrl(target!,file)}>Download</a>}</>;
   return <WorkspaceDialog open={!!target} onClose={onClose} title={name+' application details'} drawer>
     {error&&<p role="alert" className={s.formError}>{error}</p>}
-    {!record?<div className={s.empty}><p>{error?'Application unavailable.':'Loading application…'}</p>{error&&<button className={s.secondaryButton} onClick={()=>run(async()=>{})}>Try again</button>}</div>:<>
+    {!record && !error && <CaseDrawerSkeleton />}
+    {!record && error && <div className={s.empty}><p>Application unavailable.</p><button className={s.secondaryButton} onClick={()=>run(async()=>{})}>Try again</button></div>}
+    {record && <>
       <CaseIdentity id={record.id} name={name} office={office} statusHref={resultPath(record.locale || 'en',record.id)} />
       <div className={s.detailBadges}><Badge tone="blue">{service}</Badge><Badge tone={record.status==='completed'?'green':'neutral'}>{label(record.status)}</Badge><Badge>{label(record.payment_status)}</Badge></div>
       <CaseDetailTabs tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity', 'message']} tab={tab} onTab={setTab} />

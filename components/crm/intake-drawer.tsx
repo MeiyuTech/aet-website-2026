@@ -8,6 +8,7 @@ import {WorkspaceDialog,Badge,request,errorMessage} from './ui';
 import {CaseDetailHeader} from './case-detail-header';
 import {EducationHistory,SelectedServices} from './record-details';
 import {CaseDocuments} from './documents';
+import CaseDrawerSkeleton from './case-drawer-skeleton';
 import s from './crm.module.css';
 import {FormalOperations,type FormalRecord} from './formal-operations';
 
@@ -19,7 +20,9 @@ export default function IntakeDrawer({id,initial,initialTab='overview',onClose,o
  const details=record?intakeDetails(record,initial):null;
  return <WorkspaceDialog open onClose={onClose} title={(details?.name||'Test')+' application details'} drawer>
   {error&&<p role="alert" className={s.formError}>{error}</p>}
-  {!record||!details?<div className={s.empty}><p>{error?'Application unavailable.':'Loading application…'}</p></div>:<>
+  {!record && !error && <CaseDrawerSkeleton />}
+  {!record && error && <div className={s.empty}><p>Application unavailable.</p></div>}
+  {record && details && <>
    <CaseDetailHeader statusHref={record.statusPath} id={record.id} name={details.name} office={details.office} service={details.service} status={record.status} paymentStatus={workflow?.payment_status||initial?.payment_status||'Not recorded'} caption="Test record. Stored separately from live applications." tabs={['overview','education','service','documents','payment','activity']} tab={tab} onTab={setTab}/>
    {tab==='overview'&&<div className={s.detailContent}>
     <section><h3>Client Information</h3><dl className={s.detailGrid}>

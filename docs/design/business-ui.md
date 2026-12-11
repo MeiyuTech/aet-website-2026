@@ -246,7 +246,10 @@ mail remain English. Staff sign-in is separate.
   turnaround and the handling office's 1 pm cutoff. Omit timing for missing payment
   dates, unknown turnaround, completed or cancelled cases, and other order types.
   Show the same timing in mobile cards and preserve the existing case notes.
-- Keep drawer width, identity header, service/status badges, six tabs and open/close
+- Detail drawers occupy half the desktop viewport (535px minimum) and the full
+  mobile viewport. While details load, show a skeleton for the identity, badges,
+  tabs and fields. Keep the close control available.
+- Keep the identity header, service/status badges, tabs and open/close
   behavior shared across Live/Test. No embedded customer “Application saved” receipt.
   Matching visuals do not enable writes; gate v2 operations on the connected workflow
   capability and enforce employee/office authorization on every staff request.

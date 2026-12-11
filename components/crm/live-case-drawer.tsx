@@ -7,6 +7,7 @@ import { CaseDetailHeader } from './case-detail-header';
 import { CaseDocuments } from './documents';
 import { EducationHistory, SelectedServices } from './record-details';
 import { WorkspaceDialog, errorMessage, request } from './ui';
+import CaseDrawerSkeleton from './case-drawer-skeleton';
 import s from './crm.module.css';
 
 type LegacyDetail = {
@@ -66,6 +67,6 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
         {tab === 'documents' && detail && <CaseDocuments kind={target.kind} id={target.id}/>}
         {tab === 'activity' && detail && <section><h3>Activity</h3>{detail.audit.map((a,i)=><p key={i}>{label(a.action)} · {a.actor} · {date(a.created_at)}</p>)}{!detail.audit.length && <p>No changes recorded here yet.</p>}</section>}
       </div>
-    </> : !error && <p>Loading application…</p>}
+    </> : !error && <CaseDrawerSkeleton />}
   </WorkspaceDialog>;
 }
