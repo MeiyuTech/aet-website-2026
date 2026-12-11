@@ -734,7 +734,7 @@
 .headerMenus .toolsTrigger { width: 48px; padding-inline: 0; }
 .officeSummary { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
 .sortSummary { padding-left: 10px; border-left: 1px solid var(--crm-border); }
-.optionsMenu, .toolsMenu { max-width: calc(100vw - 24px); }
+.optionsMenu, .toolsMenu { max-width: calc(100vw - 24px); border: 0; }
 .optionsMenu { width: 224px; }
 .toolsMenu { width: 196px; }
 .optionsMenu [data-glass-list] { max-height: min(62dvh, 560px); overflow-y: auto; overscroll-behavior: contain; }
