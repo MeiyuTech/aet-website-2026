@@ -412,6 +412,16 @@ fieldset > .sectionHint { margin-top: 0; }
   .feeLineHeading > span { margin-left: auto; }
   .quoteTotal { flex-wrap: wrap; gap: 8px 16px; }
   .reviewGrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .entryForm .reviewTemplate { gap: 22px; }
+  .entryForm .reviewHeading { margin-bottom: 10px; }
+  .entryForm .reviewGrid { row-gap: 8px; }
+  .entryForm .reviewGrid > div {
+    display: grid;
+    grid-template-columns: min(34%, 8rem) minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: baseline;
+  }
+  .entryForm .reviewGrid dt { margin: 0; overflow-wrap: anywhere; }
   .reviewEducation { padding: 14px; }
   .submissionNote { padding-block-end: 20px; }
 }

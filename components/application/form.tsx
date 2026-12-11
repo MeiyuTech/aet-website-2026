@@ -3,6 +3,7 @@
 import { Checkbox, Radio } from '@/components/liquid-glass/controls/Checkbox';
 import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
@@ -67,6 +68,7 @@ function Field({ id, label, requiredMark, className, optional, error, children }
 
 export function GeneralApplication({ locale, initialService, production = false }: { production?: boolean; locale: Locale; initialService: ServiceId | '' }) {
   const c = applicationCopy[locale];
+  const evaluationLabels = useTranslations('evaluationApplication');
   const ic = intakeCopy[locale];
   const pc = preevaluationCopy(locale);
   const router = useRouter();
@@ -453,7 +455,7 @@ export function GeneralApplication({ locale, initialService, production = false 
                 [c.sourceLanguage, data.sourceLanguage], [c.targetLanguage, data.targetLanguage],
               ] : [
                 [c.serviceLabel, data.service && services[data.service].title], [c.pronouns, pronounNames[data.pronouns]],
-                [c.personHeading, [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ')], [c.dateOfBirth, data.dateOfBirth],
+                [evaluationLabels('fullName'), [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ')], [c.dateOfBirth, data.dateOfBirth],
                 data.service === 'pre-evaluation' ? [pc.country, countryLabel(data.residenceCountry, locale)] : [c.purpose, purposes.find(item => item.value === data.purpose)?.label],
               ]}
               education={data.service === 'translation' ? [] : activeEducations} notes={data.notes}
