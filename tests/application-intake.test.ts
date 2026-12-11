@@ -4,16 +4,20 @@ import { selectEvaluationService } from '../lib/application/evaluation';
 import { intakeSchema,intakeQuote,intakeFingerprint,normalizeIntake,TEST_RECIPIENT,statusPath } from '../lib/application/intake';
 import { confirmationEmail } from '../lib/application/intake-template';
 const fixture=()=>{
- const data={...initialDraft('evaluation'),contactName:'Synthetic Applicant',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Test',lastName:'Applicant',purpose:'other',educations:[{school:'Test University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'}]};
+ const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic Applicant',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Test',lastName:'Applicant',purpose:'other',educations:[{school:'Test University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'}]};
  data.evaluationRequest=selectEvaluationService(data.evaluationRequest,'document',1);
  return {requestId:'11111111-1111-4111-8111-111111111111',locale:'en',data};
 };
 describe('credential intake contract',()=>{
  it('preserves the original formal fingerprint across shared-form upgrades',()=>{
-   const f=fixture();const {residenceCountry:_,preevaluationTerms:__,...legacyData}=normalizeIntake(f.data);
+   const f=fixture();const {residenceCountry:_,preevaluationTerms:__,evaluationTerms:___,...legacyData}=normalizeIntake(f.data);
    const before=JSON.stringify({...f,data:legacyData});
    expect(intakeFingerprint({...f,data:{...f.data,residenceCountry:'US',preevaluationTerms:true}})).toBe(before);
    expect(intakeFingerprint({...f,data:{...f.data,phone:'+44 20 7946 0001'}})).not.toBe(before);
+ });
+ it.each([false,undefined])('requires explicit formal terms acceptance (%s)',evaluationTerms=>{
+   const f=fixture();
+   expect(intakeSchema.safeParse({...f,data:{...f.data,preevaluationTerms:true,evaluationTerms}}).success).toBe(false);
  });
  it('accepts optional birthday, international phone and other purpose',()=>expect(intakeSchema.safeParse(fixture()).success).toBe(true));
  it('accepts Boston for credential evaluation',()=>{const f=fixture();f.data.office='boston';expect(intakeSchema.safeParse(f).success).toBe(true);});

@@ -37,7 +37,8 @@ The retired four-step formal pilot redirects here. See
 2. **Service details:** evaluee identity, education, evaluation services and
    report/delivery, followed by service-specific additional requirements.
 3. **Review:** saved selections, qualification associations, fee estimate and full
-   delivery details, followed by the enabled submission action.
+   delivery details. For both evaluation services, place the required Terms of Service
+   checkbox after the yellow notices and before the submit action.
 
 Keep all three steps on the page background. In Review, group contact, service,
 delivery and fees with headings and spacing. Align education and follow-up

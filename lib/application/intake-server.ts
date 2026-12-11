@@ -26,7 +26,7 @@ export async function saveIntake(raw:unknown) {
   legacy.delivery={...legacy.delivery,...data.evaluationDelivery,sameAddress:false};
   for(const id of ['document','course'] as const){const choice=data.evaluationRequest.services[id];legacy.services[id]={tier:choice.selected?choice.tier:'',additionalDegrees:choice.selected?Math.max(0,choice.educationIndexes.length-1):0};}
   legacy.services.translation=data.evaluationRequest.translation;
-  const stored={...legacy,intake:data,intakeVersion:2};
+  const stored={...legacy,terms:data.evaluationTerms,intake:data,intakeVersion:2};
   if(formalCore()){ const saved=await submitFormal(stored,quote,parsed.requestId,requestHash,parsed.locale);return {...saved,statusPath:statusPath(saved.id,parsed.locale)}; }
   return db().begin(async tx=>{
     const [created]=await tx`insert into ${table('evaluation.applications')}(request_id,request_hash,access_hash,locale,data,quote)

@@ -271,7 +271,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     const { checkoutFormalCore } = await import('../lib/application-core/formal-payments');
     const { sendIntakeEmail } = await import('../lib/application/intake-email');
     const { flushFormalEmails } = await import('../lib/evaluation-application/email');
-    const data = { ...initialDraft('evaluation'), contactName:'Test Applicant', email:'formal@example.invalid',
+    const data = { ...initialDraft('evaluation'),evaluationTerms:true, contactName:'Test Applicant', email:'formal@example.invalid',
       phone:'+1 305 555 0100', office:'miami', pronouns:'mx', firstName:'Test', lastName:'Applicant',
       purpose:'education', educations:[{school:'Test University',country:'GB',degree:'Bachelor',start:'2014-09',end:'2018-06'}] };
     data.evaluationRequest = selectEvaluationService(data.evaluationRequest,'document',1);

@@ -8,7 +8,7 @@ export const TEST_RECIPIENT = 'errplusone@gmail.com';
 export const intakeSchema = z.object({requestId:z.uuid(),locale:z.enum(['en','zh','es']),data:dataSchema.strict()}).strict().superRefine(({data},ctx)=>{
   if(data.service!=='evaluation') ctx.addIssue({code:'custom',path:['data','service'],message:'unsupported_service'});
   if(!['uscis','education','employment','other'].includes(data.purpose)) ctx.addIssue({code:'custom',path:['data','purpose'],message:'invalid_purpose'});
-  for(const [path,message] of Object.entries({...validateStep(data,0),...validateStep(data,1)})) ctx.addIssue({code:'custom',path:['data',...path.split('.')],message});
+  for(const [path,message] of Object.entries({...validateStep(data,0),...validateStep(data,1),...validateStep(data,2)})) ctx.addIssue({code:'custom',path:['data',...path.split('.')],message});
 });
 export function normalizeIntake(raw: ApplicationDraft): ApplicationDraft {
   const data=structuredClone(raw);
@@ -19,8 +19,8 @@ export function normalizeIntake(raw: ApplicationDraft): ApplicationDraft {
   return data;
 }
 export function intakeFingerprint(input: {requestId:string;locale:string;data:ApplicationDraft}): string {
-  // Pre-evaluation fields must not invalidate saved formal submission retries.
-  const {residenceCountry:_residence,preevaluationTerms:_terms,...data}=normalizeIntake(input.data);
+  // Keep the original fingerprint for retries across form schema changes.
+  const {residenceCountry:_residence,preevaluationTerms:_terms,evaluationTerms:_evaluationTerms,...data}=normalizeIntake(input.data);
   return JSON.stringify({...input,data});
 }
 export function intakeQuote(data:ApplicationDraft):Quote {

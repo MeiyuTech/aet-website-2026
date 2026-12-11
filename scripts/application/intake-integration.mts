@@ -11,7 +11,7 @@ import {TEST_RECIPIENT} from '../../lib/application/intake';
 // Reproducible database/HTTP checks. The injected transport never sends real email.
 assert.equal(configuration().cloudPreview,true);
 const sql=db(),origin=configuration().origin;
-const data={...initialDraft('evaluation'),contactName:'Synthetic Integration Test',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Integration',purpose:'other',educations:[
+const data={...initialDraft('evaluation'),evaluationTerms:true,contactName:'Synthetic Integration Test',email:TEST_RECIPIENT,phone:'+44 20 7946 0000',office:'miami',pronouns:'mx',firstName:'Synthetic',lastName:'Integration',purpose:'other',educations:[
  {school:'Synthetic University',country:'GB',degree:'Test Bachelor',start:'2014-09',end:'2018-06'},
  {school:'Synthetic University',country:'GB',degree:'Test Master',start:'2018-09',end:'2020-06'},
 ],notes:'Disposable isolated test fixture'};

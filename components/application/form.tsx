@@ -281,6 +281,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       </section>
     </div>;
   }
+  const termsField = data.service === 'evaluation' ? 'evaluationTerms' : 'preevaluationTerms';
   const applicationNotices = [
     ...(data.service === 'evaluation' ? [{
       value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice,
@@ -448,8 +449,6 @@ export function GeneralApplication({ locale, initialService, production = false 
             />
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
-              <label className={s.termsChoice} data-field-error={errors.preevaluationTerms ? true : undefined}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
-              {errors.preevaluationTerms && <p className={s.fieldError} id="preevaluationTerms-error">{c.required}</p>}
             </section>}
             <GlassNotices items={[...applicationNotices, {
               value: 'after-confirmation',
@@ -457,6 +456,14 @@ export function GeneralApplication({ locale, initialService, production = false 
               body: data.service === 'evaluation' && !production ? ic.before : [c.laterEmail, c.laterFiles].join(locale === 'zh' ? '' : ' '),
               closeLabel: c.closeNotice,
             }]} />
+            {(data.service === 'evaluation' || data.service === 'pre-evaluation') && <>
+              <label className={s.termsChoice} data-field-error={errors[termsField] ? true : undefined}>
+                <Checkbox {...accessibility(termsField)} required checked={data[termsField]}
+                  onChange={checked => setData(current => ({ ...current, [termsField]: checked }))} />
+                <span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span>
+              </label>
+              {errors[termsField] && <p className={s.fieldError} id={termsField + '-error'}>{c.required}</p>}
+            </>}
           </>}
         </fieldset>
         <div className={s.actions}>

@@ -23,7 +23,7 @@ describe('unified pre-evaluation intake', () => {
   });
   it('does not impose pre-evaluation residence or consent on formal intake', () => {
     expect(validateStep(initialDraft('evaluation'),1)).not.toHaveProperty('residenceCountry');
-    expect(validateStep(initialDraft('evaluation'),2)).toEqual({});
+    expect(validateStep({...initialDraft('evaluation'),preevaluationTerms:true},2)).toEqual({evaluationTerms:'required'});
   });
   it('restores an older draft but returns to missing residence information', () => {
     const {residenceCountry:_,preevaluationTerms:__,...old} = data();

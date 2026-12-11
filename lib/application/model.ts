@@ -20,7 +20,7 @@ const educationSchema = z.object({ school: text, country: text, degree: text, st
 export const dataSchema = z.object({
   contactName: text, email: text, phone: text, service: z.enum(['', ...serviceIds]), office: text,
   pronouns: text.default(''), dateOfBirth: text.default(''),
-  residenceCountry: text.default(''), preevaluationTerms: z.boolean().default(false),
+  residenceCountry: text.default(''), preevaluationTerms: z.boolean().default(false), evaluationTerms: z.boolean().default(false),
   firstName: text, middleName: text, lastName: text, purpose: text, evaluationType: text,
   evaluationRequest: evaluationRequestSchema.default(emptyEvaluationRequest),
   evaluationDelivery: deliverySchema.default(emptyDelivery),
@@ -35,7 +35,7 @@ export const emptyEducation = (): EducationDraft => ({ school: '', country: '', 
 export const initialDraft = (service: ServiceId | '' = ''): ApplicationDraft => ({
   contactName: '', email: '', phone: '', service, office: '',
   pronouns: '', dateOfBirth: '',
-  residenceCountry: '', preevaluationTerms: false,
+  residenceCountry: '', preevaluationTerms: false, evaluationTerms: false,
   firstName: '', middleName: '', lastName: '', purpose: '', evaluationType: '',
   evaluationRequest: emptyEvaluationRequest(),
   evaluationDelivery: emptyDelivery(),
@@ -84,6 +84,7 @@ export function validateStep(data: ApplicationDraft, step: number): FormErrors {
     }
   }
   if (step === 2 && data.service === 'pre-evaluation' && !data.preevaluationTerms) errors.preevaluationTerms = 'required';
+  if (step === 2 && data.service === 'evaluation' && !data.evaluationTerms) errors.evaluationTerms = 'required';
   return errors;
 }
 
