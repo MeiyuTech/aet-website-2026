@@ -205,9 +205,11 @@
 .detailBadges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-bottom: 22px; }
 .detailBadges .badge { font-size: 13px; padding: 5px 9px; }
 .detailBadges .blue { max-width: 100%; white-space: normal; }
-.detailTabs { display: flex; gap: 18px; overflow-x: auto; border-bottom: 1px solid var(--crm-border); margin-bottom: 25px; }
-.detailTabs button { padding: 12px 0; font-size: 13px; font-weight: 600; color: #677d8e; flex-shrink: 0; border-bottom: 2px solid transparent; }
-.detailTabs .detailTabActive { color: #355c7b; border-bottom-color: #355c7b; }
+.detailTabs { flex: none; min-width: 0; max-width: 100%; overflow-x: auto; margin-bottom: 25px; padding: 4px; }
+.detailTabs .detailTabTrack { width: max-content; background: #edf2f7; }
+.detailTabTrack [role=radio] { min-height: 40px; padding-inline: 12px; color: #526a7c; font-size: 13px; font-weight: 600; }
+.detailTabTrack [role=radio][aria-checked=true] { color: #234b6b; }
+
 .detailContent { display: flex; flex-direction: column; gap: 25px; padding-bottom: 28px; }
 .sectionCount { font-size: 12px; margin-left: 5px; padding: 2px 7px; background: #edf3f8; border-radius: 5px; color: #58748a; }
 .educationRecord { border: 1px solid var(--crm-border); border-radius: 10px; padding: 18px; margin-top: 14px; }
@@ -301,7 +303,7 @@
   .sidebar { display: none; width: 245px; box-shadow: 14px 0 50px #233c5130; }
   .sidebarOpen { display: flex; }
   .workspace .menuBackdrop { display: block !important; position: fixed; inset: 0; background: #18334e66; z-index: 19; }
-  .mobileMenu { display: inline-grid !important; flex-shrink: 0; min-width: 40px; min-height: 40px; }
+  .workspace .mobileMenu { position: relative; isolation: isolate; display: inline-grid !important; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; color: #234b6b; }
   .mainShell { margin-left: 0; }
   .main { padding: 27px 17px 20px; }
   .workspace h1 { font-size: 31px; }
@@ -386,7 +388,7 @@
   .detailGrid > div:first-child { grid-column: 1 / -1; }
   .educationRecord .detailGrid { grid-template-columns: 1fr; }
   .detailIdentity h2 { font-size: 21px; }
-  .detailTabs button { padding-block: 14px; font-size: 13px; }
+  .detailTabTrack [role=radio] { min-height: 44px; padding-inline: 10px; }
   .dialog input, .dialog select, .dialog textarea { font-size: 16px; }
   .detailDocument { gap: 9px; }
   .smallButton { min-height: 40px; }
@@ -702,22 +704,12 @@
   .main.listMain { padding-top: 8px; }
   .listMain .pageHeading {
     grid-template-columns: 44px minmax(0, 1fr) auto;
-    gap: 2px 4px;
+    gap: 2px clamp(10px, 3vw, 14px);
     margin-bottom: 10px;
   }
   .listMain .pageHeading > div:first-child { display: contents; }
   .listMain .headingIntro { grid-area: 1 / 1; margin: 0; }
   .listMain .headingIntro .eyebrow { display: none; }
-  .listMain .mobileMenu {
-    width: 44px;
-    height: 44px;
-    border: 1px solid #afc7da;
-    border-radius: 12px;
-    background: #e5eff7;
-    color: #234b6b;
-  }
-  .listMain .mobileMenu:is(:hover, :active) { background: #d3e4f1; }
-  .listMain .mobileMenu svg { width: 24px; height: 24px; stroke-width: 2.5; }
   .listMain .pageHeading h1 { grid-area: 1 / 2; font-size: clamp(22px, 6vw, 29px); margin: 0; }
   .listMain .headerMenus { grid-area: 1 / 3; }
   .listMain .pageHeading p { grid-column: 1 / -1; max-width: none; line-height: 1.45; }

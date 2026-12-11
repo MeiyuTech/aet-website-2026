@@ -1,6 +1,7 @@
 import {label} from '@/lib/crm/contracts';
 import {ApplicationActions} from './application-actions';
 import {Badge,OfficeBadge} from './ui';
+import { CaseDetailTabs } from './case-navigation';
 import s from './crm.module.css';
 
 export function CaseIdentity({id, name, office, statusHref}: {
@@ -25,6 +26,6 @@ export function CaseDetailHeader({id,name,office,service,status,paymentStatus,ca
   <CaseIdentity id={id} name={name} office={office} statusHref={statusHref} />
   <div className={s.detailBadges}><Badge tone="blue">{service}</Badge><Badge>{label(status)}</Badge><Badge>{label(paymentStatus)}</Badge></div>
   <p className={s.helperText}>{caption}</p>
-  <div className={s.detailTabs} role="group" aria-label="Application detail sections">{tabs.map(value=><button key={value} aria-pressed={tab===value} className={tab===value?s.detailTabActive:''} onClick={()=>onTab(value)}>{label(value)}</button>)}</div>
+  <CaseDetailTabs tabs={tabs} tab={tab} onTab={onTab} />
  </>;
 }

@@ -5,12 +5,13 @@ import {
   ArrowDownToLine, ArrowLeft, ArrowRight, Calculator, Check,
   CheckCheck, ChevronLeft, ChevronRight, CircleCheck, Clock3, PanelRight,
   CreditCard, FileCheck2, FileText, FolderOpen, GraduationCap, LayoutDashboard,
-  Link2, Mail, MapPin, Menu, Plus, RotateCcw, Search, Upload, X,
+  Link2, Mail, MapPin,  Plus, RotateCcw, Search, Upload, X,
 } from 'lucide-react';
 import {
   demoApplications, demoPayments, money, needsAttention, officeCodes, offices, services, stageLabels,
   type Application, type Office, type PaymentRequest, type Service, type Stage,
 } from './demo-data';
+import { CaseDetailTabs, NavigationButton } from './case-navigation';
 import s from './crm.module.css';
 
 type View = 'applications' | 'payments' | 'equivalency' | 'documents';
@@ -262,7 +263,7 @@ export default function CRMPreview() {
 
     <div className={s.mainShell} inert={menuOpen}>
       <header className={s.topbar}>
-        <div className={s.breadcrumb}><button ref={menuButtonRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><span>Workspace</span><ChevronRight size={13} /><strong>{viewNames[view]}</strong></div>
+        <div className={s.breadcrumb} data-crm-glass-ui=""><NavigationButton buttonRef={menuButtonRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><span>Workspace</span><ChevronRight size={13} /><strong>{viewNames[view]}</strong></div>
         <div className={s.topbarRight}><span className={s.previewPill}><span />Sample data</span><span className={s.date}>Thursday, October 1, 2026</span><span className={s.topAvatar}>AT</span></div>
       </header>
 
@@ -338,7 +339,7 @@ export default function CRMPreview() {
       {selected && <>
         <div className={s.detailIdentity}><OfficeBadge office={selected.office} large /><div><h2>{selected.name}</h2><p>{selected.id} <span>·</span> {selected.office}</p></div></div>
         <div className={s.detailBadges}><Badge tone="blue">{selected.service}</Badge><Badge tone={selected.stage === 'completed' ? 'green' : 'neutral'}>{stageLabels[selected.stage]}</Badge></div>
-        <div className={s.detailTabs} role="group" aria-label="Application detail sections">{['overview', 'education', 'service', 'documents', 'payment', 'activity'].map(tab => <button key={tab} aria-pressed={detailTab === tab} className={detailTab === tab ? s.detailTabActive : ''} onClick={() => setDetailTab(tab)}>{tab[0].toUpperCase() + tab.slice(1)}</button>)}</div>
+        <CaseDetailTabs tabs={['overview', 'education', 'service', 'documents', 'payment', 'activity']} tab={detailTab} onTab={setDetailTab} />
         {detailTab === 'overview' && <div className={s.detailContent}>
           <section><h3>Application Journey</h3><div className={s.journey}>{['Submitted', 'Documents', 'Payment', 'Completed'].map((step, index) => {
             const done = index === 0 || (index === 1 && selected.documents.every(doc => doc.status === 'Reviewed')) || (index === 2 && selected.payment === 'paid') || (index === 3 && selected.stage === 'completed');

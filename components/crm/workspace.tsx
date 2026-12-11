@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail,  PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, officeCodes, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -18,6 +18,7 @@ import {
   GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { NavigationButton } from './case-navigation';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import './glass-utilities.css';
 import s from './crm.module.css';
@@ -180,7 +181,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     </aside>
     <div className={s.mainShell} inert={menuOpen}>
       <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
-        <div className={s.pageHeading}><div><div className={s.headingIntro}><button ref={menuRef} className={s.mobileMenu + ' ' + s.iconButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="crm-navigation" aria-label="Open navigation"><Menu size={21} /></button><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1>{descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
+        <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1>{descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
             <div className={s.headerMenus} data-crm-glass-ui="">
               <GlassMenu>
                 <GlassMenuTrigger className={s.optionsTrigger} aria-label={`List options, office: ${officeLabel}, sort: ${sortLabel}`} title="List options">
