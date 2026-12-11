@@ -24,6 +24,7 @@ import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { GlassNotices } from '@/components/liquid-glass/glass-notices';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { GlassPopover, GlassPopoverCloseIcon, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover';
@@ -100,11 +101,8 @@ export function GeneralApplication({ locale, initialService, production = false 
   const [showErrors, setShowErrors] = useState(false);
   const errors = showErrors ? validateStep(data, step) : {};
   const [officeChanged, setOfficeChanged] = useState(false);
-  const [clearing, setClearing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const errorBox = useRef<HTMLDivElement>(null);
-  const clearButton = useRef<HTMLButtonElement>(null);
-  const clearConfirm = useRef<HTMLButtonElement>(null);
   const countries = countryOptions(locale);
   const labels = [c.step0, c.step1, c.step2];
   const services = {
@@ -149,7 +147,6 @@ export function GeneralApplication({ locale, initialService, production = false 
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, updatedAt: Date.now(), data, step })); setSaved(true);
     } catch { setSaved(false); }
   }, [data, step, ready, submitted]);
-  useEffect(() => { if (clearing) clearConfirm.current?.focus(); }, [clearing]);
 
   function update(key: keyof ApplicationDraft, value: string) {
     setData(current => ({ ...current, [key]: value }));
@@ -242,7 +239,7 @@ export function GeneralApplication({ locale, initialService, production = false 
       sessionStorage.removeItem(DRAFT_KEY + '-submission');
       for (const service of ['evaluation', 'pre-evaluation'] as const) sessionStorage.removeItem(submissionKey(service));
     }catch{}
-    setData(initialDraft()); setStep(0); setShowErrors(false); setClearing(false); setRestored(false); setOfficeChanged(false);
+    setData(initialDraft()); setStep(0); setShowErrors(false); setRestored(false); setOfficeChanged(false);
     const url = new URL(window.location.href); url.searchParams.delete('service');
     window.history.replaceState(window.history.state, '', url);
     requestAnimationFrame(() => heading.current?.focus());
@@ -490,22 +487,21 @@ export function GeneralApplication({ locale, initialService, production = false 
         {step === 2 && <p className={s.submissionNote} id="submission-note">{data.service==='evaluation'?ic.note:data.service==='pre-evaluation'?c.uploadLater:c.notConnected}</p>}{submitError&&<p className={s.errorBox} role="alert">{submitError}</p>}
         <div className={s.draftBar}>
           <span><Save size={14} aria-hidden="true" />{saved ? c.saved : c.notSaved}</span>
-          <GlassButtonGroup size="lg" className={s.startOver} aria-label={c.clear}>
-            <GlassButtonGroupItem
-              reveal={c.clear}
-              disabled={!ready || submitting}
-              aria-expanded={clearing}
-              aria-controls={clearing ? 'clear-draft-panel' : undefined}
-              onClick={event => {
-                clearButton.current = event.currentTarget;
-                setClearing(true);
-              }}
-            >
-              <RotateCcw aria-hidden="true" />
-            </GlassButtonGroupItem>
-          </GlassButtonGroup>
+          <GlassDialog alert>
+            <GlassButtonGroup size="lg" className={s.startOver} aria-label={c.clear}>
+              <GlassDialogTrigger asChild disabled={!ready || submitting}>
+                <GlassButtonGroupItem reveal={c.clear}><RotateCcw aria-hidden="true" /></GlassButtonGroupItem>
+              </GlassDialogTrigger>
+            </GlassButtonGroup>
+            <GlassDialogContent initialFocus="[data-keep-editing]">
+              <GlassDialogTitle>{c.clearQuestion}</GlassDialogTitle>
+              <GlassDialogFooter>
+                <GlassDialogClose data-keep-editing="">{c.cancel}</GlassDialogClose>
+                <GlassDialogClose variant="destructive" onClick={reset}>{c.clearConfirm}</GlassDialogClose>
+              </GlassDialogFooter>
+            </GlassDialogContent>
+          </GlassDialog>
         </div>
-        {clearing && <div id="clear-draft-panel" className={s.clearPanel} role="group" aria-label={c.clearQuestion}><p>{c.clearQuestion}</p><button ref={clearConfirm} type="button" className={s.secondary} onClick={reset}>{c.clearConfirm}</button><button type="button" className={s.textButton} onClick={() => { setClearing(false); clearButton.current?.focus(); }}>{c.cancel}</button></div>}
       </form>
       <aside className={s.aside}>
         {compact && step < 2 && <div className={s.summaryDock}>

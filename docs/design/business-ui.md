@@ -55,7 +55,7 @@ service introduction on the official homepage. Reserve glass surfaces for contro
 | Education | All education fields required. School and country share a desktop row; degree name spans the next full row. Stack on phones. Include identity/education in drafts and review. |
 | Dropdowns | Follow the [global field rules](README.md#interaction-accessibility-and-language): custom chevron inset 14px, 44px right text padding and a single rounded blue focus ring; preserve native select behavior. |
 | Progress/actions | Use glass circles for all three steps in the progress bar and sidebar. Show numbers for current and upcoming steps and checks for completed steps. Use navy glass for the current step and pale blue glass for the others. The navy marker in the progress bar moves over 220 ms and switches instantly under reduced motion. Forward action right-aligned and green; Back black with white text throughout this form. |
-| Start over | Error-red text, reset icon, no underline; confirm clearing and offer Cancel before removing answers. |
+| Start over | Error-red text, reset icon, no underline; open a modal confirmation with initial focus on Keep editing. Only Clear draft removes the answers. |
 
 ### Evaluation services and delivery
 

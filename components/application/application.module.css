@@ -136,7 +136,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .entryForm .stepFocus + .fields { padding-block-start: 0; }
 .entryForm .restored { padding: 0; background: transparent; }
 .entryForm .fields { padding: 24px 0; }
-.entryForm .actions, .entryForm .draftBar, .entryForm .clearPanel { padding-inline: 0; }
+.entryForm .actions, .entryForm .draftBar { padding-inline: 0; }
 .glassAction { min-height: 44px; min-width: 44px; max-width: 100%; border-style: solid; text-decoration: none; font-family: inherit; }
 .education { min-width: 0; border: 0; margin: 22px 0 18px; padding: 0; }
 .education legend { padding: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--action-blue); }
@@ -244,9 +244,6 @@ fieldset > .sectionHint { margin-top: 0; }
 .draftBar { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: center; background: var(--paper); padding: 12px 34px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .draftBar > span { display: flex; align-items: center; gap: 7px; }
 .draftBar .startOver { margin-inline-start: auto; background: #ba3b27; color: white; }
-.clearPanel { padding: 20px 34px; border-top: 1px solid var(--line); font-size: 14px; }
-.clearPanel p { margin-bottom: 12px; }
-.clearPanel > button { margin-right: 15px; }
 .restored { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; padding: 10px 12px; background: var(--blue); border-radius: 6px; color: var(--action-blue); font-size: 12px; }
 .shell [data-field-error] {
   --error-ink: #963529;
@@ -347,7 +344,6 @@ fieldset > .sectionHint { margin-top: 0; }
   .primary { font-size: 13px; padding: 12px 17px; max-width: 80%; }
   .draftBar { padding: 11px 20px; font-size: 10px; }
   .draftBar > span { gap: 5px; }
-  .clearPanel { padding: 18px 20px; }
   .aside { grid-template-columns: 1fr; gap: 0; }
   .summary { padding: 22px; }
   .summary dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
