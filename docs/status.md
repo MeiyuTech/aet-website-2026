@@ -19,6 +19,8 @@ applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
 Historical details are read-only. New submissions use the six-table schema.
+The restored **Test** sidebar link has been verified locally on desktop and mobile.
+On Production it opens the dedicated Preview CRM with Test selected after login.
 The merged CRM list now has a locally verified deadline bar under Status on
 desktop and mobile. Paid formal orders with a known turnaround show the days
 remaining and estimated completion date. Hosted rollout for historical orders

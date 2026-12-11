@@ -17,9 +17,14 @@ export default async function CRMPage({ searchParams }: { searchParams: Promise<
     if (error instanceof AppError && error.code === 'service_unavailable') return <StaffUnavailable/>;
     throw error;
   }
-  if (current?.role !== 'admin') redirect('/admin/login');
   const query = await searchParams;
+  const preview = query.source === 'preview';
+  const loginPath = preview ? '/admin/login?' + new URLSearchParams({ redirect: '/admin/CRM?source=preview' }) : '/admin/login';
+  if (current?.role !== 'admin') redirect(loginPath);
+  if (preview && process.env.VERCEL_ENV === 'production') {
+    redirect(new URL(loginPath, 'https://aet-main-preview-meiyutechs-projects.vercel.app').href);
+  }
   const view = z.enum(['applications','formal','equivalency','payments','documents']).catch('applications').parse(query.view) as WorkspaceView;
   const target = z.object({ id: z.uuid(), kind: z.enum(['formal','preeval']) }).safeParse({ id: query.application, kind: query.kind });
-  return <CRMWorkspace emailPreviewEnabled={emailPreviewEnabled()} preview={query.source==='preview'} initialView={view} initialCase={target.success ? target.data as CaseReference : null} />;
+  return <CRMWorkspace emailPreviewEnabled={emailPreviewEnabled()} preview={preview} initialView={view} initialCase={target.success ? target.data as CaseReference : null} />;
 }

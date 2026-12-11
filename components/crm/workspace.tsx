@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail,  PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail,  PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, officeCodes, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -169,7 +169,12 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
         <button type="button" className={s.sidebarToggle} onClick={toggleSidebar} aria-expanded={!sidebarCollapsed} aria-controls="crm-navigation" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button>
         <span className={s.workspaceMark + ' ' + s.mobileWorkspaceMark}><LayoutDashboard size={17} /></span><div>AET Workspace<small>Client services</small></div><span className={s.liveDot} />
       </div>
-      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span>{item.id === 'applications' && stats && <span className={s.navCount}>{stats.total}</span>}</button>)}</nav>
+      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span>{item.id === 'applications' && stats && <span className={s.navCount}>{stats.total}</span>}</button>)}
+        <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
+          aria-current={preview ? 'page' : undefined} aria-label="Test" title={sidebarCollapsed ? 'Test' : undefined}>
+          <FlaskConical size={19} strokeWidth={1.7} /><span>Test</span>
+        </a>
+      </nav>
       <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title={sidebarCollapsed ? 'GPA calculator (opens in a new tab)' : undefined}><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title={sidebarCollapsed ? 'Email Templates' : undefined}><Mail size={18} /><span>Email Templates</span></a>}</nav>
       <div className={s.sidebarBottom}>
         <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title={sidebarCollapsed ? 'Refresh' : undefined}>
