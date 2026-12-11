@@ -40,6 +40,8 @@ export type GlassSelectProps = {
 
 export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, options, value, defaultValue, onValueChange, placeholder, disabled, required, invalid, describedBy, name, tempo, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo })
+  // Six 2.75rem rows fit fully within the list's 18rem scroll window.
+  const scrollable = options.length > 6
   const controlled = value !== undefined ? { value } : {}
   const initial = defaultValue !== undefined ? { defaultValue } : {}
 
@@ -74,17 +76,18 @@ export function GlassSelect({ label, triggerId, accessibleLabel, autoComplete, o
       <SelectContent
         data-glass-popup=""
         data-glass-skip=""
+        data-glass-scrollable={scrollable ? '' : undefined}
         sideOffset={12}
         className="rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
       >
         <GlassPopupSurface popup={popup} />
-        <SelectList className="max-h-72 overflow-y-auto rounded-[18px] outline-none">
+        <SelectList className="max-h-72 overflow-y-auto overscroll-y-contain rounded-[18px] outline-none">
           {options.map((o, i) => (
             <SelectItem
               key={o.value}
               value={o.value}
               disabled={o.disabled}
-              style={{ '--glass-i': i } as CSSProperties}
+              style={scrollable ? undefined : { '--glass-i': i } as CSSProperties}
               className="relative flex min-h-11 cursor-pointer items-center rounded-2xl px-3.5 py-2 font-medium outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-black/8 data-[selected]:font-semibold dark:data-[highlighted]:bg-white/12"
             >
               {o.label}
