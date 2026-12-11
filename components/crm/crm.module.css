@@ -241,8 +241,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .detailTabViewport { scroll-behavior: smooth; }
 }
-.detailTabs .crmTabTrack { width: max-content; }
-:is(.detailTabs, .dock) .crmTabTrack { background-color: #edf2f6; }
+.detailTabs .crmTabTrack { width: max-content; background-color: #edf2f6; }
+.dock .crmTabTrack { background-color: transparent; }
 .crmTabTrack [role=radio] { min-height: 44px; padding-inline: 12px; color: #4b6377; font-size: 13px; font-weight: 600; }
 .crmTabTrack [role=radio][aria-checked=true] { color: white; }
 .crmTabTrack[data-glass-traveling] [role=radio] { color: #4b6377; }
@@ -784,7 +784,9 @@
   padding: 6px;
   border: 1px solid var(--crm-border);
   border-radius: 32px;
-  background: var(--surface, white);
+  background: transparent;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: 0 5px 18px #18334e20;
 }
 .dock .dockSearchButton {

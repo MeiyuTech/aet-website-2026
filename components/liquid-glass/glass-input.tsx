@@ -63,6 +63,8 @@ export type GlassInputProps = {
   shake?: boolean
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the field's own `bg-*` class. */
   material?: GlassMaterial
+  /** Use the surrounding control's surface for the field and its clear button. */
+  embedded?: boolean
   /** Clear glass: how much tint covers the backdrop (0–1, default 0.74, as Search's). */
   tint?: number
   /** Clear glass: how much the backdrop is frosted, in px like CSS `blur()` (default 3.5, as Search's). */
@@ -177,6 +179,7 @@ export function GlassInput({
   clearLabel = 'Clear',
   shake = true,
   material = 'clear',
+  embedded = false,
   tint = 0.74,
   blur = 3.5,
   optics,
@@ -251,10 +254,10 @@ export function GlassInput({
       ref={host}
       data-glass-host=""
       style={{ height: s.h, paddingLeft: s.pad, paddingRight: s.pad }}
-      className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${fallback[material]} ${className}`}
+      className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${embedded ? '' : fallback[material]} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
-      <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
+      {!embedded && <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />}
       {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{start}</span>}
       <Input
         controller={field}

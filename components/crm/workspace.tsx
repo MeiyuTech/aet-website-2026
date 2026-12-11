@@ -310,7 +310,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
               }))}
             />
             <div className={s.dockField} id="crm-dock-search" inert={!searchOpen}>
-              <GlassInput ref={searchInput} size="lg" aria-label="Search applications" clearLabel="Clear search"
+              <GlassInput ref={searchInput} size="lg" embedded aria-label="Search applications" clearLabel="Clear search"
                 maxLength={100} placeholder="Search name, ID, or service…" value={search}
                 onValueChange={value => { setSearch(value); setPage(1); }} />
             </div>
