@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail,  PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, date, label, money, officeCodes, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
@@ -79,6 +79,10 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   const [modal, setModal] = useState<Modal>(null), [menuOpen, setMenuOpen] = useState(false), [toast, setToast] = useState(''), [exporting, setExporting] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus({ preventScroll: true });
+  }, [searchOpen]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null), menuRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -290,7 +294,7 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       </main>
       {isList && (
         <div className={s.dockViewport}>
-          <div className={s.dock} data-crm-glass-ui="" role="group" aria-label="Application list tools"
+          <div className={s.dock} data-crm-glass-ui="" data-search-open={searchOpen} role="group" aria-label="Application list tools"
             onKeyDown={event => {
               if (searchOpen && event.key === 'Escape' && !event.nativeEvent.isComposing) {
                 event.preventDefault();
@@ -305,16 +309,14 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
                 value, label, icon: <Icon className={s.dockTabIcon} aria-hidden="true" />,
               }))}
             />
-            {searchOpen && (
-              <div className={s.dockField} id="crm-dock-search">
-                <GlassInput autoFocus size="lg" aria-label="Search applications" clearLabel="Clear search"
-                  maxLength={100} placeholder="Search name, ID, or service…" value={search}
-                  onValueChange={value => { setSearch(value); setPage(1); }} />
-              </div>
-            )}
+            <div className={s.dockField} id="crm-dock-search" inert={!searchOpen}>
+              <GlassInput ref={searchInput} size="lg" aria-label="Search applications" clearLabel="Clear search"
+                maxLength={100} placeholder="Search name, ID, or service…" value={search}
+                onValueChange={value => { setSearch(value); setPage(1); }} />
+            </div>
             <GlassButton ref={searchButton} size="lg" className={s.dockSearchButton}
               aria-label={searchOpen ? 'Close search' : 'Search applications'} aria-expanded={searchOpen}
-              aria-controls={searchOpen ? 'crm-dock-search' : undefined}
+              aria-controls="crm-dock-search"
               title={searchOpen ? 'Close search' : 'Search applications'}
               icon={searchOpen ? <ChevronDown aria-hidden="true" /> : <Search aria-hidden="true" />}
               onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)} />

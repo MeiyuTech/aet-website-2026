@@ -19,6 +19,8 @@ applications, imported orders and pre-evaluations. Employees can search, sort,
 page and export the records visible to their offices. Historical pre-evaluations
 require unassigned access because the original records have no office field.
 Historical details are read-only. New submissions use the six-table schema.
+In the local CRM, list search expands beside the filters on desktop and above
+them on phones. Both layouts were checked for typing and focus return on close.
 The restored **Test** sidebar link has been verified locally on desktop and mobile.
 On Production it opens the dedicated Preview CRM with Test selected after login.
 The merged CRM list now has a locally verified deadline bar under Status on

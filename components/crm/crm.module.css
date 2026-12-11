@@ -774,10 +774,10 @@
   z-index: 5;
 }
 .dock {
+  --search-motion: 250ms cubic-bezier(.2,.8,.2,1);
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
@@ -791,14 +791,29 @@
   position: relative;
   isolation: isolate;
   width: 48px;
+  flex-shrink: 0;
+  margin-inline-start: 8px;
   padding: 0;
   gap: 0;
   color: var(--action-blue);
   background: var(--blue);
 }
-.dockField { width: clamp(120px, calc(100cqi - 400px), 300px); min-width: 0; }
+.dockField {
+  width: 0;
+  min-width: 0;
+  overflow: clip;
+  border-radius: 999px;
+  opacity: 0;
+  transition: width var(--search-motion), margin var(--search-motion), opacity 120ms ease;
+}
+.dock[data-search-open="true"] .dockField {
+  width: clamp(120px, calc(100cqi - 400px), 300px);
+  margin-inline-start: 8px;
+  opacity: 1;
+}
 .dockField > [data-glass-host] { width: 100%; }
-.dockField input { border: 0; }
+.dockField input { border: 0; opacity: 0; transition: opacity 90ms ease; }
+.dock[data-search-open="true"] .dockField input { opacity: 1; transition-delay: 65ms; }
 .dockField:focus-within { border-radius: 999px; outline: 2px solid var(--accent); outline-offset: 1px; }
 .workspace .dockField input:focus { outline: none; box-shadow: none; }
 @container crm-dock (max-width: 400px) {
@@ -811,15 +826,27 @@
   .listMain .pageFooter { margin-top: auto; padding-top: 22px; }
 }
 @media (max-width: 540px) {
-  .mainShell:has(.dockField) .listMain { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
-  .dock:has(.dockField) {
+  .mainShell:has(.dock[data-search-open="true"]) .listMain { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+  .dock {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px;
-    grid-template-areas: "search close" "tabs tabs";
-    width: min(calc(100vw - 34px), 370px);
-    border-radius: 28px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "search search" "tabs toggle";
   }
-  .dockField { grid-area: search; width: 100%; }
-  .dock:has(.dockField) .dockSearchButton { grid-area: close; }
-  .dock:has(.dockField) .dockTabs { grid-area: tabs; justify-self: center; }
+  .dock .dockField {
+    grid-area: search;
+    width: 100%;
+    height: 0;
+    contain: inline-size;
+    transition: height var(--search-motion), margin var(--search-motion), opacity 120ms ease;
+  }
+  .dock[data-search-open="true"] .dockField {
+    width: 100%;
+    height: 48px;
+    margin: 0 0 8px;
+  }
+  .dock .dockSearchButton { grid-area: toggle; }
+  .dock .dockTabs { grid-area: tabs; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock .dockField, .dock .dockField input { transition: none; }
 }
