@@ -56,7 +56,8 @@
 .sectionHint { color: var(--muted); font-size: 14px; margin: -6px 0 18px; }
 fieldset > .sectionHint { margin-top: 0; }
 .field { min-width: 0; margin-bottom: 20px; }
-.fullWidth { grid-column: 1 / -1; }
+.fullWidth, .education .field { grid-column: 1 / -1; }
+.education .field:has(.monthTrigger) { grid-column: auto; }
 .field label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 14px; line-height: 1.6; font-weight: 600; margin-bottom: 8px; }
 .field label > span { font-size: 12px; font-weight: 400; color: var(--muted); }
 .field label > .requiredMark { color: #ba3b27; font-size: 14px; font-weight: 600; }
@@ -139,9 +140,15 @@ fieldset > .sectionHint { margin-top: 0; }
 .entryForm .actions, .entryForm .draftBar { padding-inline: 0; }
 .glassAction { min-height: 44px; min-width: 44px; max-width: 100%; border-style: solid; text-decoration: none; font-family: inherit; }
 .education { min-width: 0; border: 0; margin: 22px 0 18px; padding: 0; }
-.education legend { padding: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--action-blue); }
-.education .textButton { margin-bottom: 14px; }
+.education legend { width: 100%; padding: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--action-blue); }
+.educationHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.removeEducation { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #963529; font: inherit; font-weight: 500; cursor: pointer; }
+.removeEducation:hover, .removeEducation:focus-visible { color: #782b21; }
+.education:has(+ .addEducation) { margin-bottom: 16px; }
+.education:has(+ .addEducation) .field:has(.monthTrigger) { margin-bottom: 0; }
+.addEducation[data-glass-host] { background-color: #15803d; border-color: #166534; color: white; }
 .requiredMark { color: #ba3b27; }
+.sampleShort { display: none; }
 .evaluationOptions { margin-top: 12px; }
 .evaluationOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-block: 12px; }
 .serviceOption { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; min-height: 44px; align-items: start; cursor: pointer; }
@@ -156,6 +163,16 @@ fieldset > .sectionHint { margin-top: 0; }
 .serviceOptionText > span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.7; }
 .evaluationPrice { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--action-blue); white-space: nowrap; }
 .evaluationDetails { padding-block-start: 24px; }
+.inlineSelectField {
+  display: grid;
+  grid-template-columns: fit-content(36%) minmax(0, 22rem);
+  align-items: center;
+  column-gap: 12px;
+}
+.education .inlineSelectField { grid-template-columns: fit-content(46%) minmax(0, 22rem); }
+.inlineSelectField > label { display: block; line-height: 1.35; margin: 0; }
+.inlineSelectField > label > .requiredMark { margin-inline-start: 4px; }
+.inlineSelectField > p { grid-column: 1 / -1; }
 .qualificationChoices { min-width: 0; margin: 0; padding: 0; border: 0; }
 .reportChoices { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
 .reportChoices label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer; }
@@ -308,7 +325,18 @@ fieldset > .sectionHint { margin-top: 0; }
 .notesReview { margin-bottom: 0; margin-top: 23px; }
 .submissionNote { font-size: 12px; color: var(--muted); padding-block-end: 22px; }
 @media (min-width: 851px) {
+  .education .field:has(.textField) { grid-column: auto; }
+  .education .inlineSelectField, .evaluationDetails .inlineSelectField { display: block; }
+  :is(.education, .evaluationDetails) .inlineSelectField > label { line-height: 1.6; margin-bottom: 8px; }
   .aside:has(.compactFees) { max-height: calc(100dvh - 130px); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+}
+@media (min-width: 1101px) {
+  .education .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .education .field:has(.textField) { grid-column: span 3; }
+  .education .inlineSelectField, .education .field:has(.monthTrigger) { grid-column: span 2; }
+  .evaluationDetails .inlineSelectField { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .evaluationDetails .formSelect { grid-column: 1; grid-row: 2; }
+  .evaluationDetails .cutoffNote { grid-column: 2; grid-row: 2; margin: 0; }
 }
 @media (max-width: 1100px) {
   .shell { width: calc(100% - 48px); }
@@ -340,6 +368,17 @@ fieldset > .sectionHint { margin-top: 0; }
   .formHeading p:last-child { font-size: 13px; }
   .fields { padding: 24px 20px; }
   .grid, .nameGrid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .education .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .education .field:has(.monthTrigger) {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .education .field:has(.monthTrigger) > label { align-self: end; }
+  .education .monthTrigger { min-width: 0; padding-inline: 10px; gap: 6px; }
+  .compactFields .field { margin-bottom: 12px; }
+  .compactFields .field > label { gap: 2px 5px; margin-bottom: 4px; }
+  .compactFields .nameGrid .field:last-child { margin-bottom: 0; }
   .actions { padding: 20px; gap: 12px; }
   .primary { font-size: 13px; padding: 12px 17px; max-width: 80%; }
   .draftBar { padding: 11px 20px; font-size: 10px; }
@@ -354,8 +393,19 @@ fieldset > .sectionHint { margin-top: 0; }
   .help { padding: 24px 8px 0; }
   .help a { margin-top: 8px; }
   .entryForm .section { margin-bottom: 24px; }
-  .evaluationOption { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .evaluationOptions { display: grid; gap: 8px; }
+  .evaluationOption {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .evaluationOption[data-selected] { background: var(--blue); }
+  .sampleFull { display: none; }
+  .sampleShort { display: inline; }
+  .evaluationOptionMeta .glassAction { padding-inline: 12px; font-size: 12px; }
   .evaluationOptionMeta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin-inline-start: 34px; }
+  .inlineSelectField .formSelect button { padding-inline-start: 12px; }
   .serviceOptionText strong { font-size: 15px; }
   .mailingAddress { padding: 16px 13px 0; }
   .feeLineHeading { flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
@@ -365,6 +415,17 @@ fieldset > .sectionHint { margin-top: 0; }
   .reviewEducation { padding: 14px; }
   .submissionNote { padding-block-end: 20px; }
 }
+@media (min-width: 360px) and (max-width: 560px) {
+  .compactFields .field {
+    display: grid;
+    grid-template-columns: minmax(6.25rem, 34%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+  .compactFields .field > label { margin: 0; line-height: 1.35; }
+  .compactFields .fieldError { grid-column: 2; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .main *, .steps .stepSlider { transition: none; scroll-behavior: auto; }
 }

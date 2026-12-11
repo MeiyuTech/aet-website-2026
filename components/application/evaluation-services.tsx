@@ -40,7 +40,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
         const choice = value.services[group.id];
         const path = evaluationPath(group.id);
         const title = p('services.' + group.id);
-        return <div key={group.id} className={s.evaluationOption}>
+        return <div key={group.id} className={s.evaluationOption} data-selected={choice.selected || undefined}>
           <label className={s.serviceOption}>
             <Radio name="evaluation-service" value={group.id} checked={choice.selected} required aria-label={title} aria-controls={choice.selected ? path + '-details' : undefined} onChange={() => onChange(selectEvaluationService(value, group.id, educations.length))} />
             <span className={s.serviceOptionText}><strong>{title}</strong><span>{descriptions(group.id)}</span></span>
@@ -48,7 +48,9 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
           <div className={s.evaluationOptionMeta}>
             <span className={s.evaluationPrice}>{p('format.from', { amount: formatPrice(group.rates[0].price, locale, p) })}</span>
             <GlassButton asChild size="sm" className={s.glassAction} icon={<FileText aria-hidden="true" />} iconPosition="start" pull={false}>
-              <a href={group.id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf'} target="_blank" rel="noopener noreferrer" aria-label={c.sampleReport + ' · ' + (group.id === 'document' ? common.degreeSample : common.courseSample) + ' · PDF · ' + common.sampleNewTab}>{c.sampleReport}</a>
+              <a href={group.id === 'document' ? '/evaluation_report.pdf' : '/cbcevaluation_report.pdf'} target="_blank" rel="noopener noreferrer" aria-label={c.sampleReport + ' · ' + (group.id === 'document' ? common.degreeSample : common.courseSample) + ' · PDF · ' + common.sampleNewTab}>
+                <span className={s.sampleFull}>{c.sampleReport}</span><span className={s.sampleShort}>{c.sampleShort}</span>
+              </a>
             </GlassButton>
           </div>
         </div>;
@@ -62,7 +64,7 @@ export function EvaluationServices({ locale, value, educations, errors, onChange
       const tierError = errors[path + '.tier'];
       const educationError = errors[path + '.educationIndexes'];
       return <div key={group.id} id={path + '-details'} className={s.evaluationDetails}>
-        <div className={s.field} data-field-error={tierError ? true : undefined}>
+        <div className={`${s.field} ${s.inlineSelectField}`} data-field-error={tierError ? true : undefined}>
           <label htmlFor={path + '.tier'}>{c.turnaround}<span className={s.requiredMark} aria-hidden="true">*</span></label>
           <ApplicationSelect id={path + '.tier'} name={path + '.tier'} value={choice.tier} required aria-label={title + ' · ' + c.turnaround} aria-invalid={Boolean(tierError)} aria-describedby={[path + '-cutoff', tierError ? path + '-tier-error' : ''].filter(Boolean).join(' ')} onChange={next => onChange({ ...value, services: { ...value.services, [group.id]: { ...choice, tier: next } } })}
             placeholder={c.selectTier} options={group.rates.map(rate => ({ value: rate.id, label: `${formatTurnaround(rate.turnaround!, p)}${hasEvaluationCutoff(rate) ? '*' : ''} · ${formatPrice(rate.price, locale, p)}` }))} />

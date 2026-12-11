@@ -10,6 +10,7 @@ import s from './application.module.css';
 
 type Props = {
   mode: 'date' | 'month';
+  compact: boolean;
   id: string;
   label: string;
   locale: Locale;
@@ -18,7 +19,7 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-export function ApplicationDatePicker({ mode, id, label, locale, value, invalid, onChange }: Props) {
+export function ApplicationDatePicker({ mode, compact, id, label, locale, value, invalid, onChange }: Props) {
   const c = applicationCopy[locale];
   const readSelection = useRef<() => string | null>(null);
   const [open, setOpen] = useState(false);
@@ -38,8 +39,8 @@ export function ApplicationDatePicker({ mode, id, label, locale, value, invalid,
   const monthSeed = /^(0[1-9]|1[0-2])$/.test(month) ? month : today.slice(5, 7);
   const initial = valid ? fullValue : isBirthDate ? today : yearSeed + '-' + monthSeed + '-01';
   const display = valid
-    ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: isBirthDate ? 'numeric' : undefined, timeZone: 'UTC' }).format(date)
-    : isBirthDate ? c.chooseDate : c.chooseMonth;
+    ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: compact ? 'short' : 'long', day: isBirthDate ? 'numeric' : undefined, timeZone: 'UTC' }).format(date)
+    : isBirthDate ? c.chooseDate : compact ? c.monthAndYear : c.chooseMonth;
 
   function confirm() {
     const selection = readSelection.current?.();

@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -57,11 +57,10 @@ function PreevaluationFees({ locale }: { locale: Locale }) {
     <div key={label}><dt>{label}</dt><dd>{money(Number(cents))}</dd></div>)}</dl>;
 }
 
-function Field({ id, label, requiredMark, fullWidth, optional, hint, error, children }: { id: string; label: string; requiredMark?: boolean; fullWidth?: boolean; optional?: string; hint?: string; error?: string; children: ReactNode }) {
-  return <div data-field-error={error ? true : undefined} className={s.field + (fullWidth ? ' ' + s.fullWidth : '')}>
+function Field({ id, label, requiredMark, className, optional, error, children }: { id: string; label: string; requiredMark?: boolean; className?: string; optional?: string; error?: string; children: ReactNode }) {
+  return <div data-field-error={error ? true : undefined} className={[s.field, className].filter(Boolean).join(' ')}>
     <label htmlFor={id}>{label}{requiredMark && <span className={s.requiredMark} aria-hidden="true">*</span>}{optional && <span>{optional}</span>}</label>
     {children}
-    {hint && <p className={s.hint} id={id + '-hint'}>{hint}</p>}
     {error && <p className={s.fieldError} id={id + '-error'}>{error}</p>}
   </div>;
 }
@@ -244,17 +243,17 @@ export function GeneralApplication({ locale, initialService, production = false 
     window.history.replaceState(window.history.state, '', url);
     requestAnimationFrame(() => heading.current?.focus());
   }
-  const accessibility = (id: string, hint?: string) => ({
+  const accessibility = (id: string) => ({
     id, name: id, 'aria-invalid': Boolean(errors[id]),
-    'aria-describedby': [hint ? id + '-hint' : '', errors[id] ? id + '-error' : ''].filter(Boolean).join(' ') || undefined,
+    'aria-describedby': errors[id] ? id + '-error' : undefined,
   });
-  const input = (key: keyof ApplicationDraft, label: string, options: { type?: 'email' | 'tel'; autoComplete?: string; placeholder?: string; requiredMark?: boolean; optional?: boolean; hint?: string } = {}) => {
-    const { requiredMark, optional, hint, ...props } = options;
-    return <Field id={key} label={label} requiredMark={requiredMark} optional={optional ? c.optional : undefined} hint={hint} error={errors[key] && errorText[errors[key]]}>
-      <ApplicationInput {...props} {...accessibility(key, hint)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onValueChange={next => update(key, next)} />
+  const input = (key: keyof ApplicationDraft, label: string, options: { type?: 'email' | 'tel'; autoComplete?: string; placeholder?: string; requiredMark?: boolean; optional?: boolean } = {}) => {
+    const { requiredMark, optional, ...props } = options;
+    return <Field id={key} label={label} requiredMark={requiredMark} error={errors[key] && errorText[errors[key]]}>
+      <ApplicationInput {...props} {...accessibility(key)} required={!optional} maxLength={key === 'email' ? 254 : data.service === 'pre-evaluation' && ['firstName', 'middleName', 'lastName'].includes(key) ? 200 : 300} value={data[key] as string} onValueChange={next => update(key, next)} />
     </Field>;
   };
-  const select = (key: 'purpose' | 'translationType', label: string, placeholder: string, options: { value: string; label: string }[]) => <Field id={key} label={label} requiredMark error={errors[key] && errorText[errors[key]]}>
+  const select = (key: 'purpose' | 'translationType', label: string, placeholder: string, options: { value: string; label: string }[]) => <Field id={key} label={label} requiredMark className={key === 'purpose' ? s.inlineSelectField : undefined} error={errors[key] && errorText[errors[key]]}>
     <ApplicationSelect {...accessibility(key)} value={data[key]} required onChange={next => update(key, next)}
       placeholder={placeholder} options={options} />
   </Field>;
@@ -321,7 +320,10 @@ export function GeneralApplication({ locale, initialService, production = false 
           {step === 0 && <>
             <section className={s.section} aria-labelledby="contact-title"><h3 id="contact-title">{c.contactHeading}</h3>
               {input('contactName', c.contactName, { requiredMark: true, placeholder: c.contactPlaceholder, autoComplete: 'organization' })}
-              <div className={s.grid}>{input('email', c.email, { requiredMark: true, type: 'email', autoComplete: 'email', placeholder: c.emailPlaceholder, hint: c.emailHint })}{input('phone', c.phone, { requiredMark: true, type: 'tel', autoComplete: 'tel', placeholder: c.phonePlaceholder, hint: c.phoneHint })}</div>
+              <div className={`${s.grid} ${s.compactFields}`}>
+                {input('email', c.email, { requiredMark: true, type: 'email', autoComplete: 'email', placeholder: c.emailPlaceholder })}
+                {input('phone', c.phone, { requiredMark: true, type: 'tel', autoComplete: 'tel', placeholder: c.phonePlaceholder })}
+              </div>
             </section>
             <fieldset className={s.section} data-field-error={errors.service ? true : undefined} aria-labelledby="service-question">
               <legend className={s.sectionLegend}>
@@ -380,15 +382,15 @@ export function GeneralApplication({ locale, initialService, production = false 
               <div className={s.grid}>{input('sourceLanguage', c.sourceLanguage, { placeholder: c.sourcePlaceholder })}{input('targetLanguage', c.targetLanguage, { placeholder: c.targetPlaceholder })}</div>
               {select('translationType', c.translationType, c.translationSelect, translations)}
             </section> : <>
-              <section className={s.section}><h3>{c.personHeading}</h3><p className={s.sectionHint}>{c.personHint}</p>
+              <section className={`${s.section} ${s.compactFields}`}><h3>{c.personHeading}</h3><p className={s.sectionHint}>{c.personHint}</p>
                 <div className={s.grid}>
                   <Field id="pronouns" label={c.pronouns} requiredMark error={errors.pronouns && errorText[errors.pronouns]}>
                     <ApplicationSelect {...accessibility('pronouns')} required value={data.pronouns} onChange={next => update('pronouns', next)}
                       placeholder={c.pronounsSelect} options={pronounIds.map(value => ({ value: value, label: pronounNames[value] }))} />
                   </Field>
-                  <Field id="dateOfBirth" label={c.dateOfBirth} optional={c.optional}
+                  <Field id="dateOfBirth" label={c.dateOfBirth}
                     error={errors.dateOfBirth && errorText[errors.dateOfBirth]}>
-                    <ApplicationDatePicker mode="date" id="dateOfBirth" label={c.dateOfBirth} locale={locale}
+                    <ApplicationDatePicker mode="date" compact={compact} id="dateOfBirth" label={c.dateOfBirth} locale={locale}
                       value={data.dateOfBirth} invalid={Boolean(errors.dateOfBirth)} onChange={next => update('dateOfBirth', next)} />
                   </Field>
                 </div>
@@ -401,20 +403,34 @@ export function GeneralApplication({ locale, initialService, production = false 
                 </div>
               </section>
               <section className={s.section}><h3>{c.educationHeading}</h3><p className={s.sectionHint}>{c.educationHint}</p>
-                {activeEducations.map((education, index) => <fieldset className={s.education} key={index}><legend>{c.educationRecord} {index + 1}</legend>
-                  <div className={s.grid}>{(['school', 'country', 'degree', 'start', 'end'] as const).map(key => {
+                {activeEducations.map((education, index) => <fieldset className={s.education} key={index} aria-labelledby={`qualification-title-${index}`}>
+                  <legend><span className={s.educationHeader}>
+                    <span id={`qualification-title-${index}`}>{c.educationRecord} {index + 1}</span>
+                    {index > 0 && <button type="button" className={s.removeEducation} aria-label={`${c.remove} ${c.educationRecord} ${index + 1}`}
+                      onClick={() => setData(current => ({
+                        ...current,
+                        educations: current.educations.filter((_, i) => i !== index),
+                        evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index),
+                      }))}>
+                      <Trash2 size={15} aria-hidden="true" />{c.remove}
+                    </button>}
+                  </span></legend>
+                  <div className={s.grid}>{(['school', 'degree', 'country', 'start', 'end'] as const).map(key => {
                     const id = 'education.' + index + '.' + key;
                     const label = { school: c.school, country: c.studyCountry, degree: c.degree, start: c.start, end: c.end }[key];
-                    return <Field key={key} id={id} label={label} requiredMark fullWidth={key === 'degree'} error={errors[id] && errorText[errors[id]]}>{key === 'country' ?
+                    return <Field key={key} id={id} label={label} requiredMark className={key === 'country' ? s.inlineSelectField : undefined} error={errors[id] && errorText[errors[id]]}>{key === 'country' ?
                       <ApplicationSelect {...accessibility(id)} required value={education[key]} onChange={next => updateEducation(index, key, next)}
                         placeholder={c.select} options={countries} /> :
-                      key === 'start' || key === 'end' ? <ApplicationDatePicker mode="month" id={id} label={label} locale={locale}
+                      key === 'start' || key === 'end' ? <ApplicationDatePicker mode="month" compact={compact} id={id} label={label} locale={locale}
                         invalid={Boolean(errors[id])} value={education[key]} onChange={next => updateEducation(index, key, next)} /> : <ApplicationInput {...accessibility(id)} required maxLength={data.service === 'pre-evaluation' ? 200 : 300} placeholder={key === 'school' ? c.schoolPlaceholder : c.degreePlaceholder} value={education[key]} onValueChange={next => updateEducation(index, key, next)} />}
                     </Field>;
                   })}</div>
-                  {index > 0 && <button type="button" className={s.textButton} onClick={() => { setData(current => ({ ...current, educations: current.educations.filter((_, i) => i !== index), evaluationRequest: removeEvaluationEducation(current.evaluationRequest, index) })); }}>{c.remove} {c.educationRecord} {index + 1}</button>}
                 </fieldset>)}
-                {data.service === 'evaluation' && <button className={s.secondary} type="button" disabled={data.educations.length >= 10} onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}><Plus size={17} aria-hidden="true" />{c.addEducation}</button>}
+                {data.service === 'evaluation' && <GlassButton size="sm" material="tinted" className={`${s.glassAction} ${s.addEducation}`} pull={false}
+                  icon={<Plus aria-hidden="true" />} iconPosition="start" disabled={data.educations.length >= 10}
+                  onClick={() => setData(current => ({ ...current, educations: [...current.educations, emptyEducation()] }))}>
+                  {c.addEducation}
+                </GlassButton>}
               </section>
               {data.service === 'evaluation' && <>
                 <EvaluationServices locale={locale} value={data.evaluationRequest} educations={data.educations} errors={errors} onChange={updateEvaluation} />
