@@ -126,7 +126,7 @@ or simplified test page. Show available saved service, education, qualification
 associations, quote, delivery and mail details in shared sections; missing historical
 fields remain explicitly unavailable.
 
-Keep the lookup and result sections on the pale-blue page surface. Lead with the current status and show a released report near the summary. Group saved contact and education details in disclosures. Put the next-step guide beside the content on wide screens and in a bottom-right popover on narrow screens.
+Keep the lookup and result sections on the pale-blue page surface. Lead with the current status and show a released report near the summary. Use the flat Step 3 review template for saved application details. Only the draft supplies Edit actions. Read submitted fees from the saved quote and any confirmed office adjustment. Put the next-step guide beside the content on wide screens and in a bottom-right popover on narrow screens.
 
 Organize Status into application status, supporting documents, payment and report
 delivery. Gate controls by connected capabilities: never give isolated IDs a

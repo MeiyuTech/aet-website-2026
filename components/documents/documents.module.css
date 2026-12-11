@@ -10,6 +10,8 @@
 .panel button:focus-visible, .reset:focus-visible, .fields input:focus-visible, .fields select:focus-visible, .dropzone input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .headingRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .headingRow h2 { margin-bottom: 0; }
+.panel .refreshFiles { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+.refreshFiles:enabled:hover { background: var(--blue); }
 .fileName { overflow-wrap: anywhere; min-width: 0; }
 .fileName a { color: var(--action-blue); }
 .fileDetails { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 13px; margin-top: 8px; }

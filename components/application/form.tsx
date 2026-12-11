@@ -5,11 +5,12 @@ import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Pencil, Phone, Plus, RotateCcw, Save, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Phone, Plus, RotateCcw, Save, Upload } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
 import { EvaluationServices, EvaluationFees } from './evaluation-services';
+import { ApplicationReviewTemplate } from './review-template';
 import { ReportDeliveryFields, DeliveryReview } from './report-delivery';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import type { ReportDelivery } from '@/lib/application/delivery';
@@ -426,32 +427,20 @@ export function GeneralApplication({ locale, initialService, production = false 
             ]} />
           </>}
           {step === 2 && <>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.contactHeading}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(0)} aria-label={c.edit + ' · ' + c.contactHeading}>{c.edit}</GlassButton></div><dl className={s.reviewGrid}>
-              {reviewRow(c.contactName, data.contactName)}{reviewRow(c.email, data.email)}{reviewRow(c.phone, data.phone)}{reviewRow(c.officeLabel, officeNames[data.office])}
-            </dl></section>
-            <section className={s.reviewSection}><div className={s.reviewHeading}><h3>{c.detailsLabel}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + c.detailsLabel}>{c.edit}</GlassButton></div>
-              <dl className={s.reviewGrid}>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : '')}
-                {data.service === 'translation' ? <>{reviewRow(c.translationType, translations.find(item => item.value === data.translationType)?.label || '')}{reviewRow(c.sourceLanguage, data.sourceLanguage)}{reviewRow(c.targetLanguage, data.targetLanguage)}</> : <>
-                  {reviewRow(c.pronouns, pronounNames[data.pronouns])}
-                  {reviewRow(c.personHeading, [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' '))}
-                  {reviewRow(c.dateOfBirth, data.dateOfBirth)}
-                  {data.service === 'pre-evaluation' && reviewRow(pc.country, countryLabel(data.residenceCountry, locale))}
-                  {data.service === 'evaluation' && reviewRow(c.purpose, purposes.find(item => item.value === data.purpose)?.label || '')}
-                </>}
-              </dl>
-              {data.service !== 'translation' && activeEducations.map((education, index) => <div key={index} className={s.reviewEducation}><GraduationCap size={22} aria-hidden="true" /><div><strong>{education.degree}</strong><p>{education.school} · {countryLabel(education.country, locale)}</p><small>{education.start} — {education.end}</small></div></div>)}
-              {data.notes.trim() && <dl className={s.notesReview}>{reviewRow(c.notes, data.notes)}</dl>}
-            </section>
-            {data.service === 'evaluation' && <>
-              <section className={s.reviewSection}>
-                <div className={s.reviewHeading}><h3>{dc.title}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + dc.title}>{c.edit}</GlassButton></div>
-                <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />
-              </section>
-              <section className={s.reviewSection}>
-              <div className={s.reviewHeading}><h3>{ec.reviewTitle}</h3><GlassButton size="sm" className={s.glassAction} icon={<Pencil aria-hidden="true" />} iconPosition="start" pull={false} onClick={() => navigate(1)} aria-label={c.edit + ' · ' + ec.reviewTitle}>{c.edit}</GlassButton></div>
-              <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />
-              </section>
-            </>}
+            <ApplicationReviewTemplate locale={locale} onEdit={navigate}
+              contact={{ name: data.contactName, email: data.email, phone: data.phone, office: officeNames[data.office] }}
+              service={data.service === 'translation' ? [
+                [c.serviceLabel, c.translation], [c.translationType, translations.find(item => item.value === data.translationType)?.label],
+                [c.sourceLanguage, data.sourceLanguage], [c.targetLanguage, data.targetLanguage],
+              ] : [
+                [c.serviceLabel, data.service && services[data.service].title], [c.pronouns, pronounNames[data.pronouns]],
+                [c.personHeading, [data.firstName, data.middleName, data.lastName].filter(Boolean).join(' ')], [c.dateOfBirth, data.dateOfBirth],
+                data.service === 'pre-evaluation' ? [pc.country, countryLabel(data.residenceCountry, locale)] : [c.purpose, purposes.find(item => item.value === data.purpose)?.label],
+              ]}
+              education={data.service === 'translation' ? [] : activeEducations} notes={data.notes}
+              delivery={data.service === 'evaluation' && <DeliveryReview locale={locale} value={data.evaluationDelivery} email={data.email} />}
+              fees={data.service === 'evaluation' && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} />}
+            />
             {data.service === 'pre-evaluation' && <section className={s.reviewSection}>
               <h3>{pc.total}</h3><PreevaluationFees locale={locale} /><p className={s.sectionHint}>{pc.note}</p>
               <label className={s.termsChoice} data-field-error={errors.preevaluationTerms ? true : undefined}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>

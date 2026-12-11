@@ -1,4 +1,6 @@
 "use client";
+import { ApplicationReviewTemplate } from "@/components/application/review-template";
+import { applicationCopy } from "@/lib/application/copy";
 import { UploadRecovery } from "@/components/documents/upload-recovery";
 import { PreevalDocumentUploader } from "./document-uploader";
 import { FileDropzone } from "@/components/documents/upload-panel";
@@ -415,6 +417,11 @@ export function ApplicationResult({
         )}
       </>
     );
+  const reviewLocale = locale === "zh" || locale === "es" ? locale : "en";
+  const c = applicationCopy[reviewLocale];
+  const name = [app.first_name, app.middle_name, app.last_name].filter(Boolean).join(" ");
+  const offices: Record<string, string> = {miami: c.miami, la: c.la, sf: c.sf, boston: c.boston};
+  const pronouns: Record<string, string> = {mr: c.pronounsMr, ms: c.pronounsMs, mx: c.pronounsMx};
   const label = (value: string) => stateLabel(locale, value);
   return (
     <>
@@ -451,32 +458,18 @@ export function ApplicationResult({
           {error || loadError}
         </p>
       )}
-      <section className={s.card}>
-        <h2>{t.education}</h2>
-        <dl className={s.details}>
-          {[
-            [
-              t.contact,
-              [app.first_name, app.middle_name, app.last_name]
-                .filter(Boolean)
-                .join(" "),
-            ],
-            [t.email, app.email],
-            [t.schoolName, app.education.school_name],
-            [t.degreeObtained, app.education.degree_obtained],
-            [t.countryOfStudy, countryLabel(app.education.country_of_study, locale)],
-            [
-              t.step2,
-              app.education.start_date + " – " + app.education.end_date,
-            ],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <ApplicationReviewTemplate locale={reviewLocale}
+        contact={{ name: app.contact_name, email: app.email, phone: app.phone, office: offices[app.office] || app.office }}
+        service={[
+          [c.serviceLabel, c.preeval], [c.pronouns, pronouns[app.pronouns] || app.pronouns], [c.personHeading, name],
+          [c.dateOfBirth, app.date_of_birth], [t.country, countryLabel(app.country || "", locale)],
+        ]}
+        education={app.education ? [{
+          school: app.education.school_name, degree: app.education.degree_obtained, country: app.education.country_of_study || "",
+          start: app.education.start_date, end: app.education.end_date,
+        }] : []}
+        notes={app.customer_notes}
+      />
       <section className={s.card + " " + s.result}>
         <h2>{t.result}</h2>
         {app.result ? (

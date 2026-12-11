@@ -15,6 +15,7 @@ import { evaluationPath, evaluationServiceGroups, quoteEvaluation, selectEvaluat
 import type { EducationDraft, FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
 import { ApplicationSelect } from './application-select';
+import { FeeHeading, FeeTotal } from './review-fees';
 import s from './application.module.css';
 
 export function EvaluationServices({ locale, value, educations, errors, onChange }: {
@@ -100,7 +101,7 @@ export function EvaluationFees({ locale, value, delivery, educations, compact = 
     {compact && <h3>{c.fees}</h3>}
     {!quote.lines.length && !value.translation && <p className={s.feeNote}>{c.empty}</p>}
     <ul className={s.feeLines}>{quote.lines.map(line => <li key={line.id}>
-      <div className={s.feeLineHeading}><strong>{p('services.' + line.id)}</strong><span>{line.totalCents === null ? '—' : money(line.totalCents)}</span></div>
+      <FeeHeading label={p('services.' + line.id)} amount={line.totalCents === null ? '—' : money(line.totalCents)} />
       <p>{line.rate ? formatTurnaround(line.rate.turnaround!, p) + (hasEvaluationCutoff(line.rate) ? '*' : '') : c.selectTier}{usesEducation(line.id) && ' · ' + c.count.replace('{count}', String(line.educationIndexes.length))}</p>
       {hasEvaluationCutoff(line.rate) && <p>{p('notes.cutoff', { time: pricingPolicy.sameDayCutoff })}</p>}
       {!compact && <>
@@ -108,13 +109,13 @@ export function EvaluationFees({ locale, value, delivery, educations, compact = 
         <dl className={s.feeBreakdown}><div><dt>{c.baseFee}</dt><dd>{line.baseCents === null ? '—' : money(line.baseCents)}</dd></div>{line.additionalCount > 0 && <div><dt>{c.additionalFees} × {line.additionalCount}</dt><dd>{money(line.additionalCents)}</dd></div>}</dl>
       </>}
     </li>)}{deliveryQuote.lines.map(line => <li key={line.rate.id}>
-      <div className={s.feeLineHeading}><strong>{p('services.' + line.rate.label)}{line.quantity > 1 ? ' × ' + line.quantity : ''}</strong><span>{range(line.minCents, line.maxCents)}</span></div>
+      <FeeHeading label={p('services.' + line.rate.label) + (line.quantity > 1 ? ' × ' + line.quantity : '')} amount={range(line.minCents, line.maxCents)} />
       {line.rate.turnaround && <p>{formatTurnaround(line.rate.turnaround, p)}</p>}
     </li>)}</ul>
     {value.translation && <ul className={s.pendingFees}>
       {value.translation && <li><span>{c.translation}</span><strong>{c.awaitingQuote}</strong></li>}
     </ul>}
-    <div className={s.quoteTotal}><span>{c.subtotal}</span><strong>{quote.hasPricedServices ? range(quote.subtotalCents + deliveryQuote.minCents, quote.subtotalCents + deliveryQuote.maxCents) : '—'}</strong></div>
+    <FeeTotal label={c.subtotal} amount={quote.hasPricedServices ? range(quote.subtotalCents + deliveryQuote.minCents, quote.subtotalCents + deliveryQuote.maxCents) : '—'} />
     {quote.incomplete && <p className={s.feeNote}>{c.incomplete}</p>}
     {deliveryQuote.incomplete && <p className={s.feeNote}>{dc.incomplete}</p>}
     {deliveryQuote.needsQuote && <p className={s.feeNote}>{dc.rangeNote}</p>}

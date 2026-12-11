@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { Check, CircleCheck, FileText, Info, UploadCloud } from 'lucide-react';
+import { Check, CircleCheck, FileText, Info, RefreshCw, UploadCloud } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatFileSize } from '@/lib/dropbox/shared';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
@@ -15,7 +15,11 @@ export function UploadedFilesPanel({ children, onRefresh, disabled }: {
   const titleId = useId();
   return <section aria-labelledby={titleId} className={styles.panel}>
     <div className={styles.headingRow}><h2 id={titleId}>{t('files')}</h2>
-      <button type="button" onClick={onRefresh} disabled={disabled}>{t('refresh')}</button></div>
+      <button type="button" className={styles.refreshFiles} onClick={onRefresh} disabled={disabled}
+        aria-label={t('refresh')} title={t('refresh')}>
+        <RefreshCw size={18} aria-hidden="true" />
+      </button>
+    </div>
     {children}
   </section>;
 }
