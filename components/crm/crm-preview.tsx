@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, Calculator, Check,
   CheckCheck, ChevronLeft, ChevronRight, CircleCheck, Clock3, PanelRight,
-  CreditCard, FileCheck2, FileText, FolderOpen, GraduationCap, LayoutDashboard,
+  CreditCard, FileCheck2, FileText, FolderOpen, Globe, GraduationCap, LayoutDashboard,
   Link2, Mail, MapPin,  Plus, RotateCcw, Search, Upload, X,
 } from 'lucide-react';
 import {
@@ -241,8 +241,9 @@ export default function CRMPreview() {
     <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
     {menuOpen && <button className={s.menuBackdrop} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
     <aside ref={sidebarRef} id="crm-navigation" className={s.sidebar + (menuOpen ? ' ' + s.sidebarOpen : '')}>
-      <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-logo-header.svg" width="190" height="44" alt="American Education and Translation Services,CORP (AET)" /></a>
-      <div className={s.workspaceLabel}><span className={s.workspaceMark}><LayoutDashboard size={17} /></span><div>AET Workspace<small>Client services</small></div><span className={s.liveDot} /></div>
+      <div className={s.sidebarHeader}>
+        <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>
+      </div>
       <p className={s.navLabel}>WORKSPACE</p>
       <nav aria-label="CRM navigation" className={s.nav}>
         {navigation.map(item => <button type="button" key={item.id} onClick={() => item.id === 'equivalency' ? window.location.assign('/admin/CRM') : changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined}>
@@ -256,7 +257,7 @@ export default function CRMPreview() {
       </nav>
       <div className={s.sidebarBottom}>
         <div className={s.previewCard}><span className={s.previewIcon}><LayoutDashboard size={18} /></span><strong>Preview workspace</strong><p>Explore with sample data.<br />Changes reset on refresh.</p><button onClick={reset}><RotateCcw size={13} />Reset preview</button></div>
-        <a className={s.websiteLink} href="/">Visit AET website</a>
+        <a className={s.websiteLink} href="/"><Globe size={18} strokeWidth={1.7} aria-hidden="true" /><span>Visit AET</span></a>
         <div className={s.profile}><span>AT</span><div>AET team<small>Preview workspace</small></div><Badge tone="blue">Demo</Badge></div>
       </div>
     </aside>

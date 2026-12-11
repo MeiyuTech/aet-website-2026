@@ -21,28 +21,22 @@
 .srOnly, .skipLink:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .skipLink:focus { position: fixed; top: 10px; left: 250px; z-index: 100; padding: 14px; background: white; }
 .sidebar { width: 232px; height: 100dvh; position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; z-index: 20; background: #fff; border-right: 1px solid var(--crm-border); padding: 0 17px; overflow-y: auto; }
-.brand { display: flex; min-height: 91px; align-items: center; padding: 0 3px; }
-.brand img { display: block; max-width: 100%; height: auto; }
-.workspaceLabel { padding: 16px 8px 23px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--crm-border); font-size: 13px; font-weight: 600; }
-.workspaceMark { display: grid; place-items: center; background: #eaf2f8; width: 34px; height: 34px; border: 1px solid #dbe8f2; border-radius: 9px; color: #466a88; }
-.workspaceLabel small { display: block; font-size: 13px; font-weight: 500; color: var(--crm-muted); margin-top: 2px; }
-.liveDot { width: 6px; height: 6px; background: #4e917c; border-radius: 50%; margin-left: auto; }
+.sidebarHeader { position: relative; display: grid; justify-items: center; align-content: center; min-height: 84px; border-bottom: 1px solid var(--crm-border); }
+.brand { display: grid; place-items: center; min-height: 44px; }
+.brand img { display: block; width: 68px; max-width: 100%; height: auto; }
 .workspace .navLabel { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; color: #8794a0; padding: 25px 11px 10px; }
 .nav { display: flex; flex-direction: column; gap: 5px; }
-.nav button, .nav a { min-height: 43px; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; color: #647484; padding: 10px 12px; border-radius: 7px; font-size: 14px; }
-.nav button:hover, .nav a:hover { background: #f4f7fa; color: var(--crm-text); }
+.nav button, .nav a, .websiteLink, .refreshButton { min-height: 44px; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; color: #647484; padding: 10px 12px; border-radius: 7px; font-size: 14px; }
+.nav button:hover, .nav a:hover, .websiteLink:hover, .refreshButton:hover:enabled { background: #f4f7fa; color: var(--crm-text); }
 .nav .navActive { color: #284f75; background: #eaf2f9; font-weight: 600; }
 .nav .navActive svg { color: #396789; }
 .sidebarBottom { margin-top: auto; padding-top: 50px; }
-.workspace .refreshButton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 1px solid var(--crm-border); border-radius: 7px; color: #426c8c; font-size: 14px; }
-.refreshButton:hover:enabled { background: #f4f7fa; }
 .previewCard { background: #f6f9fc; padding: 17px 15px 14px; border: 1px solid #e7eef4; border-radius: 10px; }
 .previewIcon { display: inline-grid; place-items: center; color: #6b89a2; margin-bottom: 7px; }
 .previewCard strong { display: block; font-size: 14px; font-weight: 600; }
 .previewCard p { color: #7e8c99; font-size: 13px; margin: 6px 0 12px; }
 .previewCard button { display: flex; align-items: center; gap: 6px; color: #426c8c; font-size: 13px; padding: 0; }
-.websiteLink { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; margin: 16px 0; padding: 10px 8px; border: 1px solid #f0d5c9; border-radius: 7px; color: var(--orange); background: #fff4ee; font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
-.websiteLink:hover { color: var(--orange-hover); background: #fde7dc; }
+.websiteLink { margin-block: 8px 16px; }
 .websiteLink svg, .nav svg { flex-shrink: 0; }
 .profile { border-top: 1px solid var(--crm-border); padding: 18px 1px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
 .profile > span:first-child { display: grid; place-items: center; width: 33px; height: 33px; background: #e8eef2; border: 3px solid #fff; outline: 1px solid #e4e9ed; border-radius: 50%; color: #547086; font-size: 13px; font-weight: 600; }
@@ -602,20 +596,16 @@
 .mailIcon svg { flex-shrink: 0; }
 
 /* Desktop icon rail; mobile keeps its full-width drawer navigation. */
-.brand .brandEmblem, .mobileWorkspaceMark { display: none; }
-.workspace .sidebarToggle { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid #dbe8f2; border-radius: 8px; color: #466a88; background: #eaf2f8; }
+.workspace .sidebarToggle { position: absolute; inset-inline-end: 0; align-self: center; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid #dbe8f2; border-radius: 8px; color: #466a88; background: #eaf2f8; }
 .workspace .sidebarToggle:hover { color: var(--ink); background: #dceaf4; }
 @media (min-width: 761px) {
   .sidebar { transition: width .18s ease; }
   .mainShell { transition: margin-left .18s ease; }
   .workspaceCollapsed .sidebar { width: 72px; padding-inline: 13px; }
   .workspaceCollapsed .mainShell { margin-left: 72px; }
-  .workspaceCollapsed .brand { justify-content: center; min-height: 80px; padding: 0; }
-  .workspaceCollapsed .brandWordmark { display: none; }
-  .workspaceCollapsed .brandEmblem { display: block; width: 40px; height: 40px; }
-  .workspaceCollapsed .workspaceLabel { padding: 0 0 14px; justify-content: center; }
-  .workspaceCollapsed .sidebarToggle { width: 44px; height: 44px; }
-  .workspaceCollapsed .workspaceLabel > div, .workspaceCollapsed .liveDot,
+  .workspaceCollapsed .sidebarHeader { gap: 6px; padding-block: 10px; }
+  .workspaceCollapsed .brand img { width: 40px; }
+  .workspaceCollapsed .sidebarToggle { position: static; }
   .workspaceCollapsed .navLabel, .workspaceCollapsed .nav span,
   .workspaceCollapsed .previewIcon,
   .workspaceCollapsed .previewCard strong, .workspaceCollapsed .previewCard p,
@@ -627,17 +617,15 @@
   .workspaceCollapsed .previewCard { padding: 0; background: none; border: 0; }
   .workspaceCollapsed .previewCard button { justify-content: center; width: 44px; min-height: 44px; border-radius: 7px; }
   .workspaceCollapsed .previewCard button:hover { background: #eaf2f8; }
-  .workspaceCollapsed .refreshButton { width: 44px; }
-  .workspaceCollapsed .websiteLink { width: 44px; padding: 0; margin-block: 8px 16px; }
+  .workspaceCollapsed :is(.refreshButton, .websiteLink) { justify-content: center; width: 44px; padding: 0; }
   .workspaceCollapsed .profile { flex-direction: column; padding-block: 16px; gap: 8px; }
   .workspaceCollapsed .profile > button { width: 44px; min-height: 44px; }
 }
 @media (max-width: 760px) {
   .workspace .sidebarToggle { display: none; }
-  .mobileWorkspaceMark { display: grid; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .mainShell, .websiteLink { transition: none; }
+  .sidebar, .mainShell { transition: none; }
 }
 
 .documentNameLink { display: inline-flex; align-items: baseline; gap: 6px; color: var(--action-blue); text-decoration: none; }
@@ -689,7 +677,7 @@
 .listToolbar :is(.officeField, .sortField), .queryField > [data-glass-host] { width: 100%; min-width: 0; }
 
 @media (min-width: 761px) and (min-height: 600px) {
-  .listMain { display: flex; flex-direction: column; height: 100dvh; }
+  .main.listMain { position: relative; container: crm-list / inline-size; height: 100dvh; padding-bottom: 0; }
   .listMain .tablePanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .listMain .pagination { flex: none; }
   .listMain .tableWrap, .listMain .empty { flex: 1; min-height: 0; overflow: auto; }
@@ -719,15 +707,51 @@
   }
 }
 
-.main.listMain { padding-top: 16px; }
-.listMain .headingIntro { margin-bottom: 2px; }
+.main.listMain { padding-top: 10px; }
 .listMain .pageHeading h1 { margin-bottom: 2px; line-height: 1.15; }
 .listMain .pageHeading {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 16px;
+}
+@media (min-width: 761px) {
+  .listMain .headingIntro, .listMain .headingDot { display: none; }
+}
+@media (min-width: 761px) {
+  .listMain .pageFooter { display: none; }
+}
+/* Keep clearance at the end of the scrollable records, not below the viewport. */
+@container crm-list (min-width: 0px) {
+  .tablePanel { --dock-clearance: calc(88px + env(safe-area-inset-bottom)); }
+  .listMain .tableWrap {
+    padding-bottom: var(--dock-clearance);
+    scroll-padding-bottom: var(--dock-clearance);
+  }
+  .listMain .pagination {
+    position: absolute;
+    inset-inline: 36px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    height: 66px;
+    border: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  .listMain .pagination > * {
+    pointer-events: auto;
+    background: rgb(255 255 255 / 92%);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+}
+@container crm-list (width < 820px) {
+  .listMain .tablePanel { --dock-clearance: calc(128px + env(safe-area-inset-bottom)); }
+  .listMain .pagination { bottom: calc(80px + env(safe-area-inset-bottom)); height: 40px; }
+}
+@container crm-list (820px <= width < 1140px) {
+  .mainShell:has(.dock[data-search-open="true"]) .tablePanel { --dock-clearance: calc(128px + env(safe-area-inset-bottom)); }
+  .mainShell:has(.dock[data-search-open="true"]) .pagination { bottom: calc(80px + env(safe-area-inset-bottom)); height: 40px; }
 }
 .headerMenus { display: flex; align-items: center; gap: 8px; }
 .headerMenus :is(.optionsTrigger, .toolsTrigger) { position: relative; isolation: isolate; }

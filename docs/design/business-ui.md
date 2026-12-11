@@ -210,8 +210,9 @@ mail remain English. Staff sign-in is separate.
   in both Live/Test. Test labels and unavailable delivery actions reflect capability.
 - Desktop sidebar collapses to a remembered 72px icon rail with emblem, accessible
   labels/tooltips, active state, refresh, website and account actions. Expand content
-  without resetting filters/refetching. Mobile keeps the full drawer. Visit AET
-  website uses orange text, pale orange background and globe, without trailing arrow.
+  without resetting filters/refetching. Center the standalone AET emblem above
+  navigation in both the desktop sidebar and mobile drawer. Refresh and Visit AET
+  use the same borderless icon-and-label style as the navigation links.
 - GPA calculator and all other sidebar destinations use their leading feature
   icon and text only, with no trailing outbound-link arrow. Opening a new tab
   does not exempt a link from the [global arrow prohibition](README.md#interaction-accessibility-and-language).

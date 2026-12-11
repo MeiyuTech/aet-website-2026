@@ -168,10 +168,9 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
     {menuOpen && <button className={s.menuBackdrop} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
     <aside ref={sidebarRef} id="crm-navigation" className={s.sidebar + (menuOpen ? ' ' + s.sidebarOpen : '')}>
-      <a className={s.brand} href="/" aria-label="AET website"><img className={s.brandWordmark} src="/brand/aet-logo-header.svg" width="190" height="44" alt="American Education and Translation Services,CORP (AET)" /><img className={s.brandEmblem} src="/brand/aet-icon-192.png" width="40" height="40" alt="" /></a>
-      <div className={s.workspaceLabel}>
+      <div className={s.sidebarHeader}>
+        <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>
         <button type="button" className={s.sidebarToggle} onClick={toggleSidebar} aria-expanded={!sidebarCollapsed} aria-controls="crm-navigation" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button>
-        <span className={s.workspaceMark + ' ' + s.mobileWorkspaceMark}><LayoutDashboard size={17} /></span><div>AET Workspace<small>Client services</small></div><span className={s.liveDot} />
       </div>
       <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
         <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
@@ -182,9 +181,9 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
       <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title={sidebarCollapsed ? 'GPA calculator (opens in a new tab)' : undefined}><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title={sidebarCollapsed ? 'Email Templates' : undefined}><Mail size={18} /><span>Email Templates</span></a>}</nav>
       <div className={s.sidebarBottom}>
         <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title={sidebarCollapsed ? 'Refresh' : undefined}>
-          <RotateCcw size={17} aria-hidden="true" /><span>Refresh</span>
+          <RotateCcw size={18} strokeWidth={1.7} aria-hidden="true" /><span>Refresh</span>
         </button>
-        <a className={s.websiteLink} href="/" aria-label="Visit AET website" title={sidebarCollapsed ? 'Visit AET website' : undefined}><Globe size={18} /><span>Visit AET website</span></a>
+        <a className={s.websiteLink} href="/" aria-label="Visit AET" title={sidebarCollapsed ? 'Visit AET' : undefined}><Globe size={18} strokeWidth={1.7} aria-hidden="true" /><span>Visit AET</span></a>
         <div className={s.profile}><span title={snapshot?.staff.email}>AT</span><div>AET team<small title={snapshot?.staff.email}>{snapshot?.staff.email || 'Loading…'}</small></div><button className={s.iconButton} aria-label="Sign out" title={sidebarCollapsed ? 'Sign out' : undefined} onClick={signOut}><LogOut size={16} /></button></div>
       </div>
     </aside>
