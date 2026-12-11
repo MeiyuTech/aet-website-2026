@@ -1,12 +1,13 @@
 'use client';
 
+import { useWorkspaceResults } from './use-workspace-results';
+import { ApplicationRecords } from './application-records';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CheckCheck, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail,  PanelLeftClose, PanelLeftOpen, PanelRight, Plus, RotateCcw, Search, SlidersHorizontal, Truck, Upload, X } from 'lucide-react';
-import { WORKSPACE_PAGE_SIZE, date, label, money, officeCodes, purposeLabel, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceSnapshot, type WorkspaceView } from '@/lib/crm/contracts';
-import { Badge, OfficeBadge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
+import { ArrowDownToLine, ArrowRight, Calculator, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { WORKSPACE_PAGE_SIZE, label, money, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceView } from '@/lib/crm/contracts';
+import { Badge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
 import CaseDrawer from './case-drawer';
-import CompletionProgress from './completion-progress';
 import RecordsSkeleton from './records-skeleton';
 import LiveCaseDrawer from './live-case-drawer';
 import { usePreviewDocumentCounts } from './document-counts';
@@ -42,39 +43,11 @@ const showOverviewCards = false;
 const sidebarPreferenceKey = 'aet.crm.sidebar-collapsed';
 type Modal = 'payment' | 'import' | null;
 
-function mobileUpdatedDate(value: string) {
-  const day = date(value);
-  if (day === 'Not recorded') return day;
-  return new Date(value).toLocaleDateString('en-US', {
-    timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric',
-    year: day.slice(0, 4) === date(new Date().toISOString()).slice(0, 4) ? undefined : 'numeric',
-  });
-}
-
-function DetailTrigger({ row, section, onOpen, compact = false }: { compact?: boolean; row: WorkspaceRow; section: 'education' | 'service'; onOpen: () => void }) {
-  const title = section === 'education' ? row.educations[0]?.degree || 'Not provided' : row.service;
-  const hint = section === 'education' ? row.educations[0]?.school || 'No education records' : purposeLabel(row.purpose);
-  if (section === 'education' && !row.educations.length) return <div className={s.detailCellEmpty}><span className={s.cellTitle}>{title}</span>{!compact && <small className={s.cellHint}>{hint}</small>}</div>;
-  return <button type="button" className={s.detailCell} aria-label={`View ${section} for ${row.name}`} aria-haspopup="dialog" onClick={onOpen}>
-    <span className={s.cellTitle}>
-      {!compact && <PanelRight size={14} aria-hidden="true" />}
-      <span>{title}{section==='service'&&row.mailDelivery&&<span className={s.mailIcon} title="Need to mail hard copy" role="img" aria-label="Mail delivery requested"><Truck size={17}/></span>}</span>
-    </span>
-    {(!compact || (section === 'education' && row.educations[0]?.school)) && <small className={s.cellHint}>{hint}</small>}
-  </button>;
-}
-
-function PaymentTrigger({ row, liveData, onOpen, compact = false }: { compact?: boolean; row: WorkspaceRow; liveData?: boolean; onOpen: () => void }) {
-  return <button type="button" className={`${s.detailCell} ${s.paymentTrigger}`} aria-label={`View payment for ${row.name}`} aria-haspopup="dialog" onClick={onOpen}>
-    <span className={s.cellTitle}>{!compact && <PanelRight size={14} aria-hidden="true" />}<span className={s.amount}>{(liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}</span></span>
-    <small className={row.payment_status === 'paid' ? s.paymentPaid : s.paymentPending}>{!compact && row.payment_status === 'paid' && <CheckCheck size={12} />}{label(row.payment_status)}</small>
-  </button>;
-}
-
 export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false, initialView = 'applications', initialCase = null }: { emailPreviewEnabled?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
   const [view, setView] = useState(initialView), [filter, setFilter] = useState<WorkspaceFilter>('all');
+  const isList = view === 'applications' || view === 'formal' || view === 'equivalency';
   const [search, setSearch] = useState(''), [office, setOffice] = useState('all'), [sort, setSort] = useState('newest'), [page, setPage] = useState(1);
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState<CaseReference | null>(initialCase), [detailTab, setDetailTab] = useState('overview');
   const [modal, setModal] = useState<Modal>(null), [menuOpen, setMenuOpen] = useState(false), [toast, setToast] = useState(''), [exporting, setExporting] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -95,16 +68,11 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     try { localStorage.setItem(sidebarPreferenceKey, String(next)); }
     catch { /* Remembering the preference is optional. */ }
   }
-  const query = new URLSearchParams({ ...(preview?{source:'preview'}:{}), view, filter, office, q: search, sort, page: String(page) }).toString();
-  useEffect(() => {
-    const controller = new AbortController(); setLoading(true); setError('');
-    const timer = setTimeout(() => request<WorkspaceSnapshot>('/api/staff-workspace?' + query, undefined, controller.signal).then(value => { setSnapshot(value); setLoading(false); }).catch(e => {
-      if (e.name === 'AbortError') return;
-      setSnapshot(null); setLoading(false); setError(errorMessage(e));
-      if (e instanceof WorkspaceError && e.status === 401) location.assign('/admin/login');
-    }), 180);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [query, revision]);
+  const query = new URLSearchParams({
+    ...(preview ? {source:'preview'} : {}), view, filter, office, q:search, sort,
+    ...(!isList ? {page:String(page)} : {}),
+  }).toString();
+  const { snapshot, loading, error, loadMore, appending, moreError } = useWorkspaceResults(query,revision,isList);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 5000); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => {
     if (!menuOpen) return;
@@ -118,11 +86,11 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   const changeView = (value: WorkspaceView) => { setView(value); setSearchOpen(false); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
   const open = (row: CaseReference, tab = 'overview') => { setSelected({ id: row.id, kind: row.kind, historical: row.historical }); setDetailTab(tab); };
   const openModal = (value: Modal) => { setMenuOpen(false); setModal(value); };
-  const rows = loading ? [] : snapshot?.rows || [], stats = snapshot?.stats;
-  const total = snapshot?.total || 0, visiblePage = snapshot?.page || 1, pageSize = snapshot?.pageSize || WORKSPACE_PAGE_SIZE, pages = Math.max(1, Math.ceil(total / pageSize));
+  const rows = loading ? [] : snapshot?.rows || [], stats = snapshot && 'stats' in snapshot ? snapshot.stats : null;
+  const paged = snapshot && 'page' in snapshot ? snapshot : null;
+  const total = paged?.total ?? rows.length, visiblePage = paged?.page || 1, pageSize = paged?.pageSize || WORKSPACE_PAGE_SIZE, pages = Math.max(1, Math.ceil(total / pageSize));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(visiblePage - 2, pages - 4)) + i);
-  const isList = ['applications', 'formal', 'equivalency'].includes(view);
-  const documentCounts = usePreviewDocumentCounts(loading ? null : snapshot, preview && isList);
+  const documentCounts = usePreviewDocumentCounts(loading ? null : snapshot, preview && isList, query + ':' + revision);
   const historicalSelection = selected?.historical ? snapshot?.rows.find(row => row.historical && row.kind === selected.kind && row.id === selected.id) : undefined;
   const documentHint = (row: WorkspaceRow) => row.historical ? 'Legacy · Read only' : documentCountLabel(preview && row.intakeVersion === 2 ? documentCounts[row.id] : row.files.filter(file => file.kind === 'document').length);
   function closeSearch() {
@@ -257,37 +225,13 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
                 options={sortOptions} onValueChange={changeSort} />
           </div>}
           {loading ? <RecordsSkeleton label={'Loading ' + names[view].toLowerCase()} /> : error ? <div className={s.empty} role="alert"><p>{error}</p><button className={s.secondaryButton} onClick={refresh}>Try again</button></div> : <>
-            {isList && rows.length > 0 && <><div className={s.tableWrap} role="region" aria-label="Application records" tabIndex={0}><table className={s.table}><thead><tr><th scope="col"><span aria-hidden="true">#</span><span className={s.srOnly}>Row number</span></th><th scope="col">UPDATED AT</th><th>EVALUEE NAME</th><th>EDUCATION</th><th>SERVICE</th><th>PAYMENT</th><th>STATUS</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.kind + row.id} className={s.clickableRow} tabIndex={0} aria-label={'View '+row.name} aria-haspopup="dialog" onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea'))open(row);}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(row);}}}><td className={s.rowNumber}>{(visiblePage - 1) * pageSize + index + 1}</td><td className={s.updated}><time dateTime={row.updated_at}>{date(row.updated_at)}</time></td><td><button className={s.clientCell} onClick={() => open(row)}><OfficeBadge office={row.office} /><span><strong>{row.name}</strong><small title={row.id}>{row.id}</small></span></button></td><td><DetailTrigger row={row} section="education" onOpen={() => open(row, 'education')} /></td><td><DetailTrigger row={row} section="service" onOpen={() => open(row, 'service')} /></td><td><PaymentTrigger row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} /></td><td><Badge tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}><span className={s.statusDot} />{label(row.status)}</Badge><CompletionProgress value={row.completion}/>{!snapshot?.liveData && <small className={s.cellHint}>{documentHint(row)}</small>}</td></tr>)}</tbody></table></div>
-              <div className={s.mobileCards}>
-                {rows.map(row => (
-                  <article key={row.kind + row.id} className={s.recordSummary}
-                    onClick={event => { if (!(event.target as Element).closest('button,a')) open(row); }}>
-                    <header className={s.recordHeader}>
-                      <button type="button" className={s.recordName} aria-label={'View ' + row.name}
-                        aria-haspopup="dialog" onClick={() => open(row)}>{row.name}</button>
-                      <Badge tone={row.status === 'completed' ? 'green' : row.status === 'processing' ? 'blue' : 'neutral'}>{label(row.status)}</Badge>
-                      <div className={s.recordId}>
-                        {row.office && officeCodes[row.office] ? <OfficeBadge office={row.office} /> : <span>{row.office || 'Unassigned'}</span>}
-                        <span>{row.id}</span>
-                      </div>
-                      <time dateTime={row.updated_at} title={date(row.updated_at)}>Updated {mobileUpdatedDate(row.updated_at)}</time>
-                    </header>
-                    <dl className={s.recordDetails}>
-                      <dt>Service</dt><dd><DetailTrigger compact row={row} section="service" onOpen={() => open(row, 'service')} /></dd>
-                      <dt>Education</dt><dd><DetailTrigger compact row={row} section="education" onOpen={() => open(row, 'education')} /></dd>
-                    </dl>
-                    <footer className={s.recordFooter}>
-                      <PaymentTrigger compact row={row} liveData={snapshot?.liveData} onOpen={() => open(row, 'payment')} />
-                      {!snapshot?.liveData && <small>{row.historical ? 'Read only' : documentHint(row)}</small>}
-                    </footer>
-                    <CompletionProgress value={row.completion} />
-                  </article>
-                ))}
-              </div></>}
+            {isList && rows.length > 0 && <ApplicationRecords rows={rows} liveData={snapshot?.liveData}
+              documentHint={documentHint} open={open} hasMore={!!(snapshot && 'nextCursor' in snapshot && snapshot.nextCursor)}
+              loadMore={loadMore} appending={appending} moreError={moreError} />}
             {view === 'payments' && <div className={s.alternateList}>{rows.map(row => <button key={row.kind + row.id} className={s.paymentRow} onClick={() => open(row, 'payment')}><span className={s.fileIcon}><CreditCard size={20} /></span><span className={s.paymentClient}><strong>{row.name}</strong><small>{row.service} · {row.office || 'Unassigned'}</small></span><Badge tone={row.payment_status === 'paid' ? 'green' : 'amber'}>{label(row.payment_status)}</Badge><strong className={s.paymentAmount}>{(snapshot?.liveData || row.historical) && row.amount === null ? 'Not recorded' : money(row.amount)}</strong></button>)}</div>}
             {view === 'documents' && <div className={s.alternateList}>{rows.map(row => <div className={s.documentGroup} key={row.kind + row.id}><div className={s.documentHeading}><button onClick={() => open(row, 'documents')}>{row.name}</button><span>{row.service} · {row.office || 'Unassigned'}</span></div><div className={s.documentItems}>{row.files.map(file => <button className={s.documentItem} key={file.id} onClick={() => open(row, 'documents')}><FileText size={20} /><span>{file.name}</span><Badge tone="blue">{file.kind === 'report' ? 'Report' : 'Document'}</Badge></button>)}</div></div>)}</div>}
             {!rows.length && snapshot?.liveData && view==='documents' ? <div className={s.empty}><FolderOpen size={30}/><h3>Documents remain in the previous workspace</h3><p>Existing files have not been indexed here. No files were moved or deleted.</p></div> : !rows.length && <div className={s.empty}><Search size={30} /><h3>No {view === 'documents' ? 'documents' : 'applications'} found</h3><p>Try a different name, office, or status.</p><button className={s.secondaryButton} onClick={() => { setSearch(''); setOffice('all'); setFilter('all'); setPage(1); }}>Clear filters</button></div>}
-            <div className={s.pagination}><span>Showing <strong>{total ? (visiblePage - 1) * pageSize + 1 : 0}–{Math.min(visiblePage * pageSize, total)}</strong> of <strong>{total}</strong> applications</span><div><button aria-label="Previous page" disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={16} /></button>{pageNumbers.map(n => <button key={n} className={visiblePage === n ? s.pageActive : ''} aria-label={'Page ' + n} aria-current={visiblePage === n ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>)}<button aria-label="Next page" disabled={visiblePage === pages} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={16} /></button></div></div>
+            {!isList && <div className={s.pagination}><span>Showing <strong>{total ? (visiblePage - 1) * pageSize + 1 : 0}–{Math.min(visiblePage * pageSize, total)}</strong> of <strong>{total}</strong> applications</span><div><button aria-label="Previous page" disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={16} /></button>{pageNumbers.map(n => <button key={n} className={visiblePage === n ? s.pageActive : ''} aria-label={'Page ' + n} aria-current={visiblePage === n ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>)}<button aria-label="Next page" disabled={visiblePage === pages} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={16} /></button></div></div>}
           </>}
         </section><footer className={s.pageFooter}><span>AET Workspace <span> / </span> Client services</span><span>{snapshot?.liveData ? 'Read-only historical records' : snapshot?.cloudPreview ? 'Isolated test applications' : 'Assigned offices only'}</span></footer>
       </main>

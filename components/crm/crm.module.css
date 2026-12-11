@@ -729,30 +729,9 @@
     padding-bottom: var(--dock-clearance);
     scroll-padding-bottom: var(--dock-clearance);
   }
-  .listMain .pagination {
-    position: absolute;
-    inset-inline: 36px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    height: 66px;
-    border: 0;
-    padding: 0;
-    pointer-events: none;
-  }
-  .listMain .pagination > * {
-    pointer-events: auto;
-    background: rgb(255 255 255 / 92%);
-    border-radius: 8px;
-    padding: 4px 6px;
-  }
 }
-@container crm-list (width < 820px) {
-  .listMain .tablePanel { --dock-clearance: calc(128px + env(safe-area-inset-bottom)); }
-  .listMain .pagination { bottom: calc(80px + env(safe-area-inset-bottom)); height: 40px; }
-}
-@container crm-list (820px <= width < 1140px) {
-  .mainShell:has(.dock[data-search-open="true"]) .tablePanel { --dock-clearance: calc(128px + env(safe-area-inset-bottom)); }
-  .mainShell:has(.dock[data-search-open="true"]) .pagination { bottom: calc(80px + env(safe-area-inset-bottom)); height: 40px; }
-}
+.feedStatus { color: var(--crm-muted); text-align: center; font-size: 13px; padding: 12px; }
+.feedStatus:empty { padding: 0; }
 .headerMenus { display: flex; align-items: center; gap: 8px; }
 .headerMenus :is(.optionsTrigger, .toolsTrigger) { position: relative; isolation: isolate; }
 .headerMenus .toolsTrigger { width: 48px; padding-inline: 0; }

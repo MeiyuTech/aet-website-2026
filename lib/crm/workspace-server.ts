@@ -1,3 +1,4 @@
+import { projectWorkspaceBatch } from './workspace-feed';
 import { completionFor } from './completion';
 import { paymentScope } from '../application-core/converged-payment-state';
 import { formalCore, formalRows, formalFiles, formalPayments } from '../application-core/formal-store';
@@ -11,27 +12,35 @@ import { pilotBase, projectedTotal } from '../preeval/saved-pricing';
 import { AppError } from '../preeval/domain';
 import { WORKSPACE_PAGE_SIZE, type WorkspaceSnapshot } from './contracts';
 
-const officeNames = ['Boston','New York','Miami','San Francisco','Los Angeles'];
-export const workspaceQuery = z.object({
-  view: z.enum(['applications','formal','equivalency','payments','documents']).default('applications'),
-  filter: z.enum(['all','paid','attention','processing','completed']).default('all'),
-  office: z.string().max(50).default('all'), q: z.string().trim().max(100).default(''),
-  sort: z.enum(['newest','oldest','name']).default('newest'),
-  page: z.coerce.number().int().min(1).max(100000).default(1),
-  export: z.literal('csv').optional(),
-}).strict();
+import { officeNames, workspaceQuery } from './workspace-query';
+export { workspaceQuery } from './workspace-query';
 
 /** Scope the entire dataset before computing metrics, lists, files or exports. */
 export async function workspaceSnapshot(raw: Record<string,string>, staff: Row, includeHistory = false): Promise<WorkspaceSnapshot> {
   const sql = db();
-  if (includeHistory && (!coreRuntimeEnabled() || !configuration().production || !z.uuid().safeParse(staff.id).success || !Array.isArray(staff.offices)))
-    throw new AppError('access_denied', 403);
+  validateHistory(staff, includeHistory);
   if (coreRuntimeEnabled()) {
     const { createCoreShadowReader } = await import('../application-core/reader');
     return (await createCoreShadowReader(sql)).workspace(raw,{role:'staff',email:staff.email,
       offices:staff.offices || officeNames,includeUnassigned:staff.offices ? Boolean(staff.include_unassigned) : true}, includeHistory ? staff.id : undefined);
   }
   return projectWorkspaceRecords(sql, legacyRecords(sql), raw, staff, configuration().cloudPreview);
+}
+
+function validateHistory(staff: Row, includeHistory: boolean) {
+  if (includeHistory && (!coreRuntimeEnabled() || !configuration().production || !z.uuid().safeParse(staff.id).success || !Array.isArray(staff.offices)))
+    throw new AppError('access_denied', 403);
+}
+
+export async function workspaceBatch(raw: Record<string,string>, staff: Row, includeHistory: boolean) {
+  const sql = db();
+  validateHistory(staff, includeHistory);
+  if (coreRuntimeEnabled()) {
+    const { createCoreShadowReader } = await import('../application-core/reader');
+    return (await createCoreShadowReader(sql)).workspaceBatch(raw, {role:'staff', email:staff.email,
+      offices:staff.offices || officeNames, includeUnassigned:staff.offices ? Boolean(staff.include_unassigned) : true}, includeHistory ? staff.id : undefined);
+  }
+  return projectWorkspaceBatch(sql, legacyRecords(sql), raw, staff, configuration().cloudPreview);
 }
 
 export function formalRecords(sql: Sql | TransactionSql) {

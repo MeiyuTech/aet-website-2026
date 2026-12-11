@@ -1,3 +1,4 @@
+import { historyBatchMigration } from '../scripts/database/crm-history-batch';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -163,6 +164,7 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       create table public.fce_external_orders(id uuid primary key default gen_random_uuid(),first_name text,middle_name text,last_name text,
         purpose text,due_amount numeric,office text,status text,payment_status text,created_at timestamptz,updated_at timestamptz);`);
     await admin.unsafe(readFileSync(new URL('../scripts/database/production-crm-history.sql',import.meta.url),'utf8'));
+    await admin.unsafe(historyBatchMigration);
     runtime=postgres({...options,username:'aet_runtime'}); m.sql=runtime;
     await activateSixTableRuntime(runtime);
   },60000);
@@ -239,6 +241,20 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     expect(all.rows[0]).toMatchObject({id:app.id,historical:false});
     expect(all.rows.find(row=>row.id===oldFormal.id)).toMatchObject({name:'Ms. MixedFixture Graduate',service:'Course by Course',historical:true});
     expect(all.rows.every(row=>row.office==='Miami')).toBe(true);
+    const {workspaceBatch} = await import('../lib/crm/workspace-server');
+    for (const sort of ['newest','oldest','name']) {
+      const query = {q:'MixedFixture',sort};
+      const expected = await lookup({...query,export:'csv'});
+      const firstBatch = await workspaceBatch(query,miami,true);
+      expect(firstBatch.rows).toHaveLength(20);
+      expect(firstBatch.nextCursor).toBeTruthy();
+      const secondBatch = await workspaceBatch({...query,after:firstBatch.nextCursor!},miami,true);
+      expect(secondBatch.nextCursor).toBeNull();
+      expect([...firstBatch.rows,...secondBatch.rows].map(row=>row.id)).toEqual(expected.rows.map(row=>row.id));
+      await expect(workspaceBatch({...query,filter:'paid',after:firstBatch.nextCursor!},miami,true)).rejects.toMatchObject({status:400});
+    }
+    expect((await workspaceBatch({q:'Unique College'},miami,true)).rows).toHaveLength(0);
+    expect((await workspaceBatch({q:'Unique College'},unassigned,true)).rows[0]?.id).toBe(legacyPre.id);
     const first = await lookup({q:'MixedFixture',sort:'oldest'}), second = await lookup({q:'MixedFixture',sort:'oldest',page:'2'});
     expect(first).toMatchObject({page:1,pageSize:WORKSPACE_PAGE_SIZE,total:all.total});
     expect(second).toMatchObject({page:2,pageSize:WORKSPACE_PAGE_SIZE,total:all.total});
@@ -266,6 +282,28 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
       has_function_privilege('anon','aet.crm_history_with_timing(uuid)','EXECUTE') timing_anonymous,
       has_function_privilege('authenticated','aet.crm_history_with_timing(uuid)','EXECUTE') timing_customer`;
     expect(rights).toMatchObject({writes:false,anonymous:false,customer:false,timing_anonymous:false,timing_customer:false});
+  });
+  it('seeks the next live batch on an indexed historical source', async () => {
+    const { projectWorkspaceBatch, workspaceBatchQuery, feedOptions } = await import('../lib/crm/workspace-feed');
+    const { historyProjection } = await import('../lib/crm/history-projection');
+    const indexSql=readFileSync(new URL('../scripts/database/crm-feed-indexes.sql',import.meta.url),'utf8');
+    for (const statement of indexSql.split(';').filter(s=>s.trim())) await admin.unsafe(statement);
+    const staff={email:'reader@example.invalid',offices:['Miami'],include_unassigned:false};
+    await admin`insert into public.fce_external_orders(first_name,office,status,created_at,updated_at)
+      select 'SeekFixture','Miami','submitted',now()-s*interval '1 microsecond',now() from generate_series(1,4000) s`;
+    await admin`analyze public.fce_external_orders`;
+    const read=(raw: Record<string,string>)=>projectWorkspaceBatch(admin,admin.unsafe(historyProjection),raw,staff,false,false,true);
+    const first=await read({}), after={after:first.nextCursor!}, second=await read(after);
+    expect(first.rows).toHaveLength(20);
+    expect(new Set([...first.rows,...second.rows].map(r=>r.id)).size).toBe(40);
+    const [explain]=await admin`explain (analyze,buffers,format json)
+      ${workspaceBatchQuery(admin,admin.unsafe(historyProjection),feedOptions(after,staff),false,true)}`;
+    const plan=JSON.stringify(explain['QUERY PLAN']);
+    const expected=await admin`select id from public.fce_external_orders where first_name='SeekFixture'
+      order by created_at desc,id limit 40`;
+    expect([...first.rows,...second.rows].map(r=>r.id)).toEqual(expected.map(r=>r.id));
+    expect(plan.includes('fce_external_orders_crm_newest')).toBe(true);
+    expect(plan).toMatch(/"Index Cond":"[^"]*coalesce/i);
   });
   it('accepts a formal intake and confirms live payment for its saved applicant', async () => {
     const { initialDraft } = await import('../lib/application/model');

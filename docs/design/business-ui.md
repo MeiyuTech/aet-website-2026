@@ -222,7 +222,8 @@ mail remain English. Staff sign-in is separate.
 - Use Poppins 500 body / 600 names, headings and emphasis. Primary table text:
   14–15px; secondary: ≥12px; mobile client names: 16px.
 - Lead with continuous row number, Updated At, then client/application information.
-  Use 30 rows per page and filtered totals. Updated At is `YYYY-MM-DD`, no time;
+  Load the next 20 cases as the user scrolls. Keep the filter dock accessible
+  and use the full desktop viewport for the list. Updated At is `YYYY-MM-DD`, no time;
   show Created At alongside Updated At inside the overview drawer.
 - Use Evaluee Name for list/drawer/search/sort/export: stored Mr./Ms./Mx., first,
   optional middle and last name. Never substitute contact name or infer a title.

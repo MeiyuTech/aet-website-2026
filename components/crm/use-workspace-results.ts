@@ -1,0 +1,77 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { WorkspaceBatch, WorkspaceSnapshot } from '@/lib/crm/contracts';
+import { request, WorkspaceError, errorMessage } from './ui';
+
+type Results = WorkspaceSnapshot | WorkspaceBatch;
+export function useWorkspaceResults(query: string, revision: number, scroll: boolean) {
+  const [snapshot, setSnapshot] = useState<Results | null>(null);
+  const [loading, setLoading] = useState(true),
+    [error, setError] = useState('');
+  const [moreError, setMoreError] = useState(''),
+    [appending, setAppending] = useState(false);
+  const active = useRef<{ controller: AbortController; url: string; cursor: string | null; busy: boolean } | null>(
+    null,
+  );
+  const url = '/api/staff-workspace?' + query + (scroll ? '&mode=scroll' : '');
+  useEffect(() => {
+    const controller = new AbortController();
+    const session = { controller, url, cursor: null as string | null, busy: false };
+    active.current = session;
+    setSnapshot(null);
+    setLoading(true);
+    setError('');
+    setMoreError('');
+    setAppending(false);
+    const timer = setTimeout(async () => {
+      try {
+        const result = await request<Results>(url, undefined, controller.signal);
+        if (controller.signal.aborted) return;
+        session.cursor = 'nextCursor' in result ? result.nextCursor : null;
+        setSnapshot(result);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(errorMessage(err));
+        if (err instanceof WorkspaceError && err.status === 401) location.assign('/admin/login');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      active.current = null;
+    };
+  }, [url, revision]);
+
+  const loadMore = useCallback(async () => {
+    const session = active.current;
+    if (!session?.cursor || session.url !== url || session.busy) return;
+    session.busy = true;
+    setAppending(true);
+    setMoreError('');
+    try {
+      const batch = await request<WorkspaceBatch>(
+        url + '&after=' + encodeURIComponent(session.cursor),
+        undefined,
+        session.controller.signal,
+      );
+      if (session.controller.signal.aborted) return;
+      session.cursor = batch.nextCursor;
+      setSnapshot((previous) => {
+        if (!previous || !('nextCursor' in previous)) return previous;
+        const seen = new Set(previous.rows.map((row) => row.kind + row.id));
+        return { ...batch, rows: [...previous.rows, ...batch.rows.filter((row) => !seen.has(row.kind + row.id))] };
+      });
+    } catch (err) {
+      if (session.controller.signal.aborted) return;
+      setMoreError(errorMessage(err));
+      if (err instanceof WorkspaceError && err.status === 401) location.assign('/admin/login');
+    } finally {
+      session.busy = false;
+      if (!session.controller.signal.aborted) setAppending(false);
+    }
+  }, [url]);
+  return { snapshot, loading, error, loadMore, appending, moreError };
+}

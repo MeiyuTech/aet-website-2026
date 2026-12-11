@@ -4,6 +4,8 @@ import type postgres from 'postgres';
 import {createHash} from 'node:crypto';
 import {liveDb} from './live-db';
 import {cents,services,timestamp,preferredPayment,liveReference,type LiveKind} from './live-domain';
+import {historyProjection} from './history-projection';
+import {projectWorkspaceBatch} from './workspace-feed';
 import {workspaceQuery} from './workspace-server';
 import {canAccessOffice,type StaffSession} from '../staff/session';
 import {AppError} from '../preeval/domain';
@@ -20,6 +22,10 @@ export function liveRow(kind:LiveKind,r:Row,educations:Row[]=[],payments:Row[]=[
  service:kind==='formal'?services(r.service_type):kind==='preeval'?'Pre-Evaluation':kind==='external'?'Imported order':'Standalone payment',purpose:r.purpose||'',country:r.country||'',status:kind==='payment'?'payment_record':r.status,payment_status:payment,amount:cents(p?.due_amount),created_at:timestamp(r.created_at||r.paid_at),updated_at:timestamp(r.updated_at||r.paid_at),
  educations:educations.map(e=>({degree:e.degree_obtained,school:e.school_name,country:e.country_of_study,start:[e.study_start_date?.year,e.study_start_date?.month].filter(Boolean).join('-'),end:[e.study_end_date?.year,e.study_end_date?.month].filter(Boolean).join('-')})),
  files:[],payments:payments.map(p=>({id:p.id,session_id:p.payment_id,amount_cents:cents(p.due_amount)!,status:p.payment_status,created_at:timestamp(p.paid_at)})),attention:kind!=='payment'&&r.status!=='completed'&&r.status!=='cancelled'&&(r.status==='submitted'||payment!=='paid')};
+}
+export async function liveBatch(raw:Record<string,string>,staff:StaffSession) {
+ return liveDb().begin('isolation level repeatable read read only', tx =>
+   projectWorkspaceBatch(tx,tx.unsafe(historyProjection),raw,staff,false,false,true));
 }
 export async function liveSnapshot(raw:Record<string,string>,staff:StaffSession):Promise<WorkspaceSnapshot>{
  const query=workspaceQuery.parse(raw);if(query.office!=='all')scoped(staff,query.office==='unassigned'?null:query.office);

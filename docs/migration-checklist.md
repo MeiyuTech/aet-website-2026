@@ -26,6 +26,12 @@ preserves migration history and acceptance evidence.
 - [x] Enforce assigned offices and explicit unassigned access for historical applications.
 - [x] Open historical records read-only and keep new application writes in the six-table schema.
 - [x] Show estimated deadlines in the merged CRM Status column and mobile cards for eligible paid formal orders.
+- [ ] For CRM scroll batches, review the SQL emitted by `pnpm exec tsx scripts/database/print-crm-history-batch.mts`
+  and apply it as the database owner. Compare the existing indexes with the
+  [feed indexes](../scripts/database/crm-feed-indexes.sql) and apply missing equivalents outside
+  a transaction. Verify an authorized second batch and its query plan on the hosted dataset.
+  Older deployments can serve the feed through the existing staff-scoped history function
+  until the database-side batch function is installed.
 - [ ] Apply the [updated history function](../scripts/database/production-crm-history.sql) and verify deadlines for a paid historical order and a paid new order in the hosted CRM.
 
 ## Terms and document requirements

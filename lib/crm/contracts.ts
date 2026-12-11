@@ -8,6 +8,10 @@ export function evalueeName(value: { pronouns?: string | null; first?: string | 
 }
 
 export const WORKSPACE_PAGE_SIZE = 30;
+export const WORKSPACE_BATCH_SIZE = 20;
+export type WorkspaceBatch = Pick<WorkspaceSnapshot, 'rows' | 'staff' | 'cloudPreview' | 'liveData'> & {
+  nextCursor: string | null;
+};
 
 export type WorkspaceView = 'applications' | 'formal' | 'equivalency' | 'payments' | 'documents';
 export type WorkspaceFilter = 'all' | 'paid' | 'attention' | 'processing' | 'completed';
