@@ -44,7 +44,7 @@ export default function LiveCaseDrawer({ target, initial, initialTab = 'overview
         statusHref={row.kind === 'formal' ? 'https://app.americantranslationservice.com/status?applicationId=' + encodeURIComponent(row.id) : undefined}
         tabs={tabs} tab={tab} onTab={setTab}/>
       <div className={s.detailContent}>
-        {tab === 'overview' && <section><h3>Client Information</h3><dl className={s.detailGrid}>
+        {tab === 'overview' && <section><h3>Client Information</h3><dl className={s.clientFields}>
           <div><dt>Evaluee name</dt><dd>{row.name}</dd></div>
           <div><dt>Email</dt><dd>{row.email || 'Not recorded'}</dd></div>
           <div><dt>Office</dt><dd>{row.office || 'Unassigned'}</dd></div>

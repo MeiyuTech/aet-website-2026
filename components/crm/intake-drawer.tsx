@@ -25,7 +25,7 @@ export default function IntakeDrawer({id,initial,initialTab='overview',onClose,o
   {record && details && <>
    <CaseDetailHeader statusHref={record.statusPath} id={record.id} name={details.name} office={details.office} service={details.service} status={record.status} paymentStatus={workflow?.payment_status||initial?.payment_status||'Not recorded'} caption="Test record. Stored separately from live applications." tabs={['overview','education','service','documents','payment','activity']} tab={tab} onTab={setTab}/>
    {tab==='overview'&&<div className={s.detailContent}>
-    <section><h3>Client Information</h3><dl className={s.detailGrid}>
+    <section><h3>Client Information</h3><dl className={s.clientFields}>
      <div><dt>Email</dt><dd>{record.data.email||'Not recorded'}</dd></div><div><dt>Office</dt><dd>{details.office||'Unassigned'}</dd></div>
      <div><dt>Created At</dt><dd>{date(record.createdAt)}</dd></div><div><dt>Updated At</dt><dd>{date(workflow?.updated_at||initial?.updated_at||record.createdAt)}</dd></div>
      <div><dt>Phone</dt><dd>{record.data.phone||'Not recorded'}</dd></div><div><dt>Address</dt><dd>{details.address}</dd></div>

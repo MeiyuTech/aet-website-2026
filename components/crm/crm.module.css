@@ -606,6 +606,12 @@
 }
 .applicationActions svg { flex: none; }
 .applicationActions :is(button, a):is(:hover, :focus-visible) { background: #e6eef5; color: var(--ink); }
+.clientFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
+.clientFields dt { color: #5b7183; font-size: 13px; margin-bottom: 4px; }
+.clientFields dd { margin: 0; color: var(--crm-text); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .clientFields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
 .mailIcon { display: inline-flex; vertical-align: middle; margin-left: 7px; color: #387cad; }
 .mailIcon svg { flex-shrink: 0; }
 
