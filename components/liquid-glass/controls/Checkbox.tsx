@@ -98,23 +98,23 @@ export function Checkbox(props: ChoiceProps) {
   return <GlassChoice {...props} type="checkbox" />
 }
 
-export function Radio(props: ChoiceProps) {
+export function Radio(props: ChoiceProps & { checkmark?: boolean }) {
   return <GlassChoice {...props} type="radio" />
 }
 
-function GlassChoice({ type, checked, onChange, color = '#284f75', ...inputProps }: ChoiceProps & { type: 'checkbox' | 'radio' }) {
+function GlassChoice({ type, checked, onChange, checkmark = type === 'checkbox', color = '#284f75', ...inputProps }: ChoiceProps & { type: 'checkbox' | 'radio'; checkmark?: boolean }) {
   const box = 22
   const pressedRef = useRef(false)
   const canvas = useGlassCap({
     box,
-    radius: type === 'radio' ? BOX / 2 : 30,
+    radius: checkmark ? 30 : BOX / 2,
     on: checked,
     pressed: () => pressedRef.current,
     swell: 1.18,
     color,
     drawMark(ctx, progress, cx, cy, b) {
       if (progress <= 0.02) return
-      if (type === 'radio') {
+      if (!checkmark) {
         ctx.beginPath()
         ctx.arc(cx, cy, b * 0.2 * progress, 0, Math.PI * 2)
         ctx.fillStyle = '#fff'
@@ -146,7 +146,7 @@ function GlassChoice({ type, checked, onChange, color = '#284f75', ...inputProps
   })
 
   return (
-    <span className={styles.control}>
+    <span className={styles.control} data-mark={checkmark ? 'check' : 'dot'}>
       <input {...inputProps} type={type} checked={checked} onChange={event => onChange(event.currentTarget.checked)}
         onPointerDown={() => { pressedRef.current = true }}
         onPointerUp={() => { pressedRef.current = false }}

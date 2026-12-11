@@ -274,8 +274,8 @@
       "person": "{amount}/persona"
     },
     "services": {
-      "reportPdf": "Informe solo PDF (sin copia impresa)",
-      "reportPaper": "Informe PDF con una copia impresa",
+      "reportPdf": "Solo PDF por correo electrónico",
+      "reportPaper": "Una copia impresa por correo postal + PDF por correo electrónico",
       "reportExtra": "Copia impresa adicional del informe",
       "documentAdditional": "Título adicional — evaluación por documento",
       "courseAdditional": "Título adicional — evaluación curso por curso",

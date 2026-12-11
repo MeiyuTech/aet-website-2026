@@ -274,8 +274,8 @@
       "person": "{amount}/人"
     },
     "services": {
-      "reportPdf": "仅 PDF 报告（无纸质版）",
-      "reportPaper": "PDF 报告及一份纸质版",
+      "reportPdf": "仅电子版（PDF）",
+      "reportPaper": "邮寄 1 份纸质报告 + 电子版 PDF",
       "reportExtra": "额外纸质报告副本",
       "documentAdditional": "额外学历—逐份文凭评估",
       "courseAdditional": "额外学历—逐门课程评估",

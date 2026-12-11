@@ -274,8 +274,8 @@
       "person": "{amount}/person"
     },
     "services": {
-      "reportPdf": "PDF report only (no paper copy)",
-      "reportPaper": "PDF report with one paper copy",
+      "reportPdf": "PDF by email",
+      "reportPaper": "PDF by email & One paper copy by mail",
       "reportExtra": "Additional paper report copy",
       "documentAdditional": "Additional degree — document evaluation",
       "courseAdditional": "Additional degree — course evaluation",

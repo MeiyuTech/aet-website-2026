@@ -1,8 +1,7 @@
 import type { Locale } from '@/i18n/routing';
 
 const en = {
-  title: 'Report & Delivery', hint: 'Choose how you would like to receive your report.', format: 'Report format',
-  emailHint: 'The PDF report will be sent to the email address entered in Step 1.',
+  title: 'Report Delivery', format: 'Report format',
   mailingTitle: 'Mailing address', mailingHint: 'Enter the recipient and full delivery address for your paper report.',
   recipient: 'Recipient / organization', country: 'Country / region', street: 'Street address', street2: 'Apartment, suite, floor, etc.',
   city: 'City', region: 'State / province', postal: 'ZIP / postal code', postalHint: 'Enter a postal code if used at the destination.',
@@ -13,8 +12,7 @@ const en = {
 };
 type DeliveryCopy = { [Key in keyof typeof en]: string };
 const zh: DeliveryCopy = {
-  title: '报告与寄送', hint: '选择您希望接收报告的方式。', format: '报告接收方式',
-  emailHint: 'PDF 报告将发送至第一步填写的电子邮箱。',
+  title: '报告接收方式', format: '报告接收方式',
   mailingTitle: '收件地址', mailingHint: '请填写纸质报告的收件人及完整邮寄地址。',
   recipient: '收件人／机构名称', country: '国家或地区', street: '街道地址', street2: '公寓、套房、楼层等',
   city: '城市', region: '州／省', postal: '邮政编码', postalHint: '如目的地使用邮编，请填写。',
@@ -24,8 +22,7 @@ const zh: DeliveryCopy = {
   incomplete: '请选择邮寄方式，以完善寄送费用预估。', rangeNote: '额外副本费用按价格区间预估，最终费用需确认。',
 };
 const es: DeliveryCopy = {
-  title: 'Informe y envío', hint: 'Elija cómo desea recibir el informe.', format: 'Formato del informe',
-  emailHint: 'El informe PDF se enviará al correo electrónico indicado en el paso 1.',
+  title: 'Entrega del informe', format: 'Formato del informe',
   mailingTitle: 'Dirección de envío', mailingHint: 'Indique el destinatario y la dirección completa para el informe impreso.',
   recipient: 'Destinatario / organización', country: 'País / región', street: 'Dirección', street2: 'Apartamento, oficina, piso, etc.',
   city: 'Ciudad', region: 'Estado / provincia', postal: 'Código postal', postalHint: 'Indique el código postal si se utiliza en el destino.',

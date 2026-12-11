@@ -12,6 +12,7 @@ import type { FormErrors } from '@/lib/application/model';
 import type { Locale } from '@/i18n/routing';
 import { ApplicationInput } from './application-input';
 import { ApplicationSelect } from './application-select';
+import { Radio } from '@/components/liquid-glass/controls/Checkbox';
 import s from './application.module.css';
 
 export function ReportDeliveryFields({ locale, value, errors, onChange }: {
@@ -42,10 +43,16 @@ export function ReportDeliveryFields({ locale, value, errors, onChange }: {
     required, fullWidth, hint);
 
   return <section className={s.section} aria-labelledby="report-delivery-title">
-    <h3 id="report-delivery-title">{c.title}</h3>
-    <p className={s.sectionHint}>{c.hint}</p>
-    {field('report', c.format, <ApplicationSelect {...access('report', true, true)} value={value.report} onChange={next => onChange(selectReport(value, next as ReportDelivery['report']))}
-      options={reportFormats.map(rate => ({ value: rate.id, label: `${p('services.' + rate.label)} · ${formatPrice(rate.price, locale, p)}` }))} />, true, false, c.emailHint)}
+    <h3 id="report-delivery-title">{c.title} <span className={s.requiredMark} aria-hidden="true">*</span></h3>
+    <fieldset className={s.reportChoices} aria-labelledby="report-delivery-title">
+      {reportFormats.map(rate => (
+        <label key={rate.id}>
+          <Radio checkmark required name={deliveryPath('report')} value={rate.id} checked={value.report === rate.id}
+            onChange={() => onChange(selectReport(value, rate.id as ReportDelivery['report']))} />
+          <span>{p('services.' + rate.label)} · {formatPrice(rate.price, locale, p)}</span>
+        </label>
+      ))}
+    </fieldset>
     {value.report === 'paper' && <>
       {field('extraCopies', c.extraCopies, <ApplicationInput {...access('extraCopies', false, true)} type="number" min={0} max={20} step={1} value={String(value.extraCopies)} onValueChange={next => onChange({ ...value, extraCopies: Number(next) })} />, false, false, c.copiesHint.replace('{amount}', formatPrice(extraReportRate.price, locale, p)))}
       <fieldset className={s.mailingAddress}>

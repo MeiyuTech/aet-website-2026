@@ -15,18 +15,24 @@
 .steps li { display: flex; align-items: center; min-width: 0; }
 .steps li:not(:last-child)::after { content: ''; flex: 1; margin-inline: 12px; border-top: 1px solid var(--line); }
 .steps button { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); text-align: start; font-size: 15px; font-weight: 500; }
-.stepNumber, .stepOrb { display: grid; place-items: center; flex: none; width: var(--step-size); height: var(--step-size); font-size: 14px; font-variant-numeric: tabular-nums; }
-.stepNumber { border-radius: 50%; border: 1px solid #c9d9e7; background: var(--surface); }
 .steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
-.completedStep .stepNumber { color: var(--action-blue); background: var(--blue); }
+.steps button[aria-current="step"] .stepOrb { visibility: hidden; }
 .stepSlider { position: absolute; inset: 0 auto 0 0; width: calc(100% / 3); display: flex; align-items: center; pointer-events: none; transition: transform 220ms cubic-bezier(.22,.8,.28,1); }
 .stepOrb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--step-size);
+  height: var(--step-size);
+  font-size: var(--step-font-size, 14px);
+  font-variant-numeric: tabular-nums;
   border-radius: 50%;
-  background-color: var(--action-blue);
-  color: white;
+  background-color: #dbe9f3;
+  color: var(--ink);
   font-weight: 600;
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 55%), 0 2px 4px rgb(24 51 78 / 16%);
 }
+.currentOrb { background-color: var(--action-blue); color: white; }
 .stepOrb::before {
   content: '';
   position: absolute;
@@ -35,7 +41,8 @@
   background: radial-gradient(ellipse at 36% 0%, rgb(224 243 255 / 38%), transparent 54%);
   box-shadow: inset 0 0 0 1px rgb(211 235 255 / 46%), inset 0 -2px 3px rgb(143 201 242 / 24%);
 }
-.stepOrb > span { position: relative; }
+.currentOrb::before { background-color: rgb(23 57 89 / 60%); }
+.stepOrb > span:last-child { position: relative; display: grid; place-items: center; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
 .formHeading h2 { font-size: 25px; line-height: 1.4; font-weight: 600; letter-spacing: -.02em; scroll-margin-top: 115px; }
 .formHeading h2:focus { outline: none; }
@@ -43,7 +50,7 @@
 .fields { padding: 30px 34px 28px; border: 0; min-width: 0; margin: 0; }
 .srOnly, .stepFocus { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .section { border: 0; margin: 0 0 30px; padding: 0; min-width: 0; }
-.section h3, .sectionLegend, .reviewHeading :is(h2, h3), .afterConfirmation h3 { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 0 0 16px; padding: 0; }
+.section h3, .sectionLegend, .reviewHeading :is(h2, h3) { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 0 0 16px; padding: 0; }
 .sectionLegend { float: left; width: 100%; margin-bottom: 6px; }
 .sectionLegend + * { clear: both; }
 .sectionHint { color: var(--muted); font-size: 14px; margin: -6px 0 18px; }
@@ -83,7 +90,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .monthActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .serviceQuestion { display: inline-flex; align-items: center; gap: 8px; }
 .serviceList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 10px 26px; }
-.serviceList > label { padding-block: 12px; border-block-end: 1px solid var(--line); }
+.serviceList > label { padding-block: 12px; }
 .serviceList .serviceName { display: flex; align-items: center; gap: 8px; }
 .serviceName svg { flex: none; width: 20px; height: 20px; color: var(--action-blue); }
 .summary {
@@ -135,9 +142,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .education legend { padding: 0; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--action-blue); }
 .education .textButton { margin-bottom: 14px; }
 .requiredMark { color: #ba3b27; }
-.evaluationOptions { margin-top: 12px; border-block-end: 1px solid var(--line); }
+.evaluationOptions { margin-top: 12px; }
 .evaluationOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-block: 12px; }
-.evaluationOption + .evaluationOption { border-block-start: 1px solid var(--line); }
 .serviceOption { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; min-height: 44px; align-items: start; cursor: pointer; }
 .evaluationOptionMeta { display: grid; justify-items: end; gap: 6px; }
 .evaluationHeading { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
@@ -151,6 +157,8 @@ fieldset > .sectionHint { margin-top: 0; }
 .evaluationPrice { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--action-blue); white-space: nowrap; }
 .evaluationDetails { padding-block-start: 24px; }
 .qualificationChoices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.reportChoices { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+.reportChoices label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer; }
 .qualificationChoices legend { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 .qualificationChoices > p { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
 .qualificationChoices > label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding-block: 5px; cursor: pointer; }
@@ -203,7 +211,7 @@ fieldset > .sectionHint { margin-top: 0; }
 .summary:has(.compactFees) .miniSteps { display: none; }
 .inlineNote { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--muted); margin: -5px 0 25px; }
 .inlineNote svg { margin-top: 3px; }
-.actions { display: flex; justify-content: flex-end; gap: 20px; align-items: center; border-top: 1px solid var(--line); padding: 22px 34px; }
+.actions { display: flex; justify-content: flex-end; gap: 20px; align-items: center; padding: 22px 34px; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 8px; min-height: 48px; padding: 12px 23px; font-size: 15px; font-weight: 600; line-height: 1.5; }
 .primary { margin-left: auto; border: 1px solid #15803d; background: #15803d; color: white; }
 .primary:hover:not(:disabled) { border-color: #166534; background: #166534; }
@@ -271,13 +279,11 @@ fieldset > .sectionHint { margin-top: 0; }
 .summary dt { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
 .summary dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .summaryNote { padding-top: 17px; border-top: 1px solid #d3e2ed; font-size: 12px; color: var(--muted); }
-.miniSteps { list-style: none; padding: 0; margin: 24px 0 0; }
+.miniSteps { --step-size: 24px; --step-font-size: 11px; list-style: none; padding: 0; margin: 24px 0 0; }
 .miniSteps li { display: flex; align-items: center; gap: 11px; font-size: 12px; color: var(--muted); padding: 0 0 16px; position: relative; }
 .miniSteps li:last-child { padding-bottom: 0; }
 .miniSteps li:not(:last-child)::after { content: ''; position: absolute; top: 25px; bottom: 1px; left: 11px; border-left: 1px solid #cbdce8; }
-.miniSteps li > span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #c3d6e4; border-radius: 50%; font-size: 10px; background: #edf5fb; }
 .miniSteps .miniActive { color: var(--ink); font-weight: 500; }
-.miniSteps .miniActive > span { background: var(--action-blue); color: white; border-color: var(--action-blue); }
 .help { padding: 26px 24px; color: var(--muted); }
 .help h3 { color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 7px; }
 .help p { font-size: 13px; }
@@ -303,9 +309,6 @@ fieldset > .sectionHint { margin-top: 0; }
 .reviewEducation p { font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
 .reviewEducation small { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
 .notesReview { margin-bottom: 0; margin-top: 23px; }
-.afterConfirmation h3 { font-size: 15px; margin-bottom: 12px; }
-.afterConfirmation p { display: flex; align-items: flex-start; gap: 11px; font-size: 13px; color: var(--muted); margin-top: 10px; }
-.afterConfirmation svg { margin-top: 2px; color: var(--action-blue); }
 .submissionNote { font-size: 12px; color: var(--muted); padding-block-end: 22px; }
 @media (min-width: 851px) {
   .aside:has(.compactFees) { max-height: calc(100dvh - 130px); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }

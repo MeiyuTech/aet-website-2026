@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import receiptLayout from './receipt-actions.module.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Mail, Phone, Plus, RotateCcw, Save, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardCheck, FileCheck2, GraduationCap, Info, Phone, Plus, RotateCcw, Save } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { evaluationCopy } from '@/lib/application/evaluation-copy';
 import { removeEvaluationEducation, type EvaluationRequest } from '@/lib/application/evaluation';
@@ -41,6 +41,13 @@ import { BASE_CENTS, FEE_CENTS, TOTAL_CENTS, resultPath } from '@/lib/preeval/do
 import { submissionKey, restoreSubmissionAttempt, type SubmissionAttempt, type SubmittedApplication, type ConnectedService } from '@/lib/application/submission';
 
 const irvinePhone = getOffice('la').phones[0];
+
+function StepOrb({ children, current = false, pulse }: { children: ReactNode; current?: boolean; pulse?: number }) {
+  return <span aria-hidden="true" data-glass-host="" className={current ? `${s.stepOrb} ${s.currentOrb}` : s.stepOrb}>
+    <GlassLayer material="tinted" pull={false} pulse={pulse} pulseHold={0.08} optics={{ shadowOffset: 0.22, shadowSoftness: 0.5 }} />
+    <span>{children}</span>
+  </span>;
+}
 
 function PreevaluationFees({ locale }: { locale: Locale }) {
   const t = preevaluationCopy(locale);
@@ -274,6 +281,12 @@ export function GeneralApplication({ locale, initialService, production = false 
       </section>
     </div>;
   }
+  const applicationNotices = [
+    ...(data.service === 'evaluation' ? [{
+      value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice,
+    }] : []),
+    { value: 'documents', label: c.documentsNotice, body: data.service === 'evaluation' && !production ? ic.before : c.uploadLater, closeLabel: c.closeNotice },
+  ];
   const summaryDetails = <>
     <dl>{reviewRow(c.serviceLabel, data.service ? services[data.service].title : c.notSelected)}{reviewRow(c.officeLabel, data.office ? officeNames[data.office] : c.notSelected)}{reviewRow(c.contactLabel, data.contactName.trim() || c.notEntered)}</dl>
           {data.service === 'evaluation' && step > 0 && <EvaluationFees locale={locale} value={data.evaluationRequest} delivery={data.evaluationDelivery} educations={data.educations} compact />}
@@ -284,17 +297,14 @@ export function GeneralApplication({ locale, initialService, production = false 
     {((data.service === 'evaluation' && !production) || data.service === 'translation') && <div className={s.preview}><Info size={17} aria-hidden="true" /><p><strong>{data.service==='evaluation'?ic.pilot:c.preview}</strong><span>{data.service==='evaluation'?ic.pilotNote:c.previewNote}</span></p></div>}
     <nav className={s.steps} aria-label={c.progress}>
       <div className={s.stepTrack}>
-        <ol>{labels.map((label, index) => <li key={label} className={index < step ? s.completedStep : undefined}>
+        <ol>{labels.map((label, index) => <li key={label}>
           <button type="button" onClick={() => navigate(index)} aria-current={index === step ? 'step' : undefined} disabled={!ready || submitting}>
-            <span className={s.stepNumber} aria-hidden="true">{index < step ? <Check size={18} /> : index + 1}</span>
+            <StepOrb>{index < step ? <Check size={18} /> : index + 1}</StepOrb>
             <span>{label}</span>
           </button>
         </li>)}</ol>
         <div aria-hidden="true" className={s.stepSlider} style={{ transform: `translateX(${step * 100}%)` }}>
-          <span data-glass-host="" className={s.stepOrb}>
-            <GlassLayer material="tinted" pull={false} pulse={step} pulseHold={0.08} optics={{ shadowOffset: 0.22, shadowSoftness: 0.5 }} />
-            <span>{step + 1}</span>
-          </span>
+          <StepOrb current pulse={step}>{step + 1}</StepOrb>
         </div>
       </div>
     </nav>
@@ -419,12 +429,7 @@ export function GeneralApplication({ locale, initialService, production = false 
               <textarea id="notes" name="notes" rows={4} maxLength={3000} placeholder={data.service === 'evaluation' ? c.evaluationNotesPlaceholder : c.notesPlaceholder} aria-describedby={data.service === 'evaluation' ? 'evaluation-notes-help' : undefined} value={data.notes} onChange={event => update('notes', event.target.value)} />
               {data.service === 'evaluation' && <div id="evaluation-notes-help" className={s.notesHelp}><p>{c.evaluationNotesDescription}</p><p>{c.evaluationNotesHint}</p></div>}
             </Field>
-            <GlassNotices items={[
-              ...(data.service === 'evaluation' ? [{
-                value: 'before-apply', label: c.beforeApply, body: c.beforeApplyDescription, closeLabel: c.closeNotice,
-              }] : []),
-              { value: 'documents', label: c.documentsNotice, body: data.service === 'evaluation' && !production ? ic.before : c.uploadLater, closeLabel: c.closeNotice },
-            ]} />
+            <GlassNotices items={applicationNotices} />
           </>}
           {step === 2 && <>
             <ApplicationReviewTemplate locale={locale} onEdit={navigate}
@@ -446,7 +451,12 @@ export function GeneralApplication({ locale, initialService, production = false 
               <label className={s.termsChoice} data-field-error={errors.preevaluationTerms ? true : undefined}><Checkbox {...accessibility('preevaluationTerms')} required checked={data.preevaluationTerms} onChange={preevaluationTerms => { setData(current => ({...current, preevaluationTerms})); }} /><span>{pc.terms} <a href={getPathname({locale,href:'/terms'})} target="_blank" rel="noopener noreferrer">{pc.termsLink}</a></span></label>
               {errors.preevaluationTerms && <p className={s.fieldError} id="preevaluationTerms-error">{c.required}</p>}
             </section>}
-            <div className={s.afterConfirmation}><h3>{c.laterTitle}</h3>{data.service==='evaluation' && !production?<p><Mail size={19}/>{ic.before}</p>:<><p><Mail size={19} aria-hidden="true" />{c.laterEmail}</p><p><Upload size={19} aria-hidden="true" />{c.laterFiles}</p></>}</div>
+            <GlassNotices items={[...applicationNotices, {
+              value: 'after-confirmation',
+              label: c.laterTitle,
+              body: data.service === 'evaluation' && !production ? ic.before : [c.laterEmail, c.laterFiles].join(locale === 'zh' ? '' : ' '),
+              closeLabel: c.closeNotice,
+            }]} />
           </>}
         </fieldset>
         <div className={s.actions}>
@@ -506,7 +516,9 @@ export function GeneralApplication({ locale, initialService, production = false 
         {!compact && <GlassCard className={s.summary} tint={0.78}><div className={s.summaryHeading}><ClipboardCheck size={22} strokeWidth={1.6} aria-hidden="true" /><h2>{c.summary}</h2></div>
           {summaryDetails}
           <p className={s.summaryNote}>{c.summaryNote}</p>
-          <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} className={index <= step ? s.miniActive : ''}><span>{index < step ? <Check size={13} aria-hidden="true" /> : index + 1}</span>{label}</li>)}</ol>
+          <ol className={s.miniSteps}>{labels.map((label, index) => <li key={label} aria-current={index === step ? 'step' : undefined} className={index <= step ? s.miniActive : undefined}>
+            <StepOrb current={index === step}>{index < step ? <Check size={13} /> : index + 1}</StepOrb>{label}
+          </li>)}</ol>
         </GlassCard>}
         <section className={s.help}>
           <h3>{c.helpTitle}</h3>
