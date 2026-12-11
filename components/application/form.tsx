@@ -291,7 +291,7 @@ export function GeneralApplication({ locale, initialService, production = false 
           {data.service === 'pre-evaluation' && <PreevaluationFees locale={locale} />}
   </>;
   return <div className={s.shell} data-application-glass="">
-    <div className={s.introduction}><p className={s.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1></div>
+    <div className={s.introduction}><h1>{c.title}</h1></div>
     {((data.service === 'evaluation' && !production) || data.service === 'translation') && <div className={s.preview}><Info size={17} aria-hidden="true" /><p><strong>{data.service==='evaluation'?ic.pilot:c.preview}</strong><span>{data.service==='evaluation'?ic.pilotNote:c.previewNote}</span></p></div>}
     <nav className={s.steps} aria-label={c.progress}>
       <div className={s.stepTrack}>

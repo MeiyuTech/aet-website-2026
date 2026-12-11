@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n/routing';
 
 const en = {
-  title: 'Start Your Application', eyebrow: 'ONLINE APPLICATION',
+  title: 'Start Your Application',
   preview: 'Application preview', previewNote: 'Explore the three steps. Applications are not submitted and emails are not sent yet.',
   step0: 'Your information', step1: 'Service details', step2: 'Review',
   heading0: 'Let’s Start With You.', heading2: 'Everything Look Right?',
@@ -54,7 +54,7 @@ const en = {
 };
 export type ApplicationCopy = { [Key in keyof typeof en]: string };
 const zh: ApplicationCopy = {
-  title: '开始您的申请', eyebrow: '在线申请',
+  title: '开始您的申请',
   preview: '申请流程体验版', previewNote: '可体验前三步填写流程，暂不提交申请或发送邮件。',
   step0: '基本信息', step1: '服务需求', step2: '确认信息',
   heading0: '先从基本信息开始', heading2: '确认您的申请信息',
@@ -100,7 +100,7 @@ const zh: ApplicationCopy = {
   skip: '跳转到申请表', progress: '申请进度', stepOf: '第', of: '/', educationRecord: '学历', detailsLabel: '服务需求', documentsNotice: '本页暂不需要上传文件。',
 };
 const es: ApplicationCopy = {
-  title: 'Comience su solicitud', eyebrow: 'SOLICITUD EN LÍNEA',
+  title: 'Comience su solicitud',
   preview: 'Vista previa de la solicitud', previewNote: 'Explore los tres pasos. Todavía no se envían solicitudes ni correos.',
   step0: 'Sus datos', step1: 'Detalles del servicio', step2: 'Revisión',
   heading0: 'Empecemos con sus datos.', heading2: 'Revise su solicitud.',
