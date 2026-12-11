@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Mail, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { applicationCopy } from '@/lib/application/copy';
 import { deliveryCopy } from '@/lib/application/delivery-copy';
 import { deliveryPath, extraReportRate, reportFormats, selectDeliveryCountry, selectReport, shippingOptions, type ReportDelivery } from '@/lib/application/delivery';
@@ -83,7 +83,7 @@ export function DeliveryReview({ locale, value, email }: { locale: Locale; value
   const region = address.country === 'US' ? regionOptions('US').find(item => item.value === address.region)?.label : address.region;
   return <dl className={s.reviewGrid}>
     <div><dt>{c.format}</dt><dd>{p('services.' + (value.report === 'pdf' ? 'reportPdf' : 'reportPaper'))}</dd></div>
-    <div><dt><Mail size={14} aria-hidden="true" /> {applicationCopy[locale].email}</dt><dd>{email}</dd></div>
+    <div><dt>{applicationCopy[locale].email}</dt><dd>{email}</dd></div>
     {value.report === 'paper' && <>
       <div><dt>{c.extraCopies}</dt><dd>{value.extraCopies}</dd></div>
       <div><dt>{c.shipping}</dt><dd>{value.shipping ? p('services.' + value.shipping) : '—'}</dd></div>
