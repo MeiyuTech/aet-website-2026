@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type Ref } from 'react';
-import { Menu } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { label } from '@/lib/crm/contracts';
@@ -12,20 +12,50 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
   tabs: readonly string[]; tab: string; onTab: (value: string) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const viewportId = useId();
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  useEffect(() => {
+    const row = viewport.current;
+    if (!row) return;
+    const sync = () => {
+      setCanScrollLeft(row.scrollLeft > 1);
+      setCanScrollRight(row.scrollWidth - row.clientWidth - row.scrollLeft > 1);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(row);
+    if (row.firstElementChild) observer.observe(row.firstElementChild);
+    row.addEventListener('scroll', sync, {passive: true});
+    return () => {
+      observer.disconnect();
+      row.removeEventListener('scroll', sync);
+    };
+  }, []);
   useEffect(() => {
     const row = viewport.current;
     const selected = row?.querySelector('[aria-checked="true"]');
     if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
     const item = selected.getBoundingClientRect();
     const bounds = row.getBoundingClientRect();
-    if (item.right > bounds.right) row.scrollLeft += item.right - bounds.right + 4;
-    else if (item.left < bounds.left) row.scrollLeft -= bounds.left - item.left + 4;
+    const inset = parseFloat(getComputedStyle(row).scrollPaddingLeft);
+    if (item.right > bounds.right - inset) row.scrollLeft += item.right - bounds.right + inset;
+    else if (item.left < bounds.left + inset) row.scrollLeft -= bounds.left - item.left + inset;
   }, [tab]);
 
-  return <div ref={viewport} className={s.detailTabs} data-crm-glass-ui="">
-    <GlassTabs aria-label="Application detail sections" size="md" className={s.detailTabTrack}
-      value={tab} onValueChange={onTab}
-      options={tabs.map(value => ({ value, label: value === 'message' ? 'Client message' : label(value) }))} />
+  function scrollTabs(direction: number) {
+    const row = viewport.current;
+    if (row) row.scrollBy({left: direction * row.clientWidth * 0.65, behavior: 'auto'});
+  }
+
+  return <div className={s.detailTabs} data-crm-glass-ui="">
+    <div ref={viewport} id={viewportId} className={s.detailTabViewport}>
+      <GlassTabs aria-label="Application detail sections" size="md" className={s.detailTabTrack}
+        highlightClassName={s.detailTabLens} value={tab} onValueChange={onTab}
+        options={tabs.map(value => ({ value, label: value === 'message' ? 'Client message' : label(value) }))} />
+    </div>
+    {canScrollLeft && <button type="button" className={s.tabScrollBack} aria-label="Show earlier sections" aria-controls={viewportId} onClick={() => scrollTabs(-1)}><ChevronLeft aria-hidden="true" size={18}/></button>}
+    {canScrollRight && <button type="button" className={s.tabScrollForward} aria-label="Show more sections" aria-controls={viewportId} onClick={() => scrollTabs(1)}><ChevronRight aria-hidden="true" size={18}/></button>}
   </div>;
 }
 

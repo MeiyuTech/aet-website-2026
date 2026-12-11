@@ -231,7 +231,7 @@ export default function CRMPreview() {
   }
 
   const navigation = [
-    { id: 'applications' as View, label: 'Applications', icon: LayoutDashboard, count: applications.length },
+    { id: 'applications' as View, label: 'Applications', icon: LayoutDashboard },
     { id: 'payments' as View, label: 'Payment links', icon: CreditCard },
     { id: 'equivalency' as View, label: 'Pre-evaluations', icon: GraduationCap },
     { id: 'documents' as View, label: 'Documents', icon: FolderOpen },
@@ -246,7 +246,7 @@ export default function CRMPreview() {
       <p className={s.navLabel}>WORKSPACE</p>
       <nav aria-label="CRM navigation" className={s.nav}>
         {navigation.map(item => <button type="button" key={item.id} onClick={() => item.id === 'equivalency' ? window.location.assign('/admin/CRM') : changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined}>
-          <item.icon size={19} strokeWidth={1.7} /><span>{item.label}</span>{item.count !== undefined && <span className={s.navCount}>{item.count}</span>}
+          <item.icon size={19} strokeWidth={1.7} /><span>{item.label}</span>
         </button>)}
       </nav>
       <p className={s.navLabel}>TOOLS</p>

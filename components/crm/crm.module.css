@@ -33,7 +33,6 @@
 .nav button:hover, .nav a:hover { background: #f4f7fa; color: var(--crm-text); }
 .nav .navActive { color: #284f75; background: #eaf2f9; font-weight: 600; }
 .nav .navActive svg { color: #396789; }
-.navCount { margin-left: auto; padding: 1px 7px; background: #dbe9f4; border-radius: 5px; font-size: 13px; font-weight: 600; }
 .sidebarBottom { margin-top: auto; padding-top: 50px; }
 .workspace .refreshButton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 1px solid var(--crm-border); border-radius: 7px; color: #426c8c; font-size: 14px; }
 .refreshButton:hover:enabled { background: #f4f7fa; }
@@ -205,10 +204,52 @@
 .detailBadges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-bottom: 22px; }
 .detailBadges .badge { font-size: 13px; padding: 5px 9px; }
 .detailBadges .blue { max-width: 100%; white-space: normal; }
-.detailTabs { flex: none; min-width: 0; max-width: 100%; overflow-x: auto; margin-bottom: 25px; padding: 4px; }
-.detailTabs .detailTabTrack { width: max-content; background: #edf2f7; }
-.detailTabTrack [role=radio] { min-height: 40px; padding-inline: 12px; color: #526a7c; font-size: 13px; font-weight: 600; }
-.detailTabTrack [role=radio][aria-checked=true] { color: #234b6b; }
+.detailTabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 18px;
+  background: #fff;
+  --tab-scroll-control: 44px;
+}
+.detailTabViewport {
+  overflow-x: auto;
+  padding: 7px 2px;
+  scroll-padding-inline: var(--tab-scroll-control);
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.detailTabs :is(.tabScrollBack, .tabScrollForward) {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: var(--tab-scroll-control);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #526d82;
+  background: linear-gradient(to var(--edge), transparent, #fff 65%);
+  cursor: pointer;
+}
+.tabScrollBack { left: 0; --edge: left; }
+.tabScrollForward { right: 0; --edge: right; }
+.detailTabs :is(.tabScrollBack, .tabScrollForward):hover { color: #18334e; }
+@media (prefers-reduced-motion: no-preference) {
+  .detailTabViewport { scroll-behavior: smooth; }
+}
+.detailTabs .detailTabTrack { width: max-content; background-color: #edf2f6; }
+.detailTabTrack [role=radio] { min-height: 44px; padding-inline: 12px; color: #4b6377; font-size: 13px; font-weight: 600; }
+.detailTabTrack [role=radio][aria-checked=true] { color: white; }
+.detailTabTrack[data-glass-traveling] [role=radio] { color: #4b6377; }
+.detailTabLens {
+  background-color: #224767;
+  background-image: linear-gradient(150deg, #ffffff29, transparent 55%);
+  box-shadow: inset 0 1px 2px #ffffff75, inset 0 -1px 2px #0d2f4d55, 0 1px 2px #18334e24;
+}
 
 .detailContent { display: flex; flex-direction: column; gap: 25px; padding-bottom: 28px; }
 .sectionCount { font-size: 12px; margin-left: 5px; padding: 2px 7px; background: #edf3f8; border-radius: 5px; color: #58748a; }
