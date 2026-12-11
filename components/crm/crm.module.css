@@ -568,44 +568,27 @@
 }
 .caseIdentity {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px 14px;
-  margin: 5px 0 16px;
+  gap: 0 12px;
+  margin-bottom: 10px;
 }
+.caseIdentity .largeOfficeBadge { width: 44px; height: 44px; border-radius: 12px; }
 .identityText { overflow-wrap: anywhere; }
-.identityText p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  margin-top: 4px;
-  color: #617586;
-  font-size: 13px;
-}
-.identityText p > span { min-width: 0; }
-.applicationActions {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  font: 600 14px/22px system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-.applicationActions :is(button, a) {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 10px;
-  font: inherit;
-  color: #36668a;
-  background: #f2f6fa;
-  border-radius: 6px;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.applicationActions svg { flex: none; }
-.applicationActions :is(button, a):is(:hover, :focus-visible) { background: #e6eef5; color: var(--ink); }
+.identityText p, .workspace .caseCaption { color: #5b7183; font-size: 12px; }
+.caseIdentity .statusShortcut { min-height: 44px; text-decoration: none; }
+.caseId, .caseStates, .caseCaption { grid-column: 1 / -1; }
+.caseId { display: flex; flex-wrap: wrap; align-items: center; color: #5b7183; font-size: 12px; }
+.caseId > span:first-child { overflow-wrap: anywhere; }
+.caseId button { display: grid; place-items: center; width: 44px; height: 44px; color: #446581; border-radius: 50%; }
+.caseId button:hover { background: #edf4fa; }
+.caseId small { flex-basis: 100%; }
+.caseStates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 13px; color: #53697d; }
+.caseStates strong { color: #284f75; overflow-wrap: anywhere; }
+.caseStates span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 2px; border-radius: 50%; background: #7890a3; }
+.caseStates :is([data-state=paid], [data-state=completed])::before { background: #39815f; }
+.caseStates :is([data-state=unpaid], [data-state=pending])::before { background: #ab7326; }
+.workspace .caseCaption { margin-top: 5px; }
 .clientFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
 .clientFields dt { color: #5b7183; font-size: 13px; margin-bottom: 4px; }
 .clientFields dd { margin: 0; color: var(--crm-text); overflow-wrap: anywhere; }

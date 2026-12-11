@@ -1,23 +1,33 @@
-"use client";
-import {useEffect,useState} from 'react';
-import {Check,Copy} from 'lucide-react';
-import { NewWindowIcon } from './new-window-icon';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import s from './crm.module.css';
 
-export function ApplicationActions({id,statusHref}:{id:string;statusHref?:string}) {
- const [copied,setCopied]=useState(false),[failed,setFailed]=useState(false);
- useEffect(()=>{setCopied(false);setFailed(false);},[id]);
- useEffect(()=>{if(!copied)return;const timer=setTimeout(()=>setCopied(false),2000);return()=>clearTimeout(timer);},[copied]);
- async function copy(){try{await navigator.clipboard.writeText(id);setCopied(true);setFailed(false);}catch{setFailed(true);}}
- return <div className={s.applicationActions}>
-  <button type="button" onClick={copy} aria-label="Copy application ID" title="Copy application ID">{copied?<Check size={14}/>:<Copy size={14}/>}<span>{copied?'Copied':'Copy ID'}</span></button>
-  {statusHref && (
-    <a href={statusHref} target="_blank" rel="noopener noreferrer">
-      <NewWindowIcon />
-      <span>Status<span className={s.srOnly}> (opens in a new tab)</span></span>
-    </a>
-  )}
-  <span className={s.srOnly} role="status">{copied?'Application ID copied.':''}</span>
-  {failed&&<span role="alert" className={s.helperText}>Copy unavailable. Select and copy the ID above.</span>}
- </div>;
+export function CopyApplicationId({ id }: { id: string }) {
+  const [feedback, setFeedback] = useState<'idle' | 'copied' | 'failed'>('idle');
+  useEffect(() => { setFeedback('idle'); }, [id]);
+  useEffect(() => {
+    if (feedback !== 'copied') return;
+    const timer = setTimeout(() => setFeedback('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(id);
+      setFeedback('copied');
+    } catch {
+      setFeedback('failed');
+    }
+  }
+
+  return <div className={s.caseId}>
+    <span>{id}</span>
+    <button type="button" onClick={copy} aria-label="Copy application ID" title="Copy application ID">
+      {feedback === 'copied' ? <Check size={15} /> : <Copy size={15} />}
+    </button>
+    <span className={s.srOnly} role="status">{feedback === 'copied' && 'Application ID copied.'}</span>
+    {feedback === 'failed' && <small role="alert">Copy unavailable. Select and copy the ID.</small>}
+  </div>;
 }
