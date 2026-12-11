@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
-import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { label } from '@/lib/crm/contracts';
 import './glass-utilities.css';
@@ -59,11 +58,12 @@ export function CaseDetailTabs({ tabs, tab, onTab }: {
   </div>;
 }
 
-export function NavigationButton({ buttonRef, open, onOpen }: {
-  buttonRef: Ref<HTMLButtonElement>; open: boolean; onOpen: () => void;
+export function NavigationButton({ buttonRef, open, onOpen, inRail = false }: {
+  buttonRef?: Ref<HTMLButtonElement>; open: boolean; onOpen: () => void; inRail?: boolean;
 }) {
-  return <GlassButton ref={buttonRef} size="lg" className={s.mobileMenu} pull={false}
-    aria-expanded={open} aria-controls="crm-navigation" aria-label="Open navigation" onClick={onOpen}>
-    <Menu aria-hidden="true" size={21} />
-  </GlassButton>;
+  return <button type="button" ref={buttonRef} className={`${s.panelButton} ${inRail ? '' : s.mobileMenu}`}
+    aria-expanded={open} aria-haspopup="dialog" aria-controls="crm-navigation"
+    aria-label="Open navigation" title="Open navigation" onClick={onOpen}>
+    <Menu aria-hidden="true" size={20} />
+  </button>;
 }

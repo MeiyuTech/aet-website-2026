@@ -339,7 +339,7 @@
   .sidebar { display: none; width: 245px; box-shadow: 14px 0 50px #233c5130; }
   .sidebarOpen { display: flex; }
   .workspace .menuBackdrop { display: block !important; position: fixed; inset: 0; background: #18334e66; z-index: 19; }
-  .workspace .mobileMenu { position: relative; isolation: isolate; display: inline-grid !important; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; color: #234b6b; }
+  .workspace .mobileMenu { display: inline-grid !important; }
   .mainShell { margin-left: 0; }
   .main { padding: 27px 17px 20px; }
   .workspace h1 { font-size: 31px; }
@@ -552,6 +552,20 @@
 
 .clickableRow, .mobileCard { cursor: pointer; }
 .clickableRow:focus-visible { outline: 2px solid #36668a; outline-offset: -2px; }
+.drawer::backdrop { background: #263f542e; backdrop-filter: blur(2px); }
+.drawer .dialogInner { padding-top: 12px; }
+.drawer .dialogHeader { margin-bottom: 8px; }
+.drawer[data-side="left"] { margin: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--crm-border); --drawer-start: -100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] { animation: crmDrawerEnter 220ms ease-out; }
+}
+@keyframes crmDrawerEnter { from { transform: translateX(var(--drawer-start, 100%)); } to { transform: translateX(0); } }
+@media (max-width: 760px) {
+  .drawer[data-side] { width: 100%; max-width: 100%; border: 0; }
+  .drawer[data-side] .dialogInner { --drawer-header-height: calc(56px + env(safe-area-inset-top, 0px)); padding-top: 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .drawer[data-side] .dialogHeader { position: sticky; top: 0; z-index: 4; flex: none; height: var(--drawer-header-height); padding-top: env(safe-area-inset-top); background: white; }
+  .drawer[data-side] .detailTabs { top: var(--drawer-header-height); }
+}
 .caseIdentity {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -596,16 +610,13 @@
 .mailIcon svg { flex-shrink: 0; }
 
 /* Desktop icon rail; mobile keeps its full-width drawer navigation. */
-.workspace .sidebarToggle { position: absolute; inset-inline-end: 0; align-self: center; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid #dbe8f2; border-radius: 8px; color: #466a88; background: #eaf2f8; }
-.workspace .sidebarToggle:hover { color: var(--ink); background: #dceaf4; }
+.workspace .panelButton { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 8px; color: #466a88; cursor: pointer; }
+.workspace .panelButton:hover { color: var(--ink); }
 @media (min-width: 761px) {
-  .sidebar { transition: width .18s ease; }
-  .mainShell { transition: margin-left .18s ease; }
-  .workspaceCollapsed .sidebar { width: 72px; padding-inline: 13px; }
-  .workspaceCollapsed .mainShell { margin-left: 72px; }
+  .workspaceCollapsed.sidebar { width: 72px; padding-inline: 13px; }
+  .workspaceCollapsed ~ .mainShell { margin-left: 72px; }
   .workspaceCollapsed .sidebarHeader { gap: 6px; padding-block: 10px; }
   .workspaceCollapsed .brand img { width: 40px; }
-  .workspaceCollapsed .sidebarToggle { position: static; }
   .workspaceCollapsed .navLabel, .workspaceCollapsed .nav span,
   .workspaceCollapsed .previewIcon,
   .workspaceCollapsed .previewCard strong, .workspaceCollapsed .previewCard p,
@@ -620,12 +631,6 @@
   .workspaceCollapsed :is(.refreshButton, .websiteLink) { justify-content: center; width: 44px; padding: 0; }
   .workspaceCollapsed .profile { flex-direction: column; padding-block: 16px; gap: 8px; }
   .workspaceCollapsed .profile > button { width: 44px; min-height: 44px; }
-}
-@media (max-width: 760px) {
-  .workspace .sidebarToggle { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sidebar, .mainShell { transition: none; }
 }
 
 .documentNameLink { display: inline-flex; align-items: baseline; gap: 6px; color: var(--action-blue); text-decoration: none; }

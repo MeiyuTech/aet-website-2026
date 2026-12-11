@@ -3,7 +3,7 @@
 import { useWorkspaceResults } from './use-workspace-results';
 import { ApplicationRecords } from './application-records';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Calculator, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calculator, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Ellipsis, FileCheck2, FileText, FlaskConical, FolderOpen, Globe, GraduationCap, LayoutDashboard, LayoutGrid, LogOut, Mail, Plus, RotateCcw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
 import { WORKSPACE_PAGE_SIZE, label, money, type CaseReference, type WorkspaceFilter, type WorkspaceRow, type WorkspaceView } from '@/lib/crm/contracts';
 import { Badge, WorkspaceDialog, WorkspaceError, errorMessage, request } from './ui';
 import IntakeDrawer from './intake-drawer';
@@ -40,7 +40,6 @@ const descriptions: Partial<Record<WorkspaceView, string>> = { formal: 'Review a
 // Temporarily simplify the workspace while keeping these views available by URL.
 const hiddenNavigationViews: WorkspaceView[] = ['formal', 'payments'];
 const showOverviewCards = false;
-const sidebarPreferenceKey = 'aet.crm.sidebar-collapsed';
 type Modal = 'payment' | 'import' | null;
 
 export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false, initialView = 'applications', initialCase = null }: { emailPreviewEnabled?:boolean; preview?:boolean; initialView?: WorkspaceView; initialCase?: CaseReference | null }) {
@@ -56,32 +55,13 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
   useLayoutEffect(() => {
     if (searchOpen) searchInput.current?.focus({ preventScroll: true });
   }, [searchOpen]);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const sidebarRef = useRef<HTMLElement>(null), menuRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    try { setSidebarCollapsed(localStorage.getItem(sidebarPreferenceKey) === 'true'); }
-    catch { /* The sidebar still works when browser storage is unavailable. */ }
-  }, []);
-  function toggleSidebar() {
-    const next = !sidebarCollapsed;
-    setSidebarCollapsed(next);
-    try { localStorage.setItem(sidebarPreferenceKey, String(next)); }
-    catch { /* Remembering the preference is optional. */ }
-  }
+  const menuRef = useRef<HTMLButtonElement>(null);
   const query = new URLSearchParams({
     ...(preview ? {source:'preview'} : {}), view, filter, office, q:search, sort,
     ...(!isList ? {page:String(page)} : {}),
   }).toString();
   const { snapshot, loading, error, loadMore, appending, moreError } = useWorkspaceResults(query,revision,isList);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 5000); return () => clearTimeout(timer); }, [toast]);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const previous = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    const buttons = () => Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') || []);
-    buttons()[0]?.focus();
-    function key(event: KeyboardEvent) { const elements = buttons(), first = elements[0], last = elements[elements.length - 1]; if (event.key === 'Escape') setMenuOpen(false); if (event.key === 'Tab' && event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }
-    document.addEventListener('keydown', key); return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', key); menuRef.current?.focus(); };
-  }, [menuOpen]);
   const refresh = () => setRevision(value => value + 1);
   const changeView = (value: WorkspaceView) => { setView(value); setSearchOpen(false); setFilter('all'); setSearch(''); setPage(1); setMenuOpen(false); };
   const open = (row: CaseReference, tab = 'overview') => { setSelected({ id: row.id, kind: row.kind, historical: row.historical }); setDetailTab(tab); };
@@ -132,30 +112,37 @@ export default function CRMWorkspace({ emailPreviewEnabled=false, preview=false,
     </div>
   );
   const navigation = [{ id: 'applications', icon: LayoutDashboard }, { id: 'formal', icon: FileCheck2 }, { id: 'equivalency', icon: GraduationCap }, { id: 'payments', icon: CreditCard }] as const;
-  return <div className={s.workspace + (sidebarCollapsed ? ' ' + s.workspaceCollapsed : '')} lang="en">
-    <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
-    {menuOpen && <button className={s.menuBackdrop} aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-    <aside ref={sidebarRef} id="crm-navigation" className={s.sidebar + (menuOpen ? ' ' + s.sidebarOpen : '')}>
-      <div className={s.sidebarHeader}>
-        <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>
-        <button type="button" className={s.sidebarToggle} onClick={toggleSidebar} aria-expanded={!sidebarCollapsed} aria-controls="crm-navigation" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button>
-      </div>
-      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={sidebarCollapsed ? names[item.id] : undefined}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
+  const brand = <a className={s.brand} href="/" aria-label="AET website"><img src="/brand/aet-emblem.png" width="640" height="428" alt="" /></a>;
+  const navigationItems = <>
+      <p className={s.navLabel}>WORKSPACE</p><nav aria-label="CRM navigation" className={s.nav}>{navigation.filter(item => !hiddenNavigationViews.includes(item.id)).map(item => preview ? <a key={item.id} href={'/admin/CRM?view='+item.id} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7}/><span>{names[item.id]}</span></a> : <button key={item.id} onClick={() => changeView(item.id)} className={view === item.id ? s.navActive : ''} aria-current={view === item.id ? 'page' : undefined} aria-label={names[item.id]} title={names[item.id]}><item.icon size={19} strokeWidth={1.7} /><span>{names[item.id]}</span></button>)}
         <a href="/admin/CRM?source=preview" className={preview ? s.navActive : undefined}
-          aria-current={preview ? 'page' : undefined} aria-label="Test" title={sidebarCollapsed ? 'Test' : undefined}>
+          aria-current={preview ? 'page' : undefined} aria-label="Test" title="Test">
           <FlaskConical size={19} strokeWidth={1.7} /><span>Test</span>
         </a>
       </nav>
-      <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title={sidebarCollapsed ? 'GPA calculator (opens in a new tab)' : undefined}><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title={sidebarCollapsed ? 'Email Templates' : undefined}><Mail size={18} /><span>Email Templates</span></a>}</nav>
+      <p className={s.navLabel}>TOOLS</p><nav className={s.nav} aria-label="CRM tools"><a href="/admin/CRM/gpa-calculator" target="_blank" rel="noopener noreferrer" aria-label="GPA calculator (opens in a new tab)" title="GPA calculator (opens in a new tab)"><Calculator size={18} /><span>GPA calculator</span></a>{emailPreviewEnabled && <a href="/admin/email-preview" aria-label="Email Templates" title="Email Templates"><Mail size={18} /><span>Email Templates</span></a>}</nav>
       <div className={s.sidebarBottom}>
-        <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title={sidebarCollapsed ? 'Refresh' : undefined}>
+        <button type="button" className={s.refreshButton} onClick={refresh} disabled={loading} aria-label="Refresh" title="Refresh">
           <RotateCcw size={18} strokeWidth={1.7} aria-hidden="true" /><span>Refresh</span>
         </button>
-        <a className={s.websiteLink} href="/" aria-label="Visit AET" title={sidebarCollapsed ? 'Visit AET' : undefined}><Globe size={18} strokeWidth={1.7} aria-hidden="true" /><span>Visit AET</span></a>
-        <div className={s.profile}><span title={snapshot?.staff.email}>AT</span><div>AET team<small title={snapshot?.staff.email}>{snapshot?.staff.email || 'Loading…'}</small></div><button className={s.iconButton} aria-label="Sign out" title={sidebarCollapsed ? 'Sign out' : undefined} onClick={signOut}><LogOut size={16} /></button></div>
+        <a className={s.websiteLink} href="/" aria-label="Visit AET" title="Visit AET"><Globe size={18} strokeWidth={1.7} aria-hidden="true" /><span>Visit AET</span></a>
+        <div className={s.profile}><span title={snapshot?.staff.email}>AT</span><div>AET team<small title={snapshot?.staff.email}>{snapshot?.staff.email || 'Loading…'}</small></div><button className={s.iconButton} aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={16} /></button></div>
       </div>
+  </>;
+  return <div className={s.workspace} lang="en">
+    <a className={s.skipLink} href="#crm-main">Skip to workspace</a>
+    <aside className={`${s.sidebar} ${s.workspaceCollapsed}`} aria-label="Workspace shortcuts">
+      <div className={s.sidebarHeader}>
+        {brand}
+        <NavigationButton inRail open={menuOpen} onOpen={() => setMenuOpen(true)} />
+      </div>
+      {navigationItems}
     </aside>
-    <div className={s.mainShell} inert={menuOpen}>
+    <WorkspaceDialog open={menuOpen} onClose={() => setMenuOpen(false)} id="crm-navigation" title="Workspace navigation" drawer="left">
+      {brand}
+      {navigationItems}
+    </WorkspaceDialog>
+    <div className={s.mainShell}>
       <main id="crm-main" className={isList ? `${s.main} ${s.listMain}` : s.main}>
         <div className={s.pageHeading}><div><div className={s.headingIntro} data-crm-glass-ui=""><NavigationButton buttonRef={menuRef} open={menuOpen} onOpen={() => setMenuOpen(true)} /><div className={s.eyebrow}>AET CLIENT SERVICES</div></div><h1>{preview?'Test Applications':names[view]}<span className={s.headingDot}>.</span></h1>{descriptions[view] && <p>{descriptions[view]}</p>}</div>{isList ? (
             <div className={s.headerMenus} data-crm-glass-ui="">

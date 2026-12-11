@@ -208,9 +208,13 @@ mail remain English. Staff sign-in is separate.
   statistics area. Mobile navigation sits by the heading; sidebar retains refresh
   and account controls. New application/import-dialog shortcuts use `/application`
   in both Live/Test. Test labels and unavailable delivery actions reflect capability.
-- Desktop sidebar collapses to a remembered 72px icon rail with emblem, accessible
-  labels/tooltips, active state, refresh, website and account actions. Expand content
-  without resetting filters/refetching. Center the standalone AET emblem above
+- Desktop navigation uses a 72px icon rail with accessible labels/tooltips, active
+  state, refresh, website and account actions. The same icon-only hamburger
+  button opens navigation from the desktop rail or the mobile heading. Navigation
+  and application details share a modal drawer, entering from their respective
+  edges and filling the mobile viewport. Each has a top-right collapse button
+  that stays visible while scrolling on mobile. Both controls have a transparent
+  background, no border and a 44px square target. Respect reduced motion. Center the standalone AET emblem above
   navigation in both the desktop sidebar and mobile drawer. Refresh and Visit AET
   use the same borderless icon-and-label style as the navigation links.
 - GPA calculator and all other sidebar destinations use their leading feature
