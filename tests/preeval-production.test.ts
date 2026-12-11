@@ -42,6 +42,7 @@ import { compactNotificationRows } from '../lib/application-core/compact-notific
 import { createCoreShadowReader } from '../lib/application-core/reader';
 import { formalCore } from '../lib/application-core/formal-store';
 import { applicationFolder } from '../lib/dropbox/paths';
+import { WORKSPACE_PAGE_SIZE } from '../lib/crm/contracts';
 import { requestMatchesApplicationOrigin } from '../lib/preview-environment';
 import { staffConfiguration } from '../lib/staff/config';
 import { TOTAL_CENTS } from '../lib/preeval/domain';
@@ -220,8 +221,8 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     await admin`insert into aet_private.staff_accounts values
       (${miami.id},array['Miami'],true,false),(${unassigned.id},array[]::text[],true,true)`;
     await admin`insert into public.fce_external_orders(first_name,last_name,office,status,created_at,updated_at)
-      select 'MixedFixture',i::text,case when i=22 then 'Boston' else 'Miami' end,'submitted','2020-01-01','2020-01-01'
-      from generate_series(1,22) i`;
+      select 'MixedFixture',i::text,case when i=0 then 'Boston' else 'Miami' end,'submitted','2020-01-01','2020-01-01'
+      from generate_series(0,${WORKSPACE_PAGE_SIZE + 1}::int) i`;
     const [legacyPre] = await admin`insert into public.aet_core_applications(first_name,last_name,email) values
       ('MixedFixture','Former','former@example.invalid') returning id`;
     await admin`insert into public.aet_core_educations(application_id,school_name,degree_obtained,country_of_study,study_start_date,study_end_date)
@@ -233,14 +234,17 @@ describe.skipIf(!pg)('Production runtime rehearsal on an owned local PostgreSQL 
     const app = await submitConverged({...input(),firstName:'MixedFixture',unified:{office:'miami',notes:''}});
     const lookup = (query: Record<string,string>, staff=miami) => workspaceSnapshot(query,staff,true);
     const all = await lookup({q:'MixedFixture',export:'csv'});
-    expect(all.total).toBe(23);
+    expect(all.total).toBe(WORKSPACE_PAGE_SIZE + 3);
+    expect(all.rows).toHaveLength(all.total);
     expect(all.rows[0]).toMatchObject({id:app.id,historical:false});
     expect(all.rows.find(row=>row.id===oldFormal.id)).toMatchObject({name:'Ms. MixedFixture Graduate',service:'Course by Course',historical:true});
     expect(all.rows.every(row=>row.office==='Miami')).toBe(true);
     const first = await lookup({q:'MixedFixture',sort:'oldest'}), second = await lookup({q:'MixedFixture',sort:'oldest',page:'2'});
-    expect(first.rows).toHaveLength(20);expect(second.rows).toHaveLength(3);
+    expect(first).toMatchObject({page:1,pageSize:WORKSPACE_PAGE_SIZE,total:all.total});
+    expect(second).toMatchObject({page:2,pageSize:WORKSPACE_PAGE_SIZE,total:all.total});
+    expect(first.rows).toHaveLength(WORKSPACE_PAGE_SIZE);expect(second.rows).toHaveLength(3);
     expect(second.rows.at(-1)?.id).toBe(app.id);
-    expect(new Set([...first.rows,...second.rows].map(row=>row.id)).size).toBe(23);
+    expect(new Set([...first.rows,...second.rows].map(row=>row.id))).toEqual(new Set(all.rows.map(row=>row.id)));
     const alphabetical = await lookup({q:'MixedFixture',sort:'name',export:'csv'});
     const names = alphabetical.rows.map(row=>row.name.toLowerCase());
     expect(names).toEqual([...names].sort());

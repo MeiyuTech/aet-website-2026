@@ -7,7 +7,7 @@ export function evalueeName(value: { pronouns?: string | null; first?: string | 
   return name ? [honorific, name].filter(Boolean).join(' ') : 'Name not recorded';
 }
 
-export const WORKSPACE_PAGE_SIZE = 50;
+export const WORKSPACE_PAGE_SIZE = 30;
 
 export type WorkspaceView = 'applications' | 'formal' | 'equivalency' | 'payments' | 'documents';
 export type WorkspaceFilter = 'all' | 'paid' | 'attention' | 'processing' | 'completed';
